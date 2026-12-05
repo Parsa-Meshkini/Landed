@@ -45,9 +45,18 @@ describe('locales', () => {
     expect(i18n.t('lessons.module.1.title')).toBe('Canadian Credit Scores')
   })
 
-  it('falls back to English content in every language until it is translated', async () => {
+  it('serves translated backend content in every non-English language', async () => {
     await act(() => i18n.changeLanguage('fr'))
-    expect(i18n.t('checklist.apply-for-sin.title')).toBe('Get your SIN at Service Canada')
+    expect(i18n.t('checklist.apply-for-sin.title')).toBe('Obtenez votre NAS (SIN) à Service Canada')
+    const keys = ['checklist.apply-for-sin.title', 'lesson.credit-utilization.title', 'lessons.module.1.title']
+    for (const lng of ['fa', 'zh', 'hi', 'es']) {
+      await act(() => i18n.changeLanguage(lng))
+      for (const key of keys) {
+        const value = i18n.t(key)
+        expect(value).not.toBe(key)
+        expect(value).not.toBe(i18n.t(key, { lng: 'en' }))
+      }
+    }
   })
 })
 
