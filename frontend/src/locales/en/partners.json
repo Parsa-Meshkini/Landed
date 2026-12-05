@@ -1,0 +1,35 @@
+{
+  "partnersPage": {
+    "title": "Partners",
+    "subtitle": "Banks, phone carriers and housing providers that suit newcomers to Canada.",
+    "disclosure": {
+      "title": "Landed is bank-agnostic",
+      "body": "We show these offers because they suit newcomers. Sponsored partners pay Landed a referral fee when you sign up. That never changes your credit or your checklist, and you are free to choose any provider.",
+      "demo": "Partner names here are fictional demo brands with example.com links."
+    },
+    "privacy": {
+      "note": "Clicks are counted anonymously unless you allow analytics or partner offers.",
+      "link": "Review privacy settings"
+    },
+    "tabs": {
+      "label": "Filter by category",
+      "ALL": "All",
+      "BANK": "Banks",
+      "TELECOM": "Telecoms",
+      "LANDLORD": "Landlords & housing"
+    },
+    "offer": {
+      "sponsored": "Sponsored Partner",
+      "featured": "Featured",
+      "visit": "View offer",
+      "visitFor": "View offer from {{name}}",
+      "opening": "Opening",
+      "newTab": "opens in a new tab",
+      "clickError": "We could not record this visit, but the offer still opened."
+    },
+    "loading": "Loading partners",
+    "error": "We could not load partners. Check your connection and try again.",
+    "retry": "Retry",
+    "empty": "No offers in this category right now. Check back soon."
+  }
+}
