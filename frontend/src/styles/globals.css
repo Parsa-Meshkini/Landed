@@ -1,0 +1,90 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+
+/*
+ * Landed design tokens.
+ * Palette and type come from the Group 9 marketing deck:
+ * navy ink on warm cream, coral for the one action per screen,
+ * mint only for "done / on time" states. Flat surfaces, hairline borders, no shadows.
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand */
+  --color-navy: #0e1b2c;
+  --color-navy-2: #1e3554;
+  --color-navy-3: #2a4060;
+  --color-cream: #f6f3ec;
+  --color-paper: #fbfaf6;
+  --color-sand: #ddd4c3;
+  --color-mist: #b8c4d6;
+  --color-slate: #4a5568;
+  --color-coral: #ff7a59;
+  --color-rust: #b7472a;
+  --color-mint: #7fd8be;
+  --color-forest: #1f6b55;
+
+  /* Semantic (shadcn-style names) */
+  --color-background: var(--color-cream);
+  --color-foreground: var(--color-navy);
+  --color-card: var(--color-paper);
+  --color-card-foreground: var(--color-navy);
+  --color-muted: #ece7dc;
+  --color-muted-foreground: var(--color-slate);
+  --color-border: var(--color-sand);
+  --color-input: #c4c2bc;
+  --color-ring: var(--color-navy-3);
+  --color-primary: var(--color-coral);
+  --color-primary-foreground: var(--color-navy);
+  --color-secondary: var(--color-navy);
+  --color-secondary-foreground: var(--color-cream);
+  --color-accent: var(--color-rust);
+  --color-success: var(--color-forest);
+  --color-success-soft: #dcf3ea;
+  --color-destructive: #a63a22;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  /* RTL: Farsi falls back to the system Arabic-script font until P-0.2 loads one. */
+  :lang(fa) body,
+  :lang(fa) h1,
+  :lang(fa) h2,
+  :lang(fa) h3 {
+    letter-spacing: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
