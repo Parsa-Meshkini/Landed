@@ -11,10 +11,10 @@
 
 | Task ID | Stage | Title | Status | Agent / Sub-Agent | Branch | Updated | Notes / Handoff for Parsa |
 |---------|-------|-------|--------|-------------------|--------|---------|---------------------------|
-| **K-0.1** | 0 | FastAPI scaffold, Pydantic Settings, CORS, Ruff, Pytest, `/api/v1/health`, CI | `IN_PROGRESS` | Kiarash agent (Claude Opus 5.5) | `kiarash/stage-0-foundation` | 2026-12-04 | Ready to start immediately |
-| **K-0.2** | 0 | SQLAlchemy 2.0 async models (15 tables), Alembic migration, DB session | `IN_PROGRESS` | Kiarash agent (Claude Opus 5.5) | `kiarash/stage-0-foundation` | 2026-12-04 | — |
-| **K-0.3** | 0 | Pydantic v2 schemas (`app/schemas/*`) & `export_openapi.py` → `contracts/openapi.json` | `IN_PROGRESS` | Kiarash agent (Claude Opus 5.5) | `kiarash/stage-0-foundation` | 2026-12-04 | Unblocks `P-0.3` TS typegen |
-| **K-0.4** | 0 | Seed script (`app/db/seed.py`): checklist, lessons, campus codes, partners, admin | `IN_PROGRESS` | Kiarash agent (Claude Opus 5.5) | `kiarash/stage-0-foundation` | 2026-12-04 | — |
+| **K-0.1** | 0 | FastAPI scaffold, Pydantic Settings, CORS, Ruff, Pytest, `/api/v1/health`, CI | `IN_REVIEW` | Kiarash agent (Claude Opus 5.5) | `kiarash/stage-0-foundation` | 2026-12-04 | Ready for review. `uvicorn app.main:app` boots; `GET /api/v1/health` → 200; CORS allows `http://localhost:5173` with credentials |
+| **K-0.2** | 0 | SQLAlchemy 2.0 async models (15 tables), Alembic migration, DB session | `IN_REVIEW` | Kiarash agent (Claude Opus 5.5) | `kiarash/stage-0-foundation` | 2026-12-04 | Ready for review. Migration `0001` creates all 15 tables on Postgres 16; up/down/`alembic check` clean |
+| **K-0.3** | 0 | Pydantic v2 schemas (`app/schemas/*`) & `export_openapi.py` → `contracts/openapi.json` | `IN_REVIEW` | Kiarash agent (Claude Opus 5.5) | `kiarash/stage-0-foundation` | 2026-12-04 | Ready for review. **Unblocks `P-0.3`**: `contracts/openapi.json` has all 37 planned operations (unbuilt ones return `501 NOT_IMPLEMENTED`) |
+| **K-0.4** | 0 | Seed script (`app/db/seed.py`): checklist, lessons, campus codes, partners, admin | `IN_REVIEW` | Kiarash agent (Claude Opus 5.5) | `kiarash/stage-0-foundation` | 2026-12-04 | Ready for review. Idempotent: 20 checklist items, 8 lessons (4 modules × 2), 3 campus codes, 5 demo partners, admin user |
 | **K-1.1** | 1 | Auth router (JWT + refresh cookie, Argon2, referral code gen, rate limit) | `TODO` | — | — | — | — |
 | **K-1.2** | 1 | Profile & Onboarding API (`GET/PATCH /api/v1/profile`) | `TODO` | — | — | — | — |
 | **K-2.1** | 2 | Checklist API (`GET /api/v1/checklist`, `PATCH /checklist/{item_id}`) | `TODO` | — | — | — | — |
@@ -36,4 +36,14 @@
 ## Handoff Notes & New Environment Variables for Parsa
 *(Kiarash's agent appends OpenAPI updates, new `.env.example` keys, or live endpoint readiness notes here.)*
 
-- *(None yet)*
+### 2026-12-04 — Stage 0 (branch `kiarash/stage-0-foundation`)
+- **OpenAPI contract:** `contracts/openapi.json` (OpenAPI 3.1). Run `npm run gen:api-types`. Every planned endpoint is already there with its final request/response schema; endpoints not built yet return `501` `{"detail":{"code":"NOT_IMPLEMENTED",...}}`, so use `VITE_USE_MOCKS=true` for those.
+- **operationIds** follow the `<tag>_<name>` pattern, e.g. `auth_login`, `checklist_get_checklist`, `credit_credit_overview`.
+- **Error shape** is the same everywhere: `{"detail": {"code": "ERROR_CODE", "message": "..."}}`. A 422 also includes `detail.errors: [{loc, msg, type}]`.
+- **Auth (coming in K-1.1):** `Authorization: Bearer <access_token>`. The refresh token is an HttpOnly cookie, so send `credentials: "include"` on `/auth/refresh` and `/auth/logout`.
+- **Money** is always integer cents (`*_cents`). **Months** are `"YYYY-MM"` strings.
+- **Content i18n:** checklist, lesson, quiz and partner rows return translation *keys* (e.g. `checklist.apply-for-sin.title`, `lesson.credit-scores-101.quiz.q1.opt.b`, `lessons.module.1.title`, `checklist.milestone.WEEK_1`). The English text for all 209 keys is in **`contracts/i18n/content.en.json`**; please merge it into `frontend/src/locales/en.json` and translate it for P-2.3.
+- **Quiz answers are never sent to the client.** `POST /lessons/{slug}/quiz` grades on the server.
+- **Demo admin:** `admin@landed.local`, password set by `SEED_ADMIN_PASSWORD` in `.env`.
+- **Partner offers are fictional demo brands** (e.g. "Northstar Bank (Demo)") with `example.com` URLs until real partner contracts exist.
+- **Health response:** `{status: "ok"|"degraded", version, environment, database: "ok"|"unavailable"}` (always HTTP 200).
