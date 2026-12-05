@@ -1,0 +1,116 @@
+import { act, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { AuthProvider } from '@/components/auth/AuthProvider'
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
+import { useAuth } from '@/hooks/useAuth'
+import { setAccessToken, setSessionExpiredHandler } from '@/lib/api-client'
+import { registerAisha, resetWorld } from './helpers'
+
+vi.hoisted(() => vi.stubEnv('VITE_USE_MOCKS', 'true'))
+
+vi.mock('@/lib/api-client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/api-client')>()
+  return { ...actual, setSessionExpiredHandler: vi.fn(actual.setSessionExpiredHandler) }
+})
+
+beforeEach(resetWorld)
+
+function Probe() {
+  const { status, user, logout } = useAuth()
+  return (
+    <div>
+      <p data-testid="status">{status}</p>
+      <p data-testid="who">{user?.email ?? 'nobody'}</p>
+      <button onClick={() => void logout()}>logout</button>
+    </div>
+  )
+}
+
+const tree = (initial = '/') => (
+  <AuthProvider>
+    <MemoryRouter initialEntries={[initial]}>
+      <Routes>
+        <Route path="/" element={<Probe />} />
+        <Route path="/login" element={<p>login page</p>} />
+        <Route path="/onboarding" element={<p>onboarding page</p>} />
+        <Route element={<ProtectedRoute allowIncomplete />}>
+          <Route path="/open" element={<p>allow-incomplete content</p>} />
+        </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/secret" element={<p>secret content</p>} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  </AuthProvider>
+)
+
+async function seedSession(done: boolean) {
+  await registerAisha(done)
+  setAccessToken(null) // reload: memory gone, mock "cookie" stays
+}
+
+describe('AuthProvider', () => {
+  it('is loading, then anonymous when there is no session', async () => {
+    render(tree())
+    expect(screen.getByTestId('status')).toHaveTextContent('loading')
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'))
+  })
+
+  it('restores the session through refresh', async () => {
+    await seedSession(true)
+    render(tree())
+    await waitFor(() => expect(screen.getByTestId('who')).toHaveTextContent('aisha@york.ca'))
+    expect(screen.getByTestId('status')).toHaveTextContent('authenticated')
+  })
+
+  it('logs out', async () => {
+    await seedSession(true)
+    render(tree())
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('authenticated'))
+    await userEvent.click(screen.getByRole('button', { name: 'logout' }))
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'))
+    expect(screen.getByTestId('who')).toHaveTextContent('nobody')
+  })
+
+  it('ends the session when the session-expired handler fires', async () => {
+    await seedSession(true)
+    render(tree())
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('authenticated'))
+    const handler = vi.mocked(setSessionExpiredHandler).mock.calls.map((c) => c[0]).findLast(Boolean)
+    expect(handler).toBeTypeOf('function')
+    act(() => handler?.())
+    expect(screen.getByTestId('status')).toHaveTextContent('anonymous')
+  })
+})
+
+describe('ProtectedRoute', () => {
+  it('renders a busy placeholder while loading', () => {
+    render(tree('/secret'))
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('sends anonymous visitors to /login', async () => {
+    render(tree('/secret'))
+    expect(await screen.findByText('login page')).toBeInTheDocument()
+  })
+
+  it('sends users who have not finished onboarding to /onboarding', async () => {
+    await seedSession(false)
+    render(tree('/secret'))
+    expect(await screen.findByText('onboarding page')).toBeInTheDocument()
+  })
+
+  it('lets allowIncomplete routes through before onboarding is done', async () => {
+    await seedSession(false)
+    render(tree('/open'))
+    expect(await screen.findByText('allow-incomplete content')).toBeInTheDocument()
+  })
+
+  it('lets finished users in', async () => {
+    await seedSession(true)
+    render(tree('/secret'))
+    expect(await screen.findByText('secret content')).toBeInTheDocument()
+  })
+})
