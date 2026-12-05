@@ -11,11 +11,22 @@
         "tags": [
           "health"
         ],
-        "summary": "Liveness + database check",
+        "summary": "Liveness + dependency check",
+        "description": "200 when all dependencies respond; 503 (same body) when the DB — or Redis, if\nconfigured — is unavailable, so platform health checks catch outages (decision D5).",
         "operationId": "health_health",
         "responses": {
           "200": {
             "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -391,6 +402,7 @@
           "checklist"
         ],
         "summary": "Get Checklist",
+        "description": "The 5 milestone groups personalized by `newcomer_status`, with the user's progress.",
         "operationId": "checklist_get_checklist",
         "responses": {
           "200": {
@@ -427,6 +439,7 @@
           "checklist"
         ],
         "summary": "Update Checklist Item",
+        "description": "Toggle completion (and optionally set notes). Errors: `CHECKLIST_ITEM_NOT_FOUND` (404).",
         "operationId": "checklist_update_checklist_item",
         "security": [
           {
@@ -505,6 +518,7 @@
           "lessons"
         ],
         "summary": "List Lessons",
+        "description": "Modules 1–4 with their lessons and the user's completion / best quiz score.",
         "operationId": "lessons_list_lessons",
         "responses": {
           "200": {
@@ -541,6 +555,7 @@
           "lessons"
         ],
         "summary": "Get Lesson",
+        "description": "Lesson content + quiz questions (never the answers). Errors: `LESSON_NOT_FOUND` (404).",
         "operationId": "lessons_get_lesson",
         "security": [
           {
@@ -608,6 +623,7 @@
           "lessons"
         ],
         "summary": "Submit Quiz",
+        "description": "Grade server-side; pass = at least 2 of 3. Keeps the best score. Errors:\n`LESSON_NOT_FOUND` (404), `INVALID_QUIZ_ANSWERS` (422, unknown question id).",
         "operationId": "lessons_submit_quiz",
         "security": [
           {
@@ -656,6 +672,16 @@
             },
             "description": "Not Found"
           },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -665,16 +691,6 @@
               }
             },
             "description": "Unauthorized"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
           }
         }
       }
@@ -722,6 +738,7 @@
           "credit"
         ],
         "summary": "Create Credit Account",
+        "description": "Errors: `UNSUPPORTED_CARRIER` (PHONE_BILL provider not a supported Canadian carrier),\n`INVALID_SECURED_AMOUNT` (SECURED_LINE outside $25–$100/mo) — both 422.",
         "operationId": "credit_create_credit_account",
         "requestBody": {
           "content": {
@@ -788,6 +805,7 @@
           "credit"
         ],
         "summary": "Update Credit Account",
+        "description": "Errors: `CREDIT_ACCOUNT_NOT_FOUND` (404), `UNSUPPORTED_CARRIER` /\n`INVALID_SECURED_AMOUNT` (422).",
         "operationId": "credit_update_credit_account",
         "security": [
           {
@@ -876,6 +894,7 @@
           "credit"
         ],
         "summary": "Log Credit Payment",
+        "description": "Logs a monthly check-in (simulated bureau reporting). Errors:\n`CREDIT_ACCOUNT_NOT_FOUND` (404), `PAYMENT_ALREADY_LOGGED` / `CREDIT_ACCOUNT_INACTIVE`\n(409), `INVALID_PERIOD` (422, future month).",
         "operationId": "credit_log_credit_payment",
         "requestBody": {
           "content": {
@@ -962,6 +981,7 @@
           "reports"
         ],
         "summary": "List Reports",
+        "description": "Available on every plan, so users can always see and revoke their shared links.",
         "operationId": "reports_list_reports",
         "responses": {
           "200": {
@@ -970,16 +990,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LandlordReportList"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1006,6 +1016,7 @@
           "reports"
         ],
         "summary": "Create Report",
+        "description": "Freezes the current credit progress into a snapshot with a verification ID and a\npublic verify link that expires after 7 or 30 days.",
         "operationId": "reports_create_report",
         "requestBody": {
           "content": {
@@ -1072,6 +1083,7 @@
           "reports"
         ],
         "summary": "Report Pdf",
+        "description": "Errors: `REPORT_NOT_FOUND` (404).",
         "operationId": "reports_report_pdf",
         "security": [
           {
@@ -1179,16 +1191,6 @@
             },
             "description": "Not Found"
           },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
           "401": {
             "content": {
               "application/json": {
@@ -1218,6 +1220,7 @@
           "reports"
         ],
         "summary": "Verify Report",
+        "description": "Public (no auth). Unknown token → 404 `REPORT_NOT_FOUND`; revoked/expired reports\nreturn their status with `snapshot: null`.",
         "operationId": "reports_verify_report",
         "parameters": [
           {
@@ -1339,6 +1342,7 @@
           "budget"
         ],
         "summary": "Add Budget Entry",
+        "description": "`INVALID_BUDGET_ENTRY` (422) when category and entry_type disagree (the INCOME category\nneeds entry_type INCOME; INCOME entries need category INCOME or SAVINGS).",
         "operationId": "budget_add_budget_entry",
         "security": [
           {
@@ -1395,6 +1399,7 @@
           "budget"
         ],
         "summary": "Delete Budget Entry",
+        "description": "`BUDGET_ENTRY_NOT_FOUND` (404) if the entry doesn't exist or belongs to another user.",
         "operationId": "budget_delete_budget_entry",
         "security": [
           {
@@ -1456,6 +1461,7 @@
           "billing"
         ],
         "summary": "Checkout",
+        "description": "Start a Landed Plus ($5.99/mo CAD) Stripe Checkout. `ALREADY_SUBSCRIBED` (409),\n`BILLING_NOT_CONFIGURED` (503).",
         "operationId": "billing_checkout",
         "responses": {
           "200": {
@@ -1470,6 +1476,16 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -1502,6 +1518,7 @@
           "billing"
         ],
         "summary": "Portal",
+        "description": "Open the Stripe Customer Portal. `NO_BILLING_ACCOUNT` (404),\n`BILLING_NOT_CONFIGURED` (503).",
         "operationId": "billing_portal",
         "responses": {
           "200": {
@@ -1516,6 +1533,16 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -1570,6 +1597,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1580,6 +1617,7 @@
           "billing"
         ],
         "summary": "Redeem Campus Pass",
+        "description": "Redeem a school orientation code for 90 days of Plus. `CAMPUS_CODE_INVALID` (404),\n`CAMPUS_CODE_UNAVAILABLE` / `CAMPUS_PASS_ALREADY_USED` / `ALREADY_PLUS` (409),\n`RATE_LIMITED` (429).",
         "operationId": "billing_redeem_campus_pass",
         "requestBody": {
           "content": {
@@ -1666,6 +1704,7 @@
           "referrals"
         ],
         "summary": "Get Referrals",
+        "description": "Your referral code, share link and referees (names masked, e.g. \"Aisha K.\").",
         "operationId": "referrals_get_referrals",
         "responses": {
           "200": {
@@ -1702,7 +1741,33 @@
           "partners"
         ],
         "summary": "List Partners",
+        "description": "Active offers only, featured first then by name. Every offer is `sponsored`.",
         "operationId": "partners_list_partners",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PartnerCategory"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by partner category",
+              "title": "Category"
+            },
+            "description": "Filter by partner category"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1715,21 +1780,26 @@
             }
           },
           "401": {
-            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
             }
           }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
+        }
       }
     },
     "/api/v1/partners/{offer_id}/click": {
@@ -1738,6 +1808,7 @@
           "partners"
         ],
         "summary": "Partner Click",
+        "description": "Logs a click (anonymous unless the user consented to analytics or partner offers) and\nreturns the offer URL to open. `PARTNER_NOT_FOUND` (404) for unknown/inactive offers.",
         "operationId": "partners_partner_click",
         "security": [
           {
@@ -1840,6 +1911,7 @@
           "privacy"
         ],
         "summary": "Update Consents",
+        "description": "Partial update; omitted fields are unchanged.",
         "operationId": "privacy_update_consents",
         "requestBody": {
           "content": {
@@ -1896,6 +1968,7 @@
           "privacy"
         ],
         "summary": "Export Data",
+        "description": "PIPEDA right of access: everything Landed stores about the caller, as a JSON download.",
         "operationId": "privacy_export_data",
         "responses": {
           "200": {
@@ -1962,6 +2035,7 @@
           "admin"
         ],
         "summary": "Admin Kpis",
+        "description": "Group 9 Year-1 SMART KPIs (ADMIN only, `FORBIDDEN` 403 otherwise).",
         "operationId": "admin_admin_kpis",
         "responses": {
           "200": {
@@ -1974,8 +2048,8 @@
               }
             }
           },
-          "403": {
-            "description": "Forbidden",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
@@ -1984,8 +2058,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
@@ -3028,6 +3102,15 @@
               "unavailable"
             ],
             "title": "Database"
+          },
+          "redis": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable",
+              "not_configured"
+            ],
+            "title": "Redis"
           }
         },
         "type": "object",
@@ -3035,7 +3118,8 @@
           "status",
           "version",
           "environment",
-          "database"
+          "database",
+          "redis"
         ],
         "title": "HealthResponse"
       },
@@ -3437,7 +3521,8 @@
         "properties": {
           "email": {
             "type": "string",
-            "format": "email",
+            "maxLength": 320,
+            "minLength": 3,
             "title": "Email"
           },
           "password": {
@@ -4321,6 +4406,11 @@
             },
             "type": "array",
             "title": "Accounts"
+          },
+          "on_time_streak_months": {
+            "type": "integer",
+            "title": "On Time Streak Months",
+            "default": 0
           }
         },
         "type": "object",
