@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher'
 import { Button } from '@/components/ui/button'
 
-// Temporary scaffold page. Replaced by the real landing page in P-1.1.
-export function HomePlaceholder() {
+// Temporary scaffold page. Stub until P-1.1 builds the real landing page.
+export function LandingPage() {
   const { t } = useTranslation()
 
   return (
