@@ -1,0 +1,114 @@
+{
+  "reportsPage": {
+    "title": "Reports",
+    "subtitle": "Share a verified summary of your on-time payments with a landlord.",
+    "loading": "Loading reports",
+    "error": "We could not load your reports. Check your connection and try again.",
+    "retry": "Retry",
+    "tier": {
+      "NO_FILE": "No file",
+      "THIN_FILE": "Thin file",
+      "BUILDING": "Building",
+      "CREDIT_READY": "Credit ready"
+    },
+    "accountType": {
+      "PHONE_BILL": "Phone bill",
+      "SECURED_LINE": "Secured credit line"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "EXPIRED": "Expired",
+      "REVOKED": "Revoked",
+      "VALID": "Valid"
+    },
+    "facts": {
+      "readiness": "Readiness",
+      "monthsOnTime": "Months on time",
+      "onTimeRate": "On-time rate",
+      "accounts": "Accounts",
+      "streak": "On-time streak (months)",
+      "totalPayments": "Payments reported"
+    },
+    "accounts": {
+      "title": "Accounts",
+      "account": "Account",
+      "provider": "Provider",
+      "reported": "Months reported",
+      "onTime": "Months on time",
+      "none": "No accounts tracked."
+    },
+    "generate": {
+      "title": "Create a report",
+      "description": "Freezes your current credit progress into a PDF and a private verification link.",
+      "expiry": "Link expires after",
+      "days": "{{days}} days",
+      "submit": "Generate report",
+      "submitting": "Generating",
+      "hint": "Built from the payments you log in the",
+      "hintLink": "credit builder.",
+      "success": "Report created. It is listed below.",
+      "noHistory": "No payments are logged yet, so this report shows an empty file. Log payments in the credit builder first for a stronger report."
+    },
+    "errors": {
+      "PLUS_REQUIRED": "Landed Plus or a Campus Pass is needed to create reports.",
+      "generic": "We could not create the report. Please try again."
+    },
+    "list": {
+      "title": "Your reports",
+      "emptyTitle": "No reports yet",
+      "emptyBody": "Create one above and share the link or PDF with a landlord. You can revoke a link at any time."
+    },
+    "card": {
+      "verificationId": "Verification ID",
+      "created": "Created",
+      "expires": "Expires",
+      "expiredOn": "Expired",
+      "revokedOn": "Link revoked",
+      "download": "Download PDF",
+      "downloading": "Downloading",
+      "downloadError": "We could not download the PDF. Please try again.",
+      "copy": "Copy share link",
+      "copied": "Copied",
+      "copiedStatus": "Link copied to clipboard.",
+      "copyFailed": "We could not copy automatically. Select the link below and copy it.",
+      "linkLabel": "Share link",
+      "open": "Open verify page",
+      "newTab": "(opens in a new tab)",
+      "revoke": "Revoke link"
+    },
+    "revoke": {
+      "title": "Revoke this link?",
+      "body": "Anyone who opens the link will see that it was revoked. The PDF you already downloaded stays as it is. This cannot be undone.",
+      "confirm": "Revoke link",
+      "working": "Revoking",
+      "cancel": "Keep link",
+      "error": "We could not revoke the link. Please try again."
+    },
+    "free": {
+      "title": "What this report is",
+      "body": "A one-page summary of the on-time phone bill and credit-builder payments you log in Landed. Landlords can check it is genuine with a private link.",
+      "pointPdf": "Download a PDF to attach to a rental application",
+      "pointLink": "Share a private verification link that expires in 7 or 30 days",
+      "pointRevoke": "Revoke the link whenever you like",
+      "sampleLabel": "Sample",
+      "sampleName": "Sample Newcomer",
+      "sampleNote": "This is an example with made-up figures, not your data.",
+      "upgrade": "Upgrade in Settings"
+    },
+    "verify": {
+      "kicker": "Landlord credit progress report",
+      "generated": "Generated",
+      "expires": "Link expires",
+      "print": "Print or save as PDF",
+      "bureauNote": "Simulated bureau reporting, partner integration ready for Equifax and TransUnion. Figures reflect payments logged in Landed and are an estimate of credit-building progress, not an official credit bureau report or score.",
+      "notFoundTitle": "This link is not valid",
+      "notFoundBody": "Check that the whole link was copied, or ask the applicant for a new one.",
+      "errorTitle": "We could not check this report",
+      "errorBody": "Check your connection and try again.",
+      "EXPIREDTitle": "This report has expired",
+      "EXPIREDBody": "The link expired on {{date}}. Ask the applicant for a new report.",
+      "REVOKEDTitle": "This report was revoked",
+      "REVOKEDBody": "The applicant has withdrawn this link. Ask them for a new report if you still need one."
+    }
+  }
+}

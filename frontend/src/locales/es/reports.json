@@ -1,0 +1,114 @@
+{
+  "reportsPage": {
+    "title": "Informes para arrendadores",
+    "subtitle": "Comparte con un arrendador un resumen verificado de tus pagos puntuales.",
+    "loading": "Cargando informes",
+    "error": "No pudimos cargar tus informes. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "tier": {
+      "NO_FILE": "Sin historial",
+      "THIN_FILE": "Historial escaso",
+      "BUILDING": "En construcción",
+      "CREDIT_READY": "Listo para crédito"
+    },
+    "accountType": {
+      "PHONE_BILL": "Factura de teléfono",
+      "SECURED_LINE": "Línea de crédito garantizada"
+    },
+    "status": {
+      "ACTIVE": "Activo",
+      "EXPIRED": "Vencido",
+      "REVOKED": "Revocado",
+      "VALID": "Válido"
+    },
+    "facts": {
+      "readiness": "Nivel",
+      "monthsOnTime": "Meses puntuales",
+      "onTimeRate": "Tasa de puntualidad",
+      "accounts": "Cuentas",
+      "streak": "Racha puntual (meses)",
+      "totalPayments": "Pagos reportados"
+    },
+    "accounts": {
+      "title": "Cuentas",
+      "account": "Cuenta",
+      "provider": "Proveedor",
+      "reported": "Meses reportados",
+      "onTime": "Meses puntuales",
+      "none": "No hay cuentas en seguimiento."
+    },
+    "generate": {
+      "title": "Crear un informe",
+      "description": "Congela tu progreso crediticio actual en un PDF y un enlace de verificación privado.",
+      "expiry": "El enlace vence en",
+      "days": "{{days}} días",
+      "submit": "Generar informe",
+      "submitting": "Generando",
+      "hint": "Se basa en los pagos que registras en el",
+      "hintLink": "creador de crédito.",
+      "success": "Informe creado. Aparece más abajo.",
+      "noHistory": "Aún no hay pagos registrados, así que este informe muestra un historial vacío. Registra primero pagos en el creador de crédito para un informe más sólido."
+    },
+    "errors": {
+      "PLUS_REQUIRED": "Se necesita Landed Plus o un Campus Pass para crear informes.",
+      "generic": "No pudimos crear el informe. Inténtalo de nuevo."
+    },
+    "list": {
+      "title": "Tus informes",
+      "emptyTitle": "Aún no hay informes",
+      "emptyBody": "Crea uno arriba y comparte el enlace o el PDF con un arrendador. Puedes revocar un enlace en cualquier momento."
+    },
+    "card": {
+      "verificationId": "ID de verificación",
+      "created": "Creado",
+      "expires": "Vence",
+      "expiredOn": "Venció",
+      "revokedOn": "Enlace revocado",
+      "download": "Descargar PDF",
+      "downloading": "Descargando",
+      "downloadError": "No pudimos descargar el PDF. Inténtalo de nuevo.",
+      "copy": "Copiar enlace para compartir",
+      "copied": "Copiado",
+      "copiedStatus": "Enlace copiado al portapapeles.",
+      "copyFailed": "No pudimos copiar automáticamente. Selecciona el enlace de abajo y cópialo.",
+      "linkLabel": "Enlace para compartir",
+      "open": "Abrir página de verificación",
+      "newTab": "(se abre en una pestaña nueva)",
+      "revoke": "Revocar enlace"
+    },
+    "revoke": {
+      "title": "¿Revocar este enlace?",
+      "body": "Quien abra el enlace verá que fue revocado. El PDF que ya descargaste no cambia. No se puede deshacer.",
+      "confirm": "Revocar enlace",
+      "working": "Revocando",
+      "cancel": "Conservar enlace",
+      "error": "No pudimos revocar el enlace. Inténtalo de nuevo."
+    },
+    "free": {
+      "title": "Qué es este informe",
+      "body": "Un resumen de una página de los pagos puntuales de tu factura de teléfono y del creador de crédito que registras en Landed. Los arrendadores pueden comprobar que es auténtico con un enlace privado.",
+      "pointPdf": "Descarga un PDF para adjuntarlo a una solicitud de alquiler",
+      "pointLink": "Comparte un enlace de verificación privado que vence en 7 o 30 días",
+      "pointRevoke": "Revoca el enlace cuando quieras",
+      "sampleLabel": "Ejemplo",
+      "sampleName": "Persona recién llegada (ejemplo)",
+      "sampleNote": "Es un ejemplo con cifras inventadas, no tus datos.",
+      "upgrade": "Mejorar en Ajustes"
+    },
+    "verify": {
+      "kicker": "Informe de progreso crediticio para arrendadores",
+      "generated": "Generado",
+      "expires": "El enlace vence",
+      "print": "Imprimir o guardar como PDF",
+      "bureauNote": "Reporte a burós simulado, integración con socios lista para Equifax y TransUnion. Las cifras reflejan los pagos registrados en Landed y son una estimación del progreso crediticio, no un informe oficial de un buró de crédito ni una puntuación.",
+      "notFoundTitle": "Este enlace no es válido",
+      "notFoundBody": "Comprueba que copiaste el enlace completo o pide uno nuevo al solicitante.",
+      "errorTitle": "No pudimos comprobar este informe",
+      "errorBody": "Revisa tu conexión e inténtalo de nuevo.",
+      "EXPIREDTitle": "Este informe venció",
+      "EXPIREDBody": "El enlace venció el {{date}}. Pide un informe nuevo al solicitante.",
+      "REVOKEDTitle": "Este informe fue revocado",
+      "REVOKEDBody": "El solicitante retiró este enlace. Pídele un informe nuevo si aún lo necesitas."
+    }
+  }
+}
