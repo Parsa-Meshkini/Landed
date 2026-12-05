@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider } from '@/components/auth/AuthProvider'
+import { HomeRedirect } from '@/components/auth/HomeRedirect'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { RequireAdmin } from '@/components/auth/RequireAdmin'
 import { AppShell } from '@/components/layout/AppShell'
@@ -10,8 +11,6 @@ import { DashboardPage } from '@/pages/app/DashboardPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { OnboardingPage } from '@/pages/auth/OnboardingPage'
 import { SignupPage } from '@/pages/auth/SignupPage'
-import { LandingPage } from '@/pages/marketing/LandingPage'
-import { PricingPage } from '@/pages/marketing/PricingPage'
 
 const ChecklistPage = lazy(() => import('@/pages/app/ChecklistPage').then((m) => ({ default: m.ChecklistPage })))
 const LearnPage = lazy(() => import('@/pages/app/LearnPage').then((m) => ({ default: m.LearnPage })))
@@ -43,8 +42,7 @@ export default function App() {
         <BrowserRouter>
           <Suspense fallback={<RouteFallback />}>
             <Routes>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/pricing" element={<PricingPage />} />
+              <Route path="/" element={<HomeRedirect />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/verify/:token" element={<PublicVerifyPage />} />

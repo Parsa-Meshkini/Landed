@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Landed">
+  <rect width="512" height="512" rx="112" fill="#0E1B2C"/>
+  <!-- "L" letterform -->
+  <path fill="#F6F3EC" d="M158 112h84v206h132v82H158z"/>
+  <!-- the coral full stop, echoing the "Landed." wordmark -->
+  <circle cx="396" cy="360" r="40" fill="#FF7A59"/>
+</svg>

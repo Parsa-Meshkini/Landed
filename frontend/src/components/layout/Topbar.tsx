@@ -18,7 +18,7 @@ export function Topbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b bg-background px-4 md:px-8">
+    <header className="sticky top-0 z-20 flex min-h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-3 border-b bg-background px-4 pt-[env(safe-area-inset-top)] md:px-8">
       <Wordmark className="md:hidden" />
       <div className="ms-auto flex items-center gap-2 sm:gap-3">
         <LanguageSwitcher />
