@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { getRichLesson, STEP_TO_RICH_LESSON } from '@/lib/rich-lessons'
 import type { ChecklistItem } from '@/types/models'
 import { partnerCategoryFor } from './partnerLinks'
 import { StepGuide } from './StepGuide'
@@ -11,6 +12,8 @@ const linkClass =
 export function ChecklistItemRow({ item, onToggle }: { item: ChecklistItem; onToggle: (completed: boolean) => void }) {
   const { t } = useTranslation()
   const category = partnerCategoryFor(item.slug)
+  const richSlug = STEP_TO_RICH_LESSON[item.slug]
+  const lessonPath = richSlug && getRichLesson(richSlug) ? `/learn/guide/${richSlug}` : item.linked_lesson_slug ? `/learn/${item.linked_lesson_slug}` : null
   const titleId = `cl-title-${item.id}`
   const descId = `cl-desc-${item.id}`
 
@@ -48,10 +51,10 @@ export function ChecklistItemRow({ item, onToggle }: { item: ChecklistItem; onTo
             <p className="mt-1 text-sm">{t(item.why_order_key)}</p>
           </div>
         ) : null}
-        {item.linked_lesson_slug || category ? (
+        {lessonPath || category ? (
           <div className="mt-1 flex flex-wrap gap-x-5">
-            {item.linked_lesson_slug ? (
-              <Link to={`/learn/${item.linked_lesson_slug}`} className={linkClass}>
+            {lessonPath ? (
+              <Link to={lessonPath} className={linkClass}>
                 {t('checklistPage.openLesson')}
                 <ArrowRight aria-hidden className="size-4 rtl:rotate-180" />
               </Link>

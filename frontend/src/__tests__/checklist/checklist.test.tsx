@@ -84,7 +84,7 @@ describe('checklist page', () => {
     const sin = await screen.findByRole('checkbox', { name: 'Get your SIN at Service Canada' })
     const row = sin.closest('li') as HTMLElement
     expect(within(row).getByText('Why this order matters')).toBeInTheDocument()
-    expect(within(row).getByRole('link', { name: /Read the lesson/ })).toHaveAttribute('href', '/learn/sin-and-cra-basics')
+    expect(within(row).getByRole('link', { name: /Read the lesson/ })).toHaveAttribute('href', '/learn/guide/sin-and-cra-basics')
     expect(within(row).queryByRole('textbox')).toBeNull()
     expect(screen.queryByRole('textbox')).toBeNull()
     const bank = (await screen.findByRole('checkbox', { name: 'Open a Canadian chequing account' })).closest('li') as HTMLElement
