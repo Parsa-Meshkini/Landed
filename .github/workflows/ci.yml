@@ -30,17 +30,19 @@ jobs:
     env:
       DATABASE_URL: postgresql+asyncpg://landed:landed@localhost:5432/landed
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/requirements*.txt
-      - run: pip install -r requirements-dev.txt
+          cache-dependency-path: backend/requirements.lock
+      - run: pip install --require-hashes -r requirements.lock
       - name: Ruff
         run: ruff check .
-      - name: Pytest
-        run: pytest -q
+      - name: Pytest (coverage ≥ 90%)
+        run: pytest -q --cov --cov-report=term
+      - name: Dependency vulnerability audit
+        run: pip-audit -r requirements.lock --require-hashes --disable-pip --progress-spinner off
       - name: OpenAPI contract is up to date
         run: python -m app.scripts.export_openapi --check
       - name: Alembic upgrade / drift check / downgrade round-trip (PostgreSQL)
@@ -61,14 +63,14 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Steps skip cleanly until Parsa's P-0.1 scaffold lands frontend/package.json.
       - name: Detect frontend
         id: detect
         working-directory: .
         run: echo "present=$([ -f frontend/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - if: steps.detect.outputs.present == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm

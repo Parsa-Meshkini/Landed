@@ -22,3 +22,18 @@ def test_production_refuses_default_secrets(monkeypatch) -> None:
     monkeypatch.delenv("JWT_SECRET", raising=False)
     with pytest.raises(ValidationError, match="JWT_SECRET"):
         Settings(_env_file=None)
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("postgres://u:p@h:5432/db", "postgresql+asyncpg://u:p@h:5432/db"),
+        ("postgresql://u:p@h/db?sslmode=require&channel_binding=require",
+         "postgresql+asyncpg://u:p@h/db?ssl=require"),
+        ("postgresql+asyncpg://u:p@h/db", "postgresql+asyncpg://u:p@h/db"),
+        ("sqlite+aiosqlite:///:memory:", "sqlite+aiosqlite:///:memory:"),
+    ],
+)
+def test_database_url_normalized(monkeypatch, raw: str, expected: str) -> None:
+    monkeypatch.setenv("DATABASE_URL", raw)
+    assert Settings(_env_file=None).database_url == expected
