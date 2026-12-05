@@ -1,0 +1,37 @@
+# Parsa's Track — Live Task Status (Track B: `frontend/` React + TypeScript + Vite)
+
+> **WRITE OWNER:** Parsa & Parsa's AI agents (Claude) **ONLY**.  
+> Kiarash & Kiarash's agents may **read** this file to check frontend progress and contract requests, but must **never edit** it.
+
+**Valid Statuses:** `TODO` | `IN_PROGRESS` | `IN_REVIEW` | `BLOCKED` | `DONE`
+
+---
+
+## Active Tasks
+
+| Task ID | Stage | Title | Status | Agent / Sub-Agent | Branch | Updated | Notes / Handoff for Kiarash |
+|---------|-------|-------|--------|-------------------|--------|---------|-----------------------------|
+| **P-0.1** | 0 | React + TS + Vite + Tailwind v4 + React Router + TanStack Query + shadcn/ui | `TODO` | — | — | — | Ready to start immediately (no blocker!) |
+| **P-0.2** | 0 | `react-i18next` setup, Farsi (`fa`) RTL sync, LanguageSwitcher, 6 locales | `TODO` | — | — | — | Starts after `P-0.1` |
+| **P-0.3** | 0 | `openapi-typescript` codegen (`src/types/api.d.ts`), `api-client.ts` & mock fixtures | `TODO` | — | — | — | Starts after `K-0.3` |
+| **P-1.1** | 1 | Marketing Landing Page (`/`) & Pricing Page (`/pricing`) | `TODO` | — | — | — | — |
+| **P-1.2** | 1 | Auth pages (`/login`, `/signup`), ProtectedRoute & 4-step Onboarding Wizard | `TODO` | — | — | — | — |
+| **P-1.3** | 1 | App Shell (Sidebar, MobileNav, Topbar) & Dashboard (`/dashboard`) | `TODO` | — | — | — | — |
+| **P-2.1** | 2 | First 90 Days Checklist UI (`/checklist`) with 5 milestones | `TODO` | — | — | — | — |
+| **P-2.2** | 2 | Learning Hub (`/learn`) & Lesson Detail + Interactive Quiz UI | `TODO` | — | — | — | — |
+| **P-2.3** | 2 | Full 6-language translations (`en`, `fa`, `fr`, `zh`, `hi`, `es`) | `TODO` | — | — | — | — |
+| **P-3.1** | 3 | Credit Builder UI (`/credit`) + Recharts trajectory + Plus gate | `TODO` | — | — | — | — |
+| **P-3.2** | 3 | Landlord Reports UI (`/reports`) & Public Verify Page (`/verify/:token`) | `TODO` | — | — | — | — |
+| **P-4.1** | 4 | Budget Basics UI (`/budget`) + Credit Utilization Calculator | `TODO` | — | — | — | — |
+| **P-4.2** | 4 | Settings/Billing UI (`/settings`), Campus Pass modal & Referrals (`/referrals`) | `TODO` | — | — | — | — |
+| **P-5.1** | 5 | Vetted Partner Marketplace UI (`/partners`) | `TODO` | — | — | — | — |
+| **P-5.2** | 5 | Admin KPI Dashboard UI (`/admin`) & Privacy Center UI (`/settings/privacy`) | `TODO` | — | — | — | — |
+| **J-6.1** | 6 | Joint Playwright E2E suite (UI selectors & user flows) | `TODO` | — | — | — | — |
+| **P-6.2** | 6 | Visual QA (Desktop, Mobile 375px, Farsi RTL) + Vercel Prod Deploy | `TODO` | — | — | — | — |
+
+---
+
+## Contract Requests for Kiarash
+*(If Parsa's UI needs a new API field, query param, or endpoint change, log it here.)*
+
+- *(None yet)*
