@@ -1,6 +1,6 @@
-# Landed local stack:  docker compose up --build   →  http://localhost:8080
+# Landed local stack:  docker compose up --build   →  http://localhost:8088
 #
-#   proxy     Caddy, same-origin entrypoint (D1): /api → api, / → frontend      :8080
+#   proxy     Caddy, same-origin entrypoint (D1): /api → api, / → frontend      :8088
 #   api       FastAPI (hot reload, source mounted)                               :8000
 #   migrate   one-shot: alembic upgrade head + idempotent seed
 #   db        PostgreSQL 16                                                      :5432
@@ -18,8 +18,8 @@ x-api-env: &api-env
   DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-landed}:${POSTGRES_PASSWORD:-landed}@db:5432/${POSTGRES_DB:-landed}
   REDIS_URL: redis://redis:6379/0
   JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-me-0123456789}
-  CORS_ORIGINS: http://localhost:8080,http://localhost:5173
-  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+  CORS_ORIGINS: http://localhost:8088,http://localhost:8080,http://localhost:5173
+  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8088}
   STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
   STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
   STRIPE_PLUS_PRICE_ID: ${STRIPE_PLUS_PRICE_ID:-}
@@ -91,12 +91,12 @@ services:
           echo "frontend/package.json not found yet; idling (API still served via the proxy)."
           exec sleep infinity
         fi
-    # No host port: reach it through the proxy (http://localhost:8080) so cookies stay same-origin.
+    # No host port: reach it through the proxy (http://localhost:8088) so cookies stay same-origin.
     volumes: ["./frontend:/app", "frontend_node_modules:/app/node_modules"]
 
   proxy:
     image: caddy:2-alpine
-    ports: ["${PROXY_PORT:-8080}:80"]
+    ports: ["${PROXY_PORT:-8088}:80"]
     volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro"]
     depends_on: [api, frontend]
 
