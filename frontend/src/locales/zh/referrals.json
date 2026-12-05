@@ -1,0 +1,41 @@
+{
+  "referralsPage": {
+    "title": "推荐",
+    "subtitle": "邀请朋友，赚取免费 Plus 月数。",
+    "how": {
+      "title": "送一个月，得一个月",
+      "body": "当你邀请的朋友成为 Plus 会员或兑换校园通行证后，你们都将获得 1 个月免费 Plus。"
+    },
+    "loading": "正在加载推荐",
+    "error": "无法加载你的推荐，请检查网络后重试。",
+    "retry": "重试",
+    "share": {
+      "codeLabel": "你的推荐码",
+      "linkLabel": "你的分享链接",
+      "copyCode": "复制代码",
+      "copyLink": "复制链接",
+      "copied": "已复制",
+      "whatsapp": "分享到 WhatsApp",
+      "newTab": "（在新标签页打开）",
+      "message": "我用 Landed 在加拿大安顿并建立信用。通过我的链接注册，我们都能获得 1 个月免费 Plus。"
+    },
+    "stats": {
+      "label": "你的推荐统计",
+      "referred": "已邀请好友",
+      "qualified": "已加入 Plus 或校园版",
+      "months": "已赚免费月数"
+    },
+    "list": {
+      "title": "你的推荐",
+      "emptyTitle": "还没有推荐",
+      "emptyBody": "在 WhatsApp 上分享你的链接，受邀的朋友会显示在这里。",
+      "joined": "{{date}} 加入",
+      "reward": "免费月数：+{{months}}",
+      "status": {
+        "PENDING": "待处理",
+        "QUALIFIED": "已达标",
+        "REWARDED": "已奖励"
+      }
+    }
+  }
+}

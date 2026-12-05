@@ -1,0 +1,111 @@
+{
+  "settingsPage": {
+    "title": "设置",
+    "subtitle": "你的套餐、资料和账户。",
+    "nav": {
+      "label": "设置分区",
+      "plan": "套餐与账单",
+      "profile": "个人资料",
+      "account": "隐私与账户"
+    },
+    "plan": {
+      "title": "套餐与账单",
+      "subtitle": "选择适合你的套餐，随时可取消。",
+      "current": "当前套餐",
+      "active": "已生效",
+      "cardsLabel": "可选套餐",
+      "currentBadge": "当前套餐",
+      "upgrade": "升级到 Plus",
+      "upgrading": "正在跳转…",
+      "manage": "管理账单",
+      "opening": "正在打开…",
+      "redeem": "兑换代码",
+      "note": "本版本中的征信机构上报为模拟，并已为合作伙伴对接做好准备。目前不会向 Equifax 或 TransUnion 发送任何数据。",
+      "status": {
+        "free": "你正在使用免费套餐。",
+        "ended": "你的付费权益已于 {{date}} 结束。升级即可继续建立信用。",
+        "pastDue": "上次付款未成功，请更新付款方式。",
+        "cancels": "将于 {{date}} 取消，在此之前你仍可使用 Plus。",
+        "plusUntil": "Plus 权益有效期至 {{date}}。",
+        "renews": "将于 {{date}} 续费。",
+        "plusActive": "Landed Plus 已生效。",
+        "campusUntil": "通过学校免费使用至 {{date}}。之后将回到免费套餐，除非你选择 Plus。",
+        "campusActive": "通过学校免费使用。"
+      },
+      "cards": {
+        "free": {
+          "name": "免费版",
+          "period": "永久免费",
+          "f1": "全部课程，支持六种语言",
+          "f2": "前 90 天清单",
+          "f3": "预算入门"
+        },
+        "plus": {
+          "name": "Landed Plus",
+          "period": "每月，加元。可随时取消。",
+          "f1": "信用建立上报",
+          "f2": "手机账单上报",
+          "f3": "房东信用进展报告"
+        },
+        "campus": {
+          "name": "校园通行证",
+          "period": "3 个月，需学校代码",
+          "f1": "免费 3 个月 Plus",
+          "f2": "兑换迎新代码，如 YORK2026",
+          "f3": "90 天后回到免费套餐，除非你选择 Plus"
+        }
+      }
+    },
+    "checkout": {
+      "done": "已收到付款，Landed Plus 已生效。",
+      "confirming": "已收到付款，套餐更新可能需要片刻。",
+      "cancelled": "已取消结账，未扣费。"
+    },
+    "campus": {
+      "title": "兑换校园通行证",
+      "description": "输入学校迎新活动提供的代码，免费获得 90 天 Plus。",
+      "label": "学校代码",
+      "invalidLength": "请输入学校代码（3 至 32 个字符）。",
+      "submit": "兑换",
+      "submitting": "正在验证…",
+      "cancel": "取消",
+      "successTitle": "校园通行证已生效",
+      "successBody": "{{school}} 为你开通 Plus，有效期至 {{date}}。",
+      "done": "完成"
+    },
+    "profile": {
+      "title": "个人资料",
+      "subtitle": "这有助于我们优先展示合适的步骤。",
+      "name": "姓名",
+      "nameRequired": "请输入姓名。",
+      "language": "语言",
+      "status": "在加拿大的身份",
+      "arrival": "抵达时间",
+      "city": "城市",
+      "choose": "请选择",
+      "save": "保存更改",
+      "saving": "正在保存…",
+      "saved": "已保存",
+      "saveError": "保存失败，请重试。"
+    },
+    "account": {
+      "title": "隐私与账户",
+      "privacy": "隐私中心",
+      "privacyDesc": "授权设置、数据导出与账户删除。",
+      "logout": "退出登录"
+    },
+    "errors": {
+      "generic": "出错了，请重试。",
+      "invalidFormat": "代码格式不正确，请检查后重试。",
+      "ALREADY_SUBSCRIBED": "你已订阅 Landed Plus。",
+      "BILLING_NOT_CONFIGURED": "账单功能暂不可用，请稍后再试。",
+      "STRIPE_ERROR": "支付服务暂不可用，请重试。",
+      "NO_BILLING_ACCOUNT": "尚无账单账户，请先升级到 Landed Plus。",
+      "CAMPUS_CODE_INVALID": "该校园通行证代码无效，请检查后重试。",
+      "CAMPUS_CODE_UNAVAILABLE": "该代码已过期或已达使用上限，请向学校索取新代码。",
+      "CAMPUS_PASS_ALREADY_USED": "你已兑换过校园通行证，每人仅限一次。",
+      "ALREADY_PLUS": "你已订阅付费版 Landed Plus，无需校园通行证。",
+      "RATE_LIMITED": "尝试次数过多，请稍后再试。"
+    }
+  }
+}

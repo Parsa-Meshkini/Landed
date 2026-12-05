@@ -1,0 +1,41 @@
+{
+  "referralsPage": {
+    "title": "Parrainages",
+    "subtitle": "Invitez vos amis et gagnez des mois de Plus gratuits.",
+    "how": {
+      "title": "Offrez un mois, recevez un mois",
+      "body": "Quand un ami que vous invitez devient membre Plus ou utilise un Campus Pass, vous recevez tous les deux 1 mois de Plus gratuit."
+    },
+    "loading": "Chargement des parrainages",
+    "error": "Impossible de charger vos parrainages. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "share": {
+      "codeLabel": "Votre code de parrainage",
+      "linkLabel": "Votre lien de partage",
+      "copyCode": "Copier le code",
+      "copyLink": "Copier le lien",
+      "copied": "Copié",
+      "whatsapp": "Partager sur WhatsApp",
+      "newTab": "(s'ouvre dans un nouvel onglet)",
+      "message": "J'utilise Landed pour m'installer et bâtir mon crédit au Canada. Inscrivez-vous avec mon lien et nous recevons chacun un mois de Plus gratuit."
+    },
+    "stats": {
+      "label": "Vos totaux de parrainage",
+      "referred": "Amis invités",
+      "qualified": "Passés à Plus ou Campus",
+      "months": "Mois gratuits gagnés"
+    },
+    "list": {
+      "title": "Vos parrainages",
+      "emptyTitle": "Aucun parrainage pour l'instant",
+      "emptyBody": "Partagez votre lien sur WhatsApp. Les amis invités apparaîtront ici.",
+      "joined": "Inscrit le {{date}}",
+      "reward": "Mois gratuits : +{{months}}",
+      "status": {
+        "PENDING": "En attente",
+        "QUALIFIED": "Admissible",
+        "REWARDED": "Récompensé"
+      }
+    }
+  }
+}
