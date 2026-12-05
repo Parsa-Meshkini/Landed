@@ -25,14 +25,18 @@ export function PlanCards({ current, canUpgrade, upgrading, onUpgrade, onRedeem 
   const { cad } = useFormatters()
 
   return (
-    <ul aria-label={t('settingsPage.plan.cardsLabel')} className="grid gap-4 lg:grid-cols-3">
+    <ul aria-label={t('settingsPage.plan.cardsLabel')} className="grid gap-4 sm:grid-cols-2">
       {PLANS.map((plan) => {
         const isCurrent = plan.tier === current
         const base = `settingsPage.plan.cards.${plan.id}`
         return (
           <li
             key={plan.id}
-            className={cn('flex flex-col rounded-lg border bg-card p-5', isCurrent && 'border-2 border-foreground')}
+            className={cn(
+              'flex flex-col rounded-lg border bg-card p-5',
+              plan.id === 'campus' && 'sm:col-span-2',
+              isCurrent && 'border-2 border-foreground',
+            )}
           >
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-display text-lg font-semibold">{t(`${base}.name`)}</h3>

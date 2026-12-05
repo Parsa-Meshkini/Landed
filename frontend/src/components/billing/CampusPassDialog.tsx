@@ -130,7 +130,8 @@ export function CampusPassDialog({ onClose }: { onClose: () => void }) {
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck={false}
-                placeholder="YORK2026"
+                placeholder="Enter your campus code"
+                className="w-full"
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? errorId : undefined}
               />
