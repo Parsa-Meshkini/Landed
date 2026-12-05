@@ -24,7 +24,7 @@ describe('app route table', () => {
     ['/partners', 'Partners'],
     ['/referrals', 'Referrals'],
     ['/settings', 'Settings'],
-    ['/settings/privacy', 'Settings'],
+    ['/settings/privacy', 'Privacy Center'],
   ])('renders %s inside the app shell for a signed-in user', async (path, heading) => {
     await signedIn()
     renderAppAt(path)
@@ -47,7 +47,7 @@ describe('app route table', () => {
     expect(res.user.role).toBe('ADMIN')
     setAccessToken(null)
     renderAppAt('/admin')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Admin' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Admin KPIs' })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/admin')
   })
 })
