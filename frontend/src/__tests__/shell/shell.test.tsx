@@ -162,14 +162,17 @@ describe('shell', () => {
     ['FREE', 'Free'],
     ['PLUS', 'Plus'],
     ['CAMPUS_PASS', 'Campus Pass'],
-  ] as const)('shows the %s plan badge', (tier, label) => {
+  ] as const)('shows the %s plan badge linked to /settings', (tier, label) => {
     renderApp(user(tier))
-    expect(screen.getByTestId('plan-badge')).toHaveTextContent(label)
+    const badge = screen.getByTestId('plan-badge')
+    expect(badge).toHaveTextContent(label)
+    expect(badge.closest('a')).toHaveAttribute('href', '/settings')
   })
 
-  it('logs out and returns home', async () => {
+  it('logs out from the user dropdown and returns home', async () => {
     renderApp(user())
-    await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Maryam Karimi' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Log out' }))
     expect(logout).toHaveBeenCalled()
     expect(await screen.findByText('Home page')).toBeInTheDocument()
   })
@@ -178,7 +181,8 @@ describe('shell', () => {
     renderApp(user())
     await act(() => i18n.changeLanguage('fa'))
     expect(document.documentElement.dir).toBe('rtl')
-    expect(screen.getByRole('button', { name: 'خروج از حساب' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Maryam Karimi' }))
+    expect(screen.getByRole('menuitem', { name: 'خروج از حساب' })).toBeInTheDocument()
   })
 })
 
