@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     stripe_webhook_secret: str = ""
     stripe_plus_price_id: str = ""
 
-    seed_admin_email: str = "admin@landed.local"
+    seed_admin_email: str = "admin@example.com"
     seed_admin_password: str = "change-me-admin"
 
     @field_validator("cors_origins", mode="before")

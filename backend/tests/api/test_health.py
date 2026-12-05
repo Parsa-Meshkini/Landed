@@ -13,6 +13,30 @@ async def test_health_ok(client: AsyncClient) -> None:
     assert body["status"] == "ok"
     assert body["database"] == "ok"
     assert body["environment"] == "test"
+    assert body["redis"] == "not_configured"
+
+
+async def test_health_503_when_redis_configured_but_down(client: AsyncClient, monkeypatch) -> None:
+    from app.core import store as store_mod
+    from app.core.config import get_settings
+
+    class DownStore(store_mod.MemoryStore):
+        async def ping(self) -> bool:
+            raise ConnectionError("redis down")
+
+    monkeypatch.setattr(get_settings(), "redis_url", "redis://nowhere:6379/0")
+    store_mod.set_store(DownStore())
+    r = await client.get("/api/v1/health")
+    assert r.status_code == 503
+    assert r.json()["redis"] == "unavailable" and r.json()["database"] == "ok"
+
+
+async def test_security_headers(client: AsyncClient) -> None:
+    r = await client.get("/api/v1/health")
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["x-frame-options"] == "DENY"
+    assert r.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+    assert "strict-transport-security" not in r.headers  # production only
 
 
 async def test_health_degraded_when_db_unavailable() -> None:
@@ -29,7 +53,7 @@ async def test_health_degraded_when_db_unavailable() -> None:
             r = await c.get("/api/v1/health")
     finally:
         app.dependency_overrides.clear()
-    assert r.status_code == 200
+    assert r.status_code == 503  # D5
     assert r.json() == {**r.json(), "status": "degraded", "database": "unavailable"}
 
 

@@ -8,3 +8,4 @@ class HealthResponse(BaseModel):
     version: str
     environment: str
     database: Literal["ok", "unavailable"]
+    redis: Literal["ok", "unavailable", "not_configured"]

@@ -10,17 +10,21 @@ async def test_unknown_route_is_standard_404(client: AsyncClient) -> None:
 
 
 async def test_validation_error_shape(client: AsyncClient) -> None:
-    r = await client.post("/api/v1/auth/login", json={"email": "not-an-email", "password": ""})
+    r = await client.post("/api/v1/auth/login", json={"email": "x", "password": ""})
     assert r.status_code == 422
     detail = r.json()["detail"]
     assert detail["code"] == "VALIDATION_ERROR"
     assert {tuple(e["loc"]) for e in detail["errors"]} == {("body", "email"), ("body", "password")}
 
 
-async def test_planned_endpoint_returns_501(client: AsyncClient) -> None:
+async def test_unauthenticated_error_shape(client: AsyncClient) -> None:
     r = await client.get("/api/v1/checklist")
-    assert r.status_code == 501
-    assert r.json()["detail"] == {
-        "code": "NOT_IMPLEMENTED",
-        "message": "Planned endpoint — ships in K-2.1",
-    }
+    assert r.status_code == 401
+    assert r.json()["detail"]["code"] == "UNAUTHORIZED"
+    assert r.headers["www-authenticate"] == "Bearer"
+
+
+async def test_method_not_allowed_shape(client: AsyncClient) -> None:
+    r = await client.put("/api/v1/health")
+    assert r.status_code == 405
+    assert r.json()["detail"]["code"] == "METHOD_NOT_ALLOWED"
