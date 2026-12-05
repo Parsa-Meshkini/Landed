@@ -1,0 +1,152 @@
+{
+  "creditPage": {
+    "title": "信用建立",
+    "subtitle": "把你本来就在付的账单变成加拿大信用记录。",
+    "loading": "正在加载信用建立",
+    "error": "无法加载你的信用建立页面。",
+    "retry": "重试",
+    "bureau": {
+      "label": "报告方式说明"
+    },
+    "preview": {
+      "badge": "预览",
+      "sample": "示例数据",
+      "title": "你正在查看示例数据",
+      "body": "这是一份手机账单按时还款三个月后的信用档案示例，并非你本人的信用。",
+      "cta": "升级到 Landed Plus",
+      "campus": "有迎新时拿到的 Campus Pass 兑换码吗？在“设置”中兑换即可免费解锁 Plus。",
+      "lockedTitle": "信用建立工具",
+      "locked": "添加账户和记录还款包含在 Landed Plus 或 Campus Pass 中。"
+    },
+    "readiness": {
+      "title": "准备程度",
+      "trackLabel": "信用准备阶段",
+      "current": "当前阶段",
+      "tier": {
+        "NO_FILE": "无档案",
+        "THIN_FILE": "档案较薄",
+        "BUILDING": "建立中",
+        "CREDIT_READY": "信用就绪"
+      },
+      "hint": {
+        "NO_FILE": "目前还没有任何记录。记录你的第一笔按时还款即可建立档案。",
+        "THIN_FILE": "档案已开始。请继续按时还款；累计三个月后即进入“建立中”。",
+        "BUILDING": "你的记录在增长。两类账户累计六个月按时还款即可达到“信用就绪”。",
+        "CREDIT_READY": "你记录的历史表现良好，可以通过房东报告展示。"
+      },
+      "range": "估算区间",
+      "rangeNone": "历史记录还不够",
+      "rangeNote": "基于加拿大 300 至 900 分制的估算，仅依据你在此记录的还款，并非真实信用分。",
+      "streak": "连续按时（月）",
+      "months": "已报告月数",
+      "rate": "按时率"
+    },
+    "trajectory": {
+      "title": "未来走向",
+      "caption": "自首笔记录还款起的月数",
+      "yAxis": "估算分数",
+      "legendActual": "你的记录",
+      "legendProjected": "每月按时还款的预测",
+      "legendBand": "估算区间",
+      "empty": "记录一笔还款后即可显示图表。",
+      "summary": "按月估算的分数区间。最近记录月份：{{tier}}。12 个月后预测：{{projected}}。",
+      "tableCaption": "按月信用走势",
+      "colMonth": "月份",
+      "colTier": "阶段",
+      "colRange": "估算区间",
+      "colKind": "类型",
+      "kindActual": "已记录",
+      "kindProjected": "预测",
+      "noRange": "无",
+      "tooltipMonth": "第 {{index}} 个月"
+    },
+    "factors": {
+      "title": "影响准备程度的因素",
+      "on_time_streak": "连续按时（月）",
+      "reported_tradelines": "已报告的账户类型",
+      "utilization_health": "信用额度状况",
+      "file_age": "档案年限（月）",
+      "impact": {
+        "positive": "有利",
+        "neutral": "中性",
+        "negative": "不利"
+      },
+      "value": {
+        "recentLate": "近期有逾期还款",
+        "securedGood": "担保额度状况良好",
+        "noRevolving": "没有循环信用额度"
+      }
+    },
+    "accounts": {
+      "title": "你的账户",
+      "emptyTitle": "还没有账户",
+      "emptyBody": "添加你的手机账单或担保信用建立计划。每记录一个按时月份都会增强你的记录。",
+      "addPhone": "添加手机账单",
+      "addSecured": "添加担保信用额度",
+      "type": {
+        "PHONE_BILL": "手机账单",
+        "SECURED_LINE": "担保信用额度"
+      },
+      "securedProvider": "Landed 担保额度",
+      "perMonth": "每月 {{amount}}",
+      "billingDay": "每月 {{day}} 日出账",
+      "active": "启用",
+      "paused": "已暂停",
+      "pause": "暂停",
+      "resume": "恢复",
+      "edit": "编辑",
+      "pausedNote": "已暂停的账户无法记录还款。请恢复后继续。",
+      "form": {
+        "titlePhone": "添加你的手机账单",
+        "titleSecured": "添加担保信用建立额度",
+        "titleEdit": "编辑 {{name}}",
+        "carrier": "运营商",
+        "carrierPlaceholder": "选择你的运营商",
+        "monthlyPhone": "每月账单（加元）",
+        "monthlySecured": "每月计划",
+        "securedHelp": "每月 25 至 100 加元，以 25 加元为一档。",
+        "billingDay": "出账日（1 至 28）",
+        "save": "保存账户",
+        "saveEdit": "保存更改",
+        "cancel": "取消",
+        "saving": "正在保存"
+      },
+      "saved": "账户已保存。",
+      "updated": "账户已更新。",
+      "paused_done": "账户已暂停。",
+      "resumed_done": "账户已恢复。"
+    },
+    "checkin": {
+      "title": "每月打卡",
+      "forMonth": "{{month}}",
+      "paid": "我已支付本月账单",
+      "late": "我逾期才付",
+      "lateHelp": "逾期还款会对你不利。如实记录能让估算保持准确。",
+      "logged": "本月已记录",
+      "statusON_TIME": "按时",
+      "statusLATE": "逾期",
+      "statusPENDING": "待处理",
+      "reported": "已在模拟中报告",
+      "success": "还款已记录。你的连续记录和图表已更新。",
+      "successLate": "逾期还款已记录。你的估算已调整。",
+      "none": "添加一个启用的账户，开始每月打卡。"
+    },
+    "history": {
+      "title": "最近还款",
+      "empty": "还没有还款记录。"
+    },
+    "errors": {
+      "generic": "出错了，请重试。",
+      "PLUS_REQUIRED": "此功能需要 Landed Plus 或 Campus Pass。",
+      "UNSUPPORTED_CARRIER": "请选择列表中的加拿大运营商之一。",
+      "INVALID_SECURED_AMOUNT": "担保额度须在每月 25 至 100 加元之间。",
+      "PAYMENT_ALREADY_LOGGED": "该账户本月已记录。",
+      "CREDIT_ACCOUNT_INACTIVE": "此账户已暂停，请恢复后再记录还款。",
+      "CREDIT_ACCOUNT_NOT_FOUND": "找不到该账户。",
+      "INVALID_PERIOD": "不能记录未来月份的还款。",
+      "VALIDATION_ERROR": "请检查信息后重试。",
+      "amount": "请输入大于零的每月金额。",
+      "carrier": "请选择你的运营商。"
+    }
+  }
+}
