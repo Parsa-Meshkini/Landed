@@ -1,0 +1,105 @@
+{
+  "budgetPage": {
+    "loading": "Cargando tu presupuesto",
+    "error": "No pudimos cargar tu presupuesto. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "title": "Presupuesto",
+    "subtitle": "Sigue lo que entra y sale cada mes y mira cuánto tiempo te durarían tus ahorros.",
+    "month": { "nav": "Elegir mes", "prev": "Mes anterior", "next": "Mes siguiente", "today": "Este mes" },
+    "summary": { "income": "Ingresos", "expenses": "Gastos", "net": "Neto", "savingsRate": "Tasa de ahorro" },
+    "category": {
+      "INCOME": "Ingresos",
+      "SAVINGS": "Ahorros",
+      "RENT": "Alquiler",
+      "PHONE": "Teléfono",
+      "GROCERIES": "Supermercado",
+      "TRANSIT": "Transporte",
+      "UTILITIES": "Servicios",
+      "TUITION_BOOKS": "Matrícula y libros",
+      "EMERGENCY_FUND": "Fondo de emergencia",
+      "OTHER": "Otros"
+    },
+    "entries": {
+      "title": "Movimientos",
+      "caption": "Ingresos y gastos de este mes",
+      "empty": "Todavía no hay movimientos este mes.",
+      "emptyHint": "Agrega tus ingresos y tu primer gasto abajo. Los botones de agregado rápido completan los costos habituales de quien llega a Canadá.",
+      "colCategory": "Categoría",
+      "colLabel": "Nota",
+      "colAmount": "Monto",
+      "colActions": "Acciones",
+      "deleteLabel": "Eliminar {{name}}",
+      "removed": "Se eliminó {{name}}.",
+      "undo": "Deshacer",
+      "deleteFailed": "No pudimos eliminar ese movimiento. Se restauró."
+    },
+    "form": {
+      "title": "Agregar un movimiento",
+      "presets": "Agregado rápido",
+      "type": "Tipo",
+      "income": "Ingreso",
+      "expense": "Gasto",
+      "category": "Categoría",
+      "amount": "Monto (CAD)",
+      "label": "Nota",
+      "optional": "opcional",
+      "labelPlaceholder": "p. ej. Alquiler mensual",
+      "add": "Agregar movimiento",
+      "added": "Movimiento agregado.",
+      "errors": {
+        "amountRequired": "Ingresa un monto.",
+        "amountInvalid": "Usa solo números, con hasta dos decimales, como 120.50.",
+        "amountPositive": "El monto debe ser mayor que cero.",
+        "amountMax": "El monto puede ser como máximo $1,000,000.",
+        "invalidCombo": "Esa categoría no coincide con el tipo. Un ingreso solo puede ser Ingresos o Ahorros.",
+        "generic": "No pudimos agregar ese movimiento. Inténtalo de nuevo."
+      }
+    },
+    "presets": {
+      "rent": { "name": "Alquiler", "label": "Alquiler mensual" },
+      "phone": { "name": "Teléfono", "label": "Plan de teléfono" },
+      "transit": { "name": "PRESTO / transporte", "label": "Pase mensual PRESTO" },
+      "groceries": { "name": "Supermercado", "label": "Supermercado" },
+      "utilities": { "name": "Servicios", "label": "Electricidad e internet" },
+      "tuition": { "name": "Matrícula / libros", "label": "Libros y cuotas del curso" },
+      "emergency": { "name": "Fondo de emergencia", "label": "Aporte al fondo de emergencia" }
+    },
+    "chart": {
+      "title": "En qué se va tu dinero",
+      "total": "Gastos",
+      "legend": "Gastos por categoría",
+      "summary": "Gastos totales {{total}}: {{parts}}.",
+      "empty": "Aún no hay nada que graficar.",
+      "emptyHint": "Agrega un gasto y aquí aparecerá el desglose."
+    },
+    "runway": {
+      "title": "Autonomía de tus ahorros",
+      "months": "{{months}} meses",
+      "detail": "{{savings}} ahorrados cubren {{expenses}} de gastos mensuales.",
+      "good": "Es un colchón saludable. Una meta común es de tres a seis meses.",
+      "low": "Intenta tener al menos tres meses de gastos como colchón de emergencia.",
+      "empty": "Agrega tus ingresos y gastos para ver cuántos meses cubrirían tus ahorros.",
+      "noExpenses": "Agrega tus gastos mensuales, como alquiler y supermercado, para ver tu autonomía.",
+      "noSavings": "Aún no hay ahorros este mes. El dinero que sobra después de los gastos, o el que pasas a tu fondo de emergencia, cuenta para tu autonomía.",
+      "formula": "Autonomía = ahorros ÷ gastos mensuales. Los ahorros son lo que sobra tras los gastos más lo que añadiste este mes al fondo de emergencia o a ahorros."
+    },
+    "credit": {
+      "title": "Calculadora de uso de crédito",
+      "subtitle": "Mira cómo el saldo de tu tarjeta frente a tu límite puede afectar tu puntaje de crédito. No se guarda nada.",
+      "balance": "Saldo de la tarjeta (CAD)",
+      "limit": "Límite de crédito (CAD)",
+      "limitInvalid": "Ingresa un límite mayor que cero.",
+      "slider": "Ajustar saldo (porcentaje del límite)",
+      "hint": "Ingresa tu saldo y tu límite de crédito para ver tu uso.",
+      "band": { "good": "Bien: menos del 30 %", "watch": "Atención: del 30 % al 50 %", "high": "Alto: más del 50 %" },
+      "effect": {
+        "good": "Las agencias de crédito canadienses, como Equifax y TransUnion, ven un uso bajo como señal de buen manejo del crédito, lo que ayuda a tu puntaje.",
+        "watch": "Un uso en este rango puede empezar a frenar tu puntaje. Pagar el saldo antes de la fecha de corte ayuda.",
+        "high": "Un uso alto puede bajar tu puntaje de crédito en Canadá. Reducir el saldo o pedir un límite mayor suele ayudar."
+      },
+      "target": "Para bajar del 30 %, mantén tu saldo reportado por debajo de {{target}}. Eso significa pagar unos {{pay}}.",
+      "underAlready": "Ya estás por debajo del 30 %. Tienes unos {{room}} de margen antes de llegar.",
+      "note": "Los prestamistas suelen reportar el saldo de tu fecha de corte, así que pagar antes de que cierre puede reducir la cifra que ven."
+    }
+  }
+}
