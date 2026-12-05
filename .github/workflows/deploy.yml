@@ -14,6 +14,10 @@
 
 name: Deploy Landed
 
+# Least privilege: the job only reads the repo (it deploys over SSH, not through the GitHub API).
+permissions:
+  contents: read
+
 on:
   workflow_run:
     workflows: [CI]
@@ -31,6 +35,9 @@ jobs:
     name: Deploy to server
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # The deploy secrets live in this environment, which only the main branch may use. A branch with
+    # an edited workflow (or a manual run from another branch) cannot read them.
+    environment: production
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
@@ -38,13 +45,13 @@ jobs:
       DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - name: Connect to Tailscale
-        uses: tailscale/github-action@v3
+        uses: tailscale/github-action@6cae46e2d796f265265cfcf628b72a32b4d7cade # v3 (pinned to a commit)
         with:
           authkey: ${{ secrets.TS_AUTHKEY }}
           hostname: github-deploy-landed
 
       - name: Deploy over SSH (via Tailscale)
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3 (pinned to a commit)
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
