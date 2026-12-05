@@ -1,0 +1,105 @@
+{
+  "budgetPage": {
+    "loading": "正在加载你的预算",
+    "error": "无法加载你的预算。请检查网络连接后重试。",
+    "retry": "重试",
+    "title": "预算",
+    "subtitle": "记录每月的收入和支出，看看你的储蓄能支撑多久。",
+    "month": { "nav": "选择月份", "prev": "上个月", "next": "下个月", "today": "本月" },
+    "summary": { "income": "收入", "expenses": "支出", "net": "结余", "savingsRate": "储蓄率" },
+    "category": {
+      "INCOME": "收入",
+      "SAVINGS": "储蓄",
+      "RENT": "房租",
+      "PHONE": "手机",
+      "GROCERIES": "日用杂货",
+      "TRANSIT": "交通",
+      "UTILITIES": "水电网络",
+      "TUITION_BOOKS": "学费和书本",
+      "EMERGENCY_FUND": "应急基金",
+      "OTHER": "其他"
+    },
+    "entries": {
+      "title": "记录",
+      "caption": "本月的收入和支出记录",
+      "empty": "本月还没有记录。",
+      "emptyHint": "在下方添加你的收入和第一笔支出。快捷按钮会帮你填好新移民常见的开销。",
+      "colCategory": "类别",
+      "colLabel": "备注",
+      "colAmount": "金额",
+      "colActions": "操作",
+      "deleteLabel": "删除{{name}}",
+      "removed": "已删除{{name}}。",
+      "undo": "撤销",
+      "deleteFailed": "无法删除这条记录，已为你恢复。"
+    },
+    "form": {
+      "title": "添加记录",
+      "presets": "快捷添加",
+      "type": "类型",
+      "income": "收入",
+      "expense": "支出",
+      "category": "类别",
+      "amount": "金额（加元）",
+      "label": "备注",
+      "optional": "选填",
+      "labelPlaceholder": "例如：每月房租",
+      "add": "添加",
+      "added": "已添加。",
+      "errors": {
+        "amountRequired": "请输入金额。",
+        "amountInvalid": "只能输入数字，最多两位小数，例如 120.50。",
+        "amountPositive": "金额必须大于零。",
+        "amountMax": "金额最多为 1,000,000 加元。",
+        "invalidCombo": "该类别与类型不匹配。收入只能选“收入”或“储蓄”。",
+        "generic": "无法添加这条记录，请重试。"
+      }
+    },
+    "presets": {
+      "rent": { "name": "房租", "label": "每月房租" },
+      "phone": { "name": "手机", "label": "手机套餐" },
+      "transit": { "name": "PRESTO / 交通", "label": "PRESTO 月票" },
+      "groceries": { "name": "日用杂货", "label": "日用杂货" },
+      "utilities": { "name": "水电网络", "label": "电费和网络" },
+      "tuition": { "name": "学费 / 书本", "label": "教材和课程费用" },
+      "emergency": { "name": "应急基金", "label": "存入应急基金" }
+    },
+    "chart": {
+      "title": "钱花在哪里",
+      "total": "支出",
+      "legend": "按类别的支出",
+      "summary": "总支出 {{total}}：{{parts}}。",
+      "empty": "暂时没有可显示的内容。",
+      "emptyHint": "添加一笔支出后，这里会显示支出构成。"
+    },
+    "runway": {
+      "title": "储蓄可支撑时间",
+      "months": "{{months}} 个月",
+      "detail": "{{savings}} 的储蓄可覆盖 {{expenses}} 的月支出。",
+      "good": "这是一个不错的缓冲。常见目标是三到六个月。",
+      "low": "建议至少准备三个月的支出作为应急缓冲。",
+      "empty": "添加收入和支出，看看你的储蓄能覆盖几个月。",
+      "noExpenses": "添加房租、日用杂货等月支出，即可查看可支撑时间。",
+      "noSavings": "本月还没有储蓄。支出后的结余，或存入应急基金的钱，都会计入。",
+      "formula": "可支撑时间 = 储蓄 ÷ 月支出。储蓄指本月支出后的结余，加上本月存入应急基金或储蓄的金额。"
+    },
+    "credit": {
+      "title": "信用使用率计算器",
+      "subtitle": "看看信用卡余额与额度的比例如何影响你的信用分。不会保存任何内容。",
+      "balance": "信用卡余额（加元）",
+      "limit": "信用额度（加元）",
+      "limitInvalid": "请输入大于零的额度。",
+      "slider": "调整余额（占额度的百分比）",
+      "hint": "输入余额和信用额度，查看你的使用率。",
+      "band": { "good": "良好：低于 30%", "watch": "注意：30% 至 50%", "high": "偏高：超过 50%" },
+      "effect": {
+        "good": "加拿大的信用机构（如 Equifax 和 TransUnion）把较低的使用率视为善用信用的信号，对信用分有帮助。",
+        "watch": "这个区间的使用率可能开始拖累你的信用分。在账单日之前还款会有帮助。",
+        "high": "使用率过高可能拉低你在加拿大的信用分。还款降低余额，或申请更高的额度，通常会有帮助。"
+      },
+      "target": "要降到 30% 以下，请把上报的余额控制在 {{target}} 以下，也就是大约需要还款 {{pay}}。",
+      "underAlready": "你已经低于 30%，距离 30% 还有约 {{room}} 的空间。",
+      "note": "贷款机构通常上报账单日当天的余额，所以在账单日结算前还款，可以降低他们看到的数字。"
+    }
+  }
+}

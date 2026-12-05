@@ -1,0 +1,47 @@
+{
+  "adminPage": {
+    "title": "Indicateurs admin",
+    "subtitle": "Objectifs de l'année 1 et activité des partenaires.",
+    "generatedAt": "Généré {{time}}",
+    "refresh": "Actualiser",
+    "refreshing": "Actualisation…",
+    "loading": "Chargement des indicateurs",
+    "error": "Impossible de charger les indicateurs. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "denied": {
+      "title": "Accès refusé",
+      "body": "Cette page est réservée aux administrateurs de Landed.",
+      "back": "Retour au tableau de bord"
+    },
+    "kpis": {
+      "title": "Objectifs de l'année 1",
+      "signups": "Inscriptions totales",
+      "plus_conversion": "Conversion Gratuit vers Plus",
+      "day90_retention": "Rétention à 90 jours",
+      "active_partners": "Partenaires actifs",
+      "target": "Objectif {{target}}",
+      "progress": "{{value}} sur {{target}}, {{percent}} % de l'objectif",
+      "met": "Objectif atteint"
+    },
+    "campus": {
+      "title": "Utilisations du Campus Pass",
+      "code": "Code",
+      "school": "École",
+      "used": "Utilisé",
+      "empty": "Aucun code campus pour l'instant."
+    },
+    "referrals": {
+      "title": "Entonnoir de parrainage",
+      "pending": "En attente",
+      "qualified": "Qualifié",
+      "rewarded": "Récompensé",
+      "empty": "Aucun parrainage pour l'instant."
+    },
+    "clicks": {
+      "title": "Clics partenaires",
+      "partner": "Partenaire",
+      "clicks": "Clics",
+      "empty": "Aucune offre partenaire pour l'instant."
+    }
+  }
+}

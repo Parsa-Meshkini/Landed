@@ -1,0 +1,123 @@
+/** Auth, profile and /auth/me. Owned by the foundation task; faithful to the contract. */
+import { setAccessToken } from '../api-client'
+import type { LoginRequest, ProfileUpdate, RegisterRequest, TokenResponse, User } from '@/types/models'
+import {
+  campusPlan,
+  currentUser,
+  db,
+  fail,
+  freePlan,
+  setPlan,
+  newId,
+  saveDb,
+  tokenFor,
+  type MockRoute,
+  type MockUserRecord,
+} from './db'
+
+const CAMPUS_CODES = new Set(['YORK2026', 'TMU2026', 'SENECA2026'])
+const EXPIRES_IN_SECONDS = 900
+
+function isCampusCode(code: string | null | undefined) {
+  return Boolean(code && CAMPUS_CODES.has(code.trim().toUpperCase()))
+}
+
+function newReferralCode(name: string) {
+  const stem = name.replace(/[^a-z]/gi, '').slice(0, 4).toUpperCase().padEnd(4, 'X')
+  return `${stem}${Math.floor(1000 + Math.random() * 9000)}`
+}
+
+function signIn(record: MockUserRecord): TokenResponse {
+  db.session.userId = record.user.id
+  saveDb()
+  return {
+    access_token: tokenFor(record.user.id),
+    token_type: 'bearer',
+    expires_in: EXPIRES_IN_SECONDS,
+    user: record.user,
+  }
+}
+
+export const routes: MockRoute[] = [
+  [
+    'POST',
+    /^\/auth\/register$/,
+    ({ body }) => {
+      const input = body as RegisterRequest
+      const email = input.email.trim().toLowerCase()
+      if (Object.values(db.users).some((r) => r.user.email === email)) {
+        fail(409, 'EMAIL_TAKEN', 'An account with this email already exists.')
+      }
+      const id = newId()
+      const user: User = {
+        id,
+        email,
+        name: input.name.trim(),
+        role: 'USER',
+        locale: input.locale ?? 'en',
+        newcomer_status: null,
+        arrival_stage: null,
+        city: null,
+        onboarding_done: false,
+        referral_code: newReferralCode(input.name),
+        tier: 'FREE',
+        plan: freePlan(),
+        created_at: new Date().toISOString(),
+      }
+      if (isCampusCode(input.campus_code)) setPlan(user, campusPlan())
+      const record: MockUserRecord = { user, password: input.password }
+      db.users[id] = record
+      return signIn(record)
+    },
+  ],
+  [
+    'POST',
+    /^\/auth\/login$/,
+    ({ body }) => {
+      const input = body as LoginRequest
+      const email = input.email.trim().toLowerCase()
+      const record = Object.values(db.users).find((r) => r.user.email === email)
+      if (!record || record.password !== input.password) {
+        fail(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.')
+      }
+      return signIn(record)
+    },
+  ],
+  [
+    'POST',
+    /^\/auth\/refresh$/,
+    () => {
+      const record = db.session.userId ? db.users[db.session.userId] : undefined
+      if (!record) fail(401, 'NO_SESSION', 'Session expired.')
+      return signIn(record)
+    },
+  ],
+  [
+    'POST',
+    /^\/auth\/logout$/,
+    () => {
+      db.session.userId = null
+      saveDb()
+      setAccessToken(null)
+      return undefined
+    },
+  ],
+  ['GET', /^\/auth\/me$/, () => currentUser()],
+  ['GET', /^\/profile$/, () => currentUser()],
+  [
+    'PATCH',
+    /^\/profile$/,
+    ({ body }) => {
+      const user = currentUser()
+      // The mock attaches a referral code silently; the referral ledger belongs to P-4.2.
+      const { campus_code, referral_code: _referral, ...fields } = body as ProfileUpdate
+      void _referral
+      for (const [key, value] of Object.entries(fields)) {
+        if (value !== null && value !== undefined) Object.assign(user, { [key]: value })
+      }
+      if (isCampusCode(campus_code)) setPlan(user, campusPlan())
+      saveDb()
+      return user
+    },
+  ],
+]

@@ -1,0 +1,72 @@
+import i18n from 'i18next'
+import LanguageDetector from 'i18next-browser-languagedetector'
+import { initReactI18next } from 'react-i18next'
+
+export const SUPPORTED_LOCALES = ['en', 'fa', 'fr', 'zh', 'hi', 'es'] as const
+export type Locale = (typeof SUPPORTED_LOCALES)[number]
+
+type Messages = { [key: string]: string | Messages }
+
+/**
+ * Every `locales/<lang>/<feature>.json` file is merged into that language's bundle.
+ * Each feature owns its own file and top-level keys (core, marketing, auth, shell, ...),
+ * so parallel work never edits the same JSON file. `t('marketing.hero.title')` is unchanged.
+ */
+const files = import.meta.glob<Messages>('../locales/*/*.json', { eager: true, import: 'default' })
+
+export const bundles = Object.fromEntries(
+  SUPPORTED_LOCALES.map((locale) => {
+    const merged: Messages = {}
+    for (const [path, messages] of Object.entries(files)) {
+      if (path.split('/').at(-2) === locale) Object.assign(merged, messages)
+    }
+    return [locale, merged]
+  }),
+) as Record<Locale, Messages>
+
+/** Languages written right-to-left. Only Farsi ships today. */
+const RTL_LOCALES: readonly string[] = ['fa']
+
+/** Native names, so a newcomer can find their language without reading English. */
+export const LOCALE_NAMES: Record<Locale, string> = {
+  en: 'English',
+  fa: 'فارسی',
+  fr: 'Français',
+  zh: '简体中文',
+  hi: 'हिन्दी',
+  es: 'Español',
+}
+
+export function isRtl(locale: string): boolean {
+  return RTL_LOCALES.includes(locale.split('-')[0])
+}
+
+/** Keeps <html lang> and <html dir> in step with the active language. */
+export function syncDocumentDirection(locale: string) {
+  const root = document.documentElement
+  root.lang = locale
+  root.dir = isRtl(locale) ? 'rtl' : 'ltr'
+}
+
+void i18n
+  .use(LanguageDetector)
+  .use(initReactI18next)
+  .init({
+    resources: Object.fromEntries(
+      SUPPORTED_LOCALES.map((locale) => [locale, { translation: bundles[locale] }]),
+    ),
+    supportedLngs: SUPPORTED_LOCALES,
+    nonExplicitSupportedLngs: true,
+    fallbackLng: 'en',
+    interpolation: { escapeValue: false },
+    detection: {
+      order: ['localStorage', 'navigator'],
+      lookupLocalStorage: 'landed.locale',
+      caches: ['localStorage'],
+    },
+  })
+
+i18n.on('languageChanged', syncDocumentDirection)
+syncDocumentDirection(i18n.resolvedLanguage ?? 'en')
+
+export default i18n

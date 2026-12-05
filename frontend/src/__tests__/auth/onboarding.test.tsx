@@ -1,0 +1,81 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, setAccessToken } from '@/lib/api-client'
+import type { User } from '@/types/models'
+import { registerAisha, renderAppAt, resetWorld } from './helpers'
+
+vi.hoisted(() => vi.stubEnv('VITE_USE_MOCKS', 'true'))
+
+beforeEach(resetWorld)
+
+async function signedUp() {
+  await registerAisha(false)
+  setAccessToken(null) // reload: the provider restores the session via the mock cookie
+}
+
+describe('onboarding wizard', () => {
+  it('walks four steps, flips to RTL for Farsi, saves the profile and reaches the dashboard', async () => {
+    await signedUp()
+    const user = userEvent.setup()
+    renderAppAt('/onboarding')
+
+    expect(await screen.findByText('Step 1 of 4')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Which language do you prefer?' })).toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: 'فارسی' }))
+    expect(document.documentElement.dir).toBe('rtl')
+    await user.click(screen.getByRole('radio', { name: 'English' }))
+    expect(document.documentElement.dir).toBe('ltr')
+    await user.click(screen.getByRole('radio', { name: 'Français' }))
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    // Step 2: required choice, focus moved to heading
+    const heading = await screen.findByRole('heading', { name: 'Quel est votre statut au Canada?' })
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect(screen.getByText('Étape 2 sur 4')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Choisissez une option')
+    await user.click(screen.getByRole('radio', { name: 'Étudiant international' }))
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    // Step 3: city defaults to Toronto
+    await screen.findByText('Étape 3 sur 4')
+    expect(screen.getByLabelText('Ville')).toHaveValue('Toronto')
+    await user.click(screen.getByRole('radio', { name: 'Ma première semaine' }))
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    // Step 4: back works, then skip
+    await screen.findByText('Étape 4 sur 4')
+    await user.click(screen.getByRole('button', { name: 'Retour' }))
+    await screen.findByText('Étape 3 sur 4')
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    await screen.findByText('Étape 4 sur 4')
+    await user.click(screen.getByRole('button', { name: 'Passer pour l\'instant' }))
+
+    await waitFor(() => expect(window.location.pathname).toBe('/dashboard'))
+    const me = await api.get<User>('/profile')
+    expect(me).toMatchObject({
+      locale: 'fr',
+      newcomer_status: 'international_student',
+      arrival_stage: 'week_1',
+      city: 'Toronto',
+      onboarding_done: true,
+    })
+  })
+
+  it('applies a Campus Pass code entered on the last step', async () => {
+    await signedUp()
+    const user = userEvent.setup()
+    renderAppAt('/onboarding')
+    await screen.findByText('Step 1 of 4')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('radio', { name: 'Work permit holder' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('radio', { name: 'Before I arrive' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.type(await screen.findByLabelText('Code'), 'TMU2026')
+    await user.click(screen.getByRole('button', { name: 'Finish' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/dashboard'))
+    expect((await api.get<User>('/profile')).tier).toBe('CAMPUS_PASS')
+  })
+})

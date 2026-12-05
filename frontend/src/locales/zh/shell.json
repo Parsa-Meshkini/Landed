@@ -1,0 +1,61 @@
+{
+  "shell": {
+    "skipToContent": "跳到主要内容",
+    "nav": {
+      "primary": "主导航",
+      "reports": "报告",
+      "partners": "合作伙伴",
+      "referrals": "推荐",
+      "admin": "管理",
+      "more": "更多",
+      "moreLabel": "更多页面",
+      "close": "关闭"
+    },
+    "plan": {
+      "label": "套餐：{{plan}}",
+      "free": "免费版",
+      "plus": "Plus",
+      "campus": "校园通行证"
+    },
+    "account": {
+      "logout": "退出登录"
+    },
+    "dashboard": {
+      "greeting": "欢迎，{{name}}",
+      "subtitle": "这是你目前的进度和下一步。",
+      "loading": "加载中",
+      "error": "无法加载此部分。请检查网络后重试。",
+      "retry": "重试",
+      "minutes": "{{count}} 分钟",
+      "progress": {
+        "title": "前 90 天",
+        "next": "下一步",
+        "done": "清单上的事项都完成了，做得好。",
+        "open": "打开清单",
+        "empty": "你的清单暂时是空的。"
+      },
+      "credit": {
+        "title": "信用准备度",
+        "previewTitle": "查看你的信用档案处于哪个阶段",
+        "previewBody": "Plus 和校园通行证会显示你的准备阶段、按时还款记录以及下一步建议。合作院校的学生可免费使用校园通行证。",
+        "cta": "查看套餐",
+        "trackLabel": "信用准备阶段",
+        "tier": {
+          "NO_FILE": "无档案",
+          "THIN_FILE": "档案较薄",
+          "BUILDING": "积累中",
+          "CREDIT_READY": "信用就绪"
+        },
+        "streak": "已连续按时还款 {{count}} 个月",
+        "open": "打开信用建立工具"
+      },
+      "lesson": {
+        "title": "下一课",
+        "readTime": "阅读约 {{count}} 分钟",
+        "start": "开始学习",
+        "empty": "暂时没有可学的课程。",
+        "done": "你已完成所有课程。"
+      }
+    }
+  }
+}

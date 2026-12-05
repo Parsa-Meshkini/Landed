@@ -1,0 +1,152 @@
+{
+  "creditPage": {
+    "title": "Constructeur de crédit",
+    "subtitle": "Transformez les factures que vous payez déjà en historique de crédit canadien.",
+    "loading": "Chargement de votre constructeur de crédit",
+    "error": "Impossible de charger votre constructeur de crédit.",
+    "retry": "Réessayer",
+    "bureau": {
+      "label": "Comment fonctionne la déclaration"
+    },
+    "preview": {
+      "badge": "Aperçu",
+      "sample": "Données d'exemple",
+      "title": "Vous consultez des données d'exemple",
+      "body": "Voici un exemple de dossier de crédit avec une facture de téléphone après trois mois payés à temps. Ce n'est pas votre crédit.",
+      "cta": "Passer à Landed Plus",
+      "campus": "Vous avez un code Campus Pass reçu à l'orientation? Utilisez-le dans les Paramètres pour débloquer Plus gratuitement.",
+      "lockedTitle": "Outils de création de crédit",
+      "locked": "L'ajout d'un compte et l'enregistrement des paiements sont inclus avec Landed Plus ou un Campus Pass."
+    },
+    "readiness": {
+      "title": "Préparation",
+      "trackLabel": "Étapes de préparation au crédit",
+      "current": "Étape actuelle",
+      "tier": {
+        "NO_FILE": "Aucun dossier",
+        "THIN_FILE": "Dossier mince",
+        "BUILDING": "En construction",
+        "CREDIT_READY": "Prêt pour le crédit"
+      },
+      "hint": {
+        "NO_FILE": "Rien n'est enregistré pour l'instant. Enregistrez votre premier paiement à temps pour ouvrir un dossier.",
+        "THIN_FILE": "Un dossier est ouvert. Continuez à payer à temps; trois mois déclarés vous font passer à En construction.",
+        "BUILDING": "Votre historique s'allonge. Six mois à temps avec deux types de comptes vous mènent à Prêt pour le crédit.",
+        "CREDIT_READY": "Votre historique enregistré est solide. Un rapport pour propriétaire peut le montrer."
+      },
+      "range": "Fourchette estimée",
+      "rangeNone": "Pas encore assez d'historique",
+      "rangeNote": "Estimation sur l'échelle canadienne de 300 à 900, fondée uniquement sur les paiements enregistrés ici. Ce n'est pas une vraie cote de crédit.",
+      "streak": "Série à temps (mois)",
+      "months": "Mois déclarés",
+      "rate": "Taux de paiements à temps"
+    },
+    "trajectory": {
+      "title": "Où vous allez",
+      "caption": "Mois depuis votre premier paiement enregistré",
+      "yAxis": "Cote estimée",
+      "legendActual": "Votre historique enregistré",
+      "legendProjected": "Projection si vous payez à temps chaque mois",
+      "legendBand": "Fourchette estimée",
+      "empty": "Le graphique apparaît dès que vous avez enregistré un paiement.",
+      "summary": "Fourchette de cote estimée par mois. Dernier mois enregistré : {{tier}}. Projection : {{projected}} après 12 mois.",
+      "tableCaption": "Trajectoire de crédit par mois",
+      "colMonth": "Mois",
+      "colTier": "Étape",
+      "colRange": "Fourchette estimée",
+      "colKind": "Type",
+      "kindActual": "Enregistré",
+      "kindProjected": "Projeté",
+      "noRange": "Aucune",
+      "tooltipMonth": "Mois {{index}}"
+    },
+    "factors": {
+      "title": "Ce qui façonne votre préparation",
+      "on_time_streak": "Série à temps (mois)",
+      "reported_tradelines": "Types de comptes déclarés",
+      "utilization_health": "Santé de la marge de crédit",
+      "file_age": "Ancienneté du dossier (mois)",
+      "impact": {
+        "positive": "Favorable",
+        "neutral": "Neutre",
+        "negative": "Défavorable"
+      },
+      "value": {
+        "recentLate": "Paiement en retard récent",
+        "securedGood": "Ligne garantie en règle",
+        "noRevolving": "Aucune marge de crédit renouvelable"
+      }
+    },
+    "accounts": {
+      "title": "Vos comptes",
+      "emptyTitle": "Aucun compte pour l'instant",
+      "emptyBody": "Ajoutez votre facture de téléphone ou un plan de crédit garanti. Chaque mois à temps enregistré renforce votre historique.",
+      "addPhone": "Ajouter la facture de téléphone",
+      "addSecured": "Ajouter une ligne de crédit garantie",
+      "type": {
+        "PHONE_BILL": "Facture de téléphone",
+        "SECURED_LINE": "Ligne de crédit garantie"
+      },
+      "securedProvider": "Ligne garantie Landed",
+      "perMonth": "{{amount}} par mois",
+      "billingDay": "Facturé le jour {{day}}",
+      "active": "Actif",
+      "paused": "En pause",
+      "pause": "Pause",
+      "resume": "Reprendre",
+      "edit": "Modifier",
+      "pausedNote": "Un compte en pause ne peut pas enregistrer de paiements. Reprenez-le pour continuer.",
+      "form": {
+        "titlePhone": "Ajoutez votre facture de téléphone",
+        "titleSecured": "Ajoutez une ligne garantie de création de crédit",
+        "titleEdit": "Modifier {{name}}",
+        "carrier": "Fournisseur",
+        "carrierPlaceholder": "Choisissez votre fournisseur",
+        "monthlyPhone": "Facture mensuelle (CAD)",
+        "monthlySecured": "Plan mensuel",
+        "securedHelp": "Choisissez entre 25 $ et 100 $ par mois, par tranches de 25 $.",
+        "billingDay": "Jour de facturation (1 à 28)",
+        "save": "Enregistrer le compte",
+        "saveEdit": "Enregistrer les modifications",
+        "cancel": "Annuler",
+        "saving": "Enregistrement"
+      },
+      "saved": "Compte enregistré.",
+      "updated": "Compte mis à jour.",
+      "paused_done": "Compte mis en pause.",
+      "resumed_done": "Compte repris."
+    },
+    "checkin": {
+      "title": "Bilan mensuel",
+      "forMonth": "Pour {{month}}",
+      "paid": "J'ai payé la facture de ce mois",
+      "late": "Je l'ai payée en retard",
+      "lateHelp": "Les retards pèsent sur votre dossier. Les enregistrer honnêtement garde votre estimation exacte.",
+      "logged": "Enregistré pour ce mois",
+      "statusON_TIME": "À temps",
+      "statusLATE": "En retard",
+      "statusPENDING": "En attente",
+      "reported": "Déclaré en simulation",
+      "success": "Paiement enregistré. Votre série et votre graphique sont à jour.",
+      "successLate": "Paiement en retard enregistré. Votre estimation a été ajustée.",
+      "none": "Ajoutez un compte actif pour commencer vos bilans mensuels."
+    },
+    "history": {
+      "title": "Paiements récents",
+      "empty": "Aucun paiement enregistré pour l'instant."
+    },
+    "errors": {
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "PLUS_REQUIRED": "Cette fonction exige Landed Plus ou un Campus Pass.",
+      "UNSUPPORTED_CARRIER": "Choisissez l'un des fournisseurs canadiens de la liste.",
+      "INVALID_SECURED_AMOUNT": "Une ligne garantie doit coûter entre 25 $ et 100 $ par mois.",
+      "PAYMENT_ALREADY_LOGGED": "Ce mois est déjà enregistré pour ce compte.",
+      "CREDIT_ACCOUNT_INACTIVE": "Ce compte est en pause. Reprenez-le pour enregistrer des paiements.",
+      "CREDIT_ACCOUNT_NOT_FOUND": "Nous n'avons pas trouvé ce compte.",
+      "INVALID_PERIOD": "Vous ne pouvez pas enregistrer un paiement pour un mois futur.",
+      "VALIDATION_ERROR": "Vérifiez les renseignements et réessayez.",
+      "amount": "Entrez un montant mensuel supérieur à zéro.",
+      "carrier": "Choisissez votre fournisseur."
+    }
+  }
+}

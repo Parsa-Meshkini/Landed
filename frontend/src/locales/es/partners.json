@@ -1,0 +1,35 @@
+{
+  "partnersPage": {
+    "title": "Socios",
+    "subtitle": "Bancos, operadores móviles y proveedores de vivienda pensados para quienes llegan a Canadá.",
+    "disclosure": {
+      "title": "Landed no depende de ningún banco",
+      "body": "Mostramos estas ofertas porque encajan con las personas recién llegadas. Los socios patrocinados pagan una comisión de referencia a Landed cuando te registras. Eso nunca cambia tu crédito ni tu lista de tareas, y eres libre de elegir cualquier proveedor.",
+      "demo": "Los nombres de aquí son marcas de demostración ficticias con enlaces a example.com."
+    },
+    "privacy": {
+      "note": "Los clics se cuentan de forma anónima, salvo que permitas la analítica o las ofertas de socios.",
+      "link": "Revisar la privacidad"
+    },
+    "tabs": {
+      "label": "Filtrar por categoría",
+      "ALL": "Todos",
+      "BANK": "Bancos",
+      "TELECOM": "Telefonía",
+      "LANDLORD": "Propietarios y vivienda"
+    },
+    "offer": {
+      "sponsored": "Socio patrocinado",
+      "featured": "Destacado",
+      "visit": "Ver oferta",
+      "visitFor": "Ver la oferta de {{name}}",
+      "opening": "Abriendo",
+      "newTab": "se abre en una pestaña nueva",
+      "clickError": "No pudimos registrar esta visita, pero la oferta se abrió igualmente."
+    },
+    "loading": "Cargando socios",
+    "error": "No pudimos cargar los socios. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "empty": "No hay ofertas en esta categoría por ahora. Vuelve pronto."
+  }
+}

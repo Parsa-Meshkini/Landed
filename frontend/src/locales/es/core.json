@@ -1,0 +1,25 @@
+{
+  "app": {
+    "name": "Landed",
+    "tagline": "Aterriza primero, construye tu crédito después.",
+    "description": "Tu punto de partida de dinero y crédito para recién llegados a Canadá."
+  },
+  "common": {
+    "getStarted": "Empezar",
+    "logIn": "Iniciar sesión",
+    "signUp": "Crear cuenta",
+    "language": "Idioma",
+    "continue": "Continuar",
+    "back": "Atrás",
+    "save": "Guardar",
+    "cancel": "Cancelar"
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "checklist": "Lista de tareas",
+    "learn": "Aprender",
+    "credit": "Crédito",
+    "budget": "Presupuesto",
+    "settings": "Ajustes"
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "settingsPage": {
+    "title": "Ajustes",
+    "subtitle": "Tu plan, tu perfil y tu cuenta.",
+    "nav": {
+      "label": "Secciones de ajustes",
+      "plan": "Plan y facturación",
+      "profile": "Perfil",
+      "account": "Privacidad y cuenta"
+    },
+    "plan": {
+      "title": "Plan y facturación",
+      "subtitle": "Elige el plan que te convenga. Cancela cuando quieras.",
+      "current": "Plan actual",
+      "active": "Activo",
+      "cardsLabel": "Planes disponibles",
+      "currentBadge": "Plan actual",
+      "upgrade": "Mejorar a Plus",
+      "upgrading": "Redirigiendo…",
+      "manage": "Gestionar facturación",
+      "opening": "Abriendo…",
+      "redeem": "Canjear un código",
+      "note": "El reporte a las agencias de crédito está simulado en esta versión y preparado para socios. Todavía no se envía nada a Equifax ni a TransUnion.",
+      "status": {
+        "free": "Estás en el plan gratuito.",
+        "ended": "Tu acceso de pago terminó el {{date}}. Mejora tu plan para seguir construyendo crédito.",
+        "pastDue": "Tu último pago no se procesó. Actualiza tu método de pago.",
+        "cancels": "Se cancela el {{date}}. Conservas Plus hasta entonces.",
+        "plusUntil": "Acceso a Plus hasta el {{date}}.",
+        "renews": "Se renueva el {{date}}.",
+        "plusActive": "Landed Plus está activo.",
+        "campusUntil": "Gratis con tu escuela hasta el {{date}}. Después vuelves a Gratis, salvo que elijas Plus.",
+        "campusActive": "Gratis con tu escuela."
+      },
+      "cards": {
+        "free": {
+          "name": "Gratis",
+          "period": "para siempre",
+          "f1": "Todas las lecciones en los seis idiomas",
+          "f2": "Lista de los primeros 90 días",
+          "f3": "Presupuesto básico"
+        },
+        "plus": {
+          "name": "Landed Plus",
+          "period": "al mes, en CAD. Cancela cuando quieras.",
+          "f1": "Reporte para construir crédito",
+          "f2": "Reporte de la factura del móvil",
+          "f3": "Informe de progreso crediticio para propietarios"
+        },
+        "campus": {
+          "name": "Campus Pass",
+          "period": "durante 3 meses, con un código escolar",
+          "f1": "3 meses de Plus, gratis",
+          "f2": "Canjea tu código de orientación, como YORK2026",
+          "f3": "Tras 90 días vuelves a Gratis, salvo que elijas Plus"
+        }
+      }
+    },
+    "checkout": {
+      "done": "Pago recibido. Landed Plus está activo.",
+      "confirming": "Pago recibido. Tu plan puede tardar un minuto en actualizarse.",
+      "cancelled": "Pago cancelado. No se te cobró nada."
+    },
+    "campus": {
+      "title": "Canjear un Campus Pass",
+      "description": "Introduce el código de la orientación de tu escuela para obtener 90 días de Plus gratis.",
+      "label": "Código de la escuela",
+      "invalidLength": "Introduce el código de tu escuela (de 3 a 32 caracteres).",
+      "submit": "Canjear",
+      "submitting": "Comprobando…",
+      "cancel": "Cancelar",
+      "successTitle": "Campus Pass activado",
+      "successBody": "{{school}} te da Plus hasta el {{date}}.",
+      "done": "Listo"
+    },
+    "profile": {
+      "title": "Perfil",
+      "subtitle": "Esto nos ayuda a mostrarte primero los pasos adecuados.",
+      "name": "Nombre",
+      "nameRequired": "Introduce tu nombre.",
+      "language": "Idioma",
+      "status": "Situación en Canadá",
+      "arrival": "Llegada",
+      "city": "Ciudad",
+      "choose": "Elige una opción",
+      "save": "Guardar cambios",
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "saveError": "No pudimos guardarlo. Inténtalo de nuevo."
+    },
+    "account": {
+      "title": "Privacidad y cuenta",
+      "privacy": "Centro de privacidad",
+      "privacyDesc": "Consentimientos, exportación de datos y eliminación de la cuenta.",
+      "logout": "Cerrar sesión"
+    },
+    "errors": {
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "invalidFormat": "Ese código no parece correcto. Revísalo e inténtalo de nuevo.",
+      "ALREADY_SUBSCRIBED": "Ya tienes una suscripción activa a Landed Plus.",
+      "BILLING_NOT_CONFIGURED": "La facturación no está disponible ahora. Inténtalo más tarde.",
+      "STRIPE_ERROR": "Nuestro proveedor de pagos no está disponible. Inténtalo de nuevo.",
+      "NO_BILLING_ACCOUNT": "Aún no tienes cuenta de facturación. Primero mejora a Landed Plus.",
+      "CAMPUS_CODE_INVALID": "Ese código de Campus Pass no es válido. Revísalo e inténtalo de nuevo.",
+      "CAMPUS_CODE_UNAVAILABLE": "Ese código caducó o alcanzó su límite. Pide uno nuevo a tu escuela.",
+      "CAMPUS_PASS_ALREADY_USED": "Ya canjeaste un Campus Pass. Cada persona puede usar uno.",
+      "ALREADY_PLUS": "Ya tienes Landed Plus de pago, no necesitas un Campus Pass.",
+      "RATE_LIMITED": "Demasiados intentos. Espera un poco e inténtalo de nuevo."
+    }
+  }
+}

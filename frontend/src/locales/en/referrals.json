@@ -1,0 +1,41 @@
+{
+  "referralsPage": {
+    "title": "Referrals",
+    "subtitle": "Invite friends and earn free months of Plus.",
+    "how": {
+      "title": "Give a month, get a month",
+      "body": "When a friend you invite becomes a Plus member or redeems a Campus Pass, you both get 1 free month of Plus."
+    },
+    "loading": "Loading referrals",
+    "error": "We could not load your referrals. Check your connection and try again.",
+    "retry": "Retry",
+    "share": {
+      "codeLabel": "Your referral code",
+      "linkLabel": "Your share link",
+      "copyCode": "Copy code",
+      "copyLink": "Copy link",
+      "copied": "Copied",
+      "whatsapp": "Share on WhatsApp",
+      "newTab": "(opens in a new tab)",
+      "message": "I use Landed to settle in and build credit in Canada. Sign up with my link and we both get a free month of Plus."
+    },
+    "stats": {
+      "label": "Your referral totals",
+      "referred": "Friends invited",
+      "qualified": "Joined Plus or Campus",
+      "months": "Free months earned"
+    },
+    "list": {
+      "title": "Your referrals",
+      "emptyTitle": "No referrals yet",
+      "emptyBody": "Share your link on WhatsApp. Friends you invite will show up here.",
+      "joined": "Joined {{date}}",
+      "reward": "Free months: +{{months}}",
+      "status": {
+        "PENDING": "Pending",
+        "QUALIFIED": "Qualified",
+        "REWARDED": "Rewarded"
+      }
+    }
+  }
+}

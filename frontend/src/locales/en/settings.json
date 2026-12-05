@@ -1,0 +1,111 @@
+{
+  "settingsPage": {
+    "title": "Settings",
+    "subtitle": "Your plan, your profile and your account.",
+    "nav": {
+      "label": "Settings sections",
+      "plan": "Plan and billing",
+      "profile": "Profile",
+      "account": "Privacy and account"
+    },
+    "plan": {
+      "title": "Plan and billing",
+      "subtitle": "Pick the plan that fits. Cancel any time.",
+      "current": "Current plan",
+      "active": "Active",
+      "cardsLabel": "Available plans",
+      "currentBadge": "Current plan",
+      "upgrade": "Upgrade to Plus",
+      "upgrading": "Redirecting…",
+      "manage": "Manage billing",
+      "opening": "Opening…",
+      "redeem": "Redeem a code",
+      "note": "Credit bureau reporting is simulated in this version and built to be partner-ready. Nothing is sent to Equifax or TransUnion yet.",
+      "status": {
+        "free": "You are on the free plan.",
+        "ended": "Your paid access ended on {{date}}. Upgrade to keep building credit.",
+        "pastDue": "Your last payment did not go through. Update your payment method.",
+        "cancels": "Cancels on {{date}}. You keep Plus until then.",
+        "plusUntil": "Plus access until {{date}}.",
+        "renews": "Renews on {{date}}.",
+        "plusActive": "Landed Plus is active.",
+        "campusUntil": "Free through your school until {{date}}. Then you move back to Free unless you choose Plus.",
+        "campusActive": "Free through your school."
+      },
+      "cards": {
+        "free": {
+          "name": "Free",
+          "period": "forever",
+          "f1": "All lessons in all six languages",
+          "f2": "First 90 Days checklist",
+          "f3": "Budget basics"
+        },
+        "plus": {
+          "name": "Landed Plus",
+          "period": "per month, CAD. Cancel anytime.",
+          "f1": "Credit builder reporting",
+          "f2": "Phone bill reporting",
+          "f3": "Landlord Credit Progress Report"
+        },
+        "campus": {
+          "name": "Campus Pass",
+          "period": "for 3 months, with a school code",
+          "f1": "3 months of Plus, free",
+          "f2": "Redeem your orientation code, like YORK2026",
+          "f3": "After 90 days you move back to Free unless you choose Plus"
+        }
+      }
+    },
+    "checkout": {
+      "done": "Payment received. Landed Plus is active.",
+      "confirming": "Payment received. Your plan can take a minute to update.",
+      "cancelled": "Checkout cancelled. You were not charged."
+    },
+    "campus": {
+      "title": "Redeem a Campus Pass",
+      "description": "Enter the code from your school orientation to get 90 days of Plus, free.",
+      "label": "School code",
+      "invalidLength": "Enter the code from your school (3 to 32 characters).",
+      "submit": "Redeem",
+      "submitting": "Checking…",
+      "cancel": "Cancel",
+      "successTitle": "Campus Pass active",
+      "successBody": "{{school}} gave you Plus until {{date}}.",
+      "done": "Done"
+    },
+    "profile": {
+      "title": "Profile",
+      "subtitle": "This helps us show the right steps first.",
+      "name": "Name",
+      "nameRequired": "Enter your name.",
+      "language": "Language",
+      "status": "Status in Canada",
+      "arrival": "Arrival",
+      "city": "City",
+      "choose": "Choose one",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "saveError": "We could not save that. Please try again."
+    },
+    "account": {
+      "title": "Privacy and account",
+      "privacy": "Privacy Center",
+      "privacyDesc": "Consents, data export and account deletion.",
+      "logout": "Log out"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "invalidFormat": "That code does not look right. Check it and try again.",
+      "ALREADY_SUBSCRIBED": "You already have an active Landed Plus subscription.",
+      "BILLING_NOT_CONFIGURED": "Billing is not available right now. Please try again later.",
+      "STRIPE_ERROR": "Our payment provider is unavailable. Please try again.",
+      "NO_BILLING_ACCOUNT": "No billing account yet. Upgrade to Landed Plus first.",
+      "CAMPUS_CODE_INVALID": "That Campus Pass code is not valid. Check it and try again.",
+      "CAMPUS_CODE_UNAVAILABLE": "That code has expired or reached its limit. Ask your school for a new one.",
+      "CAMPUS_PASS_ALREADY_USED": "You already redeemed a Campus Pass. Each person can use one.",
+      "ALREADY_PLUS": "You already have a paid Landed Plus subscription, so a Campus Pass is not needed.",
+      "RATE_LIMITED": "Too many attempts. Wait a little and try again."
+    }
+  }
+}

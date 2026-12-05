@@ -1,0 +1,105 @@
+{
+  "budgetPage": {
+    "loading": "Chargement de votre budget",
+    "error": "Impossible de charger votre budget. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "title": "Budget",
+    "subtitle": "Suivez vos entrées et sorties d'argent chaque mois et voyez combien de temps durerait votre épargne.",
+    "month": { "nav": "Choisir le mois", "prev": "Mois précédent", "next": "Mois suivant", "today": "Ce mois-ci" },
+    "summary": { "income": "Revenus", "expenses": "Dépenses", "net": "Solde net", "savingsRate": "Taux d'épargne" },
+    "category": {
+      "INCOME": "Revenus",
+      "SAVINGS": "Épargne",
+      "RENT": "Loyer",
+      "PHONE": "Téléphone",
+      "GROCERIES": "Épicerie",
+      "TRANSIT": "Transport",
+      "UTILITIES": "Services publics",
+      "TUITION_BOOKS": "Frais de scolarité et livres",
+      "EMERGENCY_FUND": "Fonds d'urgence",
+      "OTHER": "Autre"
+    },
+    "entries": {
+      "title": "Opérations",
+      "caption": "Revenus et dépenses de ce mois",
+      "empty": "Aucune opération pour ce mois.",
+      "emptyHint": "Ajoutez vos revenus et votre première dépense ci-dessous. Les boutons d'ajout rapide remplissent les coûts habituels des nouveaux arrivants.",
+      "colCategory": "Catégorie",
+      "colLabel": "Note",
+      "colAmount": "Montant",
+      "colActions": "Actions",
+      "deleteLabel": "Supprimer {{name}}",
+      "removed": "{{name}} supprimé.",
+      "undo": "Annuler",
+      "deleteFailed": "Impossible de supprimer cette opération. Elle a été rétablie."
+    },
+    "form": {
+      "title": "Ajouter une opération",
+      "presets": "Ajout rapide",
+      "type": "Type",
+      "income": "Revenu",
+      "expense": "Dépense",
+      "category": "Catégorie",
+      "amount": "Montant (CAD)",
+      "label": "Note",
+      "optional": "facultatif",
+      "labelPlaceholder": "p. ex. Loyer mensuel",
+      "add": "Ajouter",
+      "added": "Opération ajoutée.",
+      "errors": {
+        "amountRequired": "Saisissez un montant.",
+        "amountInvalid": "Utilisez uniquement des chiffres, avec au plus deux décimales, comme 120.50.",
+        "amountPositive": "Le montant doit être supérieur à zéro.",
+        "amountMax": "Le montant ne peut pas dépasser 1 000 000 $.",
+        "invalidCombo": "Cette catégorie ne correspond pas au type. Un revenu ne peut être que Revenus ou Épargne.",
+        "generic": "Impossible d'ajouter cette opération. Réessayez."
+      }
+    },
+    "presets": {
+      "rent": { "name": "Loyer", "label": "Loyer mensuel" },
+      "phone": { "name": "Téléphone", "label": "Forfait téléphonique" },
+      "transit": { "name": "PRESTO / transport", "label": "Laissez-passer mensuel PRESTO" },
+      "groceries": { "name": "Épicerie", "label": "Épicerie" },
+      "utilities": { "name": "Services publics", "label": "Électricité et internet" },
+      "tuition": { "name": "Scolarité / livres", "label": "Manuels et frais de cours" },
+      "emergency": { "name": "Fonds d'urgence", "label": "Versement au fonds d'urgence" }
+    },
+    "chart": {
+      "title": "Où va votre argent",
+      "total": "Dépenses",
+      "legend": "Dépenses par catégorie",
+      "summary": "Dépenses totales {{total}} : {{parts}}.",
+      "empty": "Rien à afficher pour l'instant.",
+      "emptyHint": "Ajoutez une dépense et la répartition apparaîtra ici."
+    },
+    "runway": {
+      "title": "Autonomie de votre épargne",
+      "months": "{{months}} mois",
+      "detail": "{{savings}} d'épargne couvrent {{expenses}} de dépenses mensuelles.",
+      "good": "C'est un coussin solide. Trois à six mois est un objectif courant.",
+      "low": "Visez au moins trois mois de dépenses comme coussin d'urgence.",
+      "empty": "Ajoutez vos revenus et dépenses pour voir combien de mois votre épargne couvrirait.",
+      "noExpenses": "Ajoutez vos dépenses mensuelles, comme le loyer et l'épicerie, pour voir votre autonomie.",
+      "noSavings": "Pas encore d'épargne ce mois-ci. L'argent restant après les dépenses, ou versé à votre fonds d'urgence, compte dans votre autonomie.",
+      "formula": "Autonomie = épargne ÷ dépenses mensuelles. L'épargne est ce qui reste après les dépenses, plus ce que vous avez versé ce mois-ci au fonds d'urgence ou à l'épargne."
+    },
+    "credit": {
+      "title": "Calculateur d'utilisation du crédit",
+      "subtitle": "Voyez comment le solde de votre carte par rapport à votre limite peut influencer votre cote de crédit. Rien n'est enregistré.",
+      "balance": "Solde de la carte (CAD)",
+      "limit": "Limite de crédit (CAD)",
+      "limitInvalid": "Saisissez une limite supérieure à zéro.",
+      "slider": "Ajuster le solde (pourcentage de la limite)",
+      "hint": "Saisissez votre solde et votre limite de crédit pour voir votre taux d'utilisation.",
+      "band": { "good": "Bon : moins de 30 %", "watch": "À surveiller : 30 % à 50 %", "high": "Élevé : plus de 50 %" },
+      "effect": {
+        "good": "Les bureaux de crédit canadiens, comme Equifax et TransUnion, voient un faible taux d'utilisation comme le signe d'une bonne gestion du crédit, ce qui aide votre cote.",
+        "watch": "Un taux dans cette plage peut commencer à freiner votre cote. Rembourser le solde avant la date de relevé aide.",
+        "high": "Un taux élevé peut faire baisser votre cote de crédit au Canada. Réduire le solde ou demander une limite plus haute aide généralement."
+      },
+      "target": "Pour passer sous 30 %, gardez votre solde déclaré sous {{target}}. Cela signifie rembourser environ {{pay}}.",
+      "underAlready": "Vous êtes déjà sous 30 %. Il vous reste environ {{room}} de marge avant de l'atteindre.",
+      "note": "Les prêteurs déclarent généralement le solde à la date de votre relevé : payer avant sa clôture peut réduire le chiffre qu'ils voient."
+    }
+  }
+}

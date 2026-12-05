@@ -1,0 +1,25 @@
+{
+  "checklistPage": {
+    "subtitle": "你在加拿大的前 90 天，按最省心的顺序排列。",
+    "overall": "总体进度",
+    "overallCount": "已完成 {{completed}} / {{total}}",
+    "count": "{{completed}}/{{total}}",
+    "stepperLabel": "阶段",
+    "loading": "正在加载清单",
+    "error": "无法加载你的清单。请检查网络后重试。",
+    "retry": "重试",
+    "empty": "你的清单暂时为空。",
+    "milestoneEmpty": "此阶段没有适用于你的事项。",
+    "allDone": "清单上的事项已全部完成。",
+    "saveError": "未能保存此更改，已撤销。请重试。",
+    "dismiss": "关闭",
+    "minutes": "{{count}} 分钟",
+    "whyTitle": "为什么按这个顺序",
+    "openLesson": "阅读课程",
+    "partner": {
+      "BANK": "比较银行",
+      "TELECOM": "比较手机套餐",
+      "LANDLORD": "寻找租房帮助"
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "budgetPage": {
+    "loading": "Loading your budget",
+    "error": "We could not load your budget. Check your connection and try again.",
+    "retry": "Retry",
+    "title": "Budget",
+    "subtitle": "Track what comes in and goes out each month, and see how long your savings would last.",
+    "month": { "nav": "Choose month", "prev": "Previous month", "next": "Next month", "today": "This month" },
+    "summary": { "income": "Income", "expenses": "Expenses", "net": "Net", "savingsRate": "Savings rate" },
+    "category": {
+      "INCOME": "Income",
+      "SAVINGS": "Savings",
+      "RENT": "Rent",
+      "PHONE": "Phone",
+      "GROCERIES": "Groceries",
+      "TRANSIT": "Transit",
+      "UTILITIES": "Utilities",
+      "TUITION_BOOKS": "Tuition and books",
+      "EMERGENCY_FUND": "Emergency fund",
+      "OTHER": "Other"
+    },
+    "entries": {
+      "title": "Entries",
+      "caption": "Income and expense entries for this month",
+      "empty": "No entries for this month yet.",
+      "emptyHint": "Add your income and your first expense below. A quick-add button fills in the usual newcomer costs.",
+      "colCategory": "Category",
+      "colLabel": "Note",
+      "colAmount": "Amount",
+      "colActions": "Actions",
+      "deleteLabel": "Delete {{name}}",
+      "removed": "Removed {{name}}.",
+      "undo": "Undo",
+      "deleteFailed": "We could not delete that entry. It has been restored."
+    },
+    "form": {
+      "title": "Add an entry",
+      "presets": "Quick add",
+      "type": "Type",
+      "income": "Income",
+      "expense": "Expense",
+      "category": "Category",
+      "amount": "Amount (CAD)",
+      "label": "Note",
+      "optional": "optional",
+      "labelPlaceholder": "e.g. Monthly rent",
+      "add": "Add entry",
+      "added": "Entry added.",
+      "errors": {
+        "amountRequired": "Enter an amount.",
+        "amountInvalid": "Use numbers only, with up to two decimals, like 120.50.",
+        "amountPositive": "The amount must be more than zero.",
+        "amountMax": "The amount can be at most $1,000,000.",
+        "invalidCombo": "That category does not match the type. Income can only be Income or Savings.",
+        "generic": "We could not add that entry. Try again."
+      }
+    },
+    "presets": {
+      "rent": { "name": "Rent", "label": "Monthly rent" },
+      "phone": { "name": "Phone", "label": "Phone plan" },
+      "transit": { "name": "PRESTO / transit", "label": "PRESTO monthly pass" },
+      "groceries": { "name": "Groceries", "label": "Groceries" },
+      "utilities": { "name": "Utilities", "label": "Hydro and internet" },
+      "tuition": { "name": "Tuition / books", "label": "Textbooks and course fees" },
+      "emergency": { "name": "Emergency fund", "label": "Emergency fund top-up" }
+    },
+    "chart": {
+      "title": "Where your money goes",
+      "total": "Expenses",
+      "legend": "Expenses by category",
+      "summary": "Total expenses {{total}}: {{parts}}.",
+      "empty": "Nothing to chart yet.",
+      "emptyHint": "Add an expense and your spending breakdown appears here."
+    },
+    "runway": {
+      "title": "Savings runway",
+      "months": "{{months}} months",
+      "detail": "{{savings}} saved covers {{expenses}} of monthly expenses.",
+      "good": "That is a healthy cushion. Three to six months is a common goal.",
+      "low": "Aim for at least three months of expenses as an emergency cushion.",
+      "empty": "Add your income and expenses to see how many months your savings would cover.",
+      "noExpenses": "Add your monthly expenses, like rent and groceries, to see your runway.",
+      "noSavings": "No savings yet this month. Money left over after expenses, or put into your emergency fund, counts toward your runway.",
+      "formula": "Runway = savings ÷ monthly expenses. Savings is what is left after expenses plus anything added to your emergency fund or savings this month."
+    },
+    "credit": {
+      "title": "Credit utilization calculator",
+      "subtitle": "See how your card balance compared to your limit can affect your credit score. Nothing is saved.",
+      "balance": "Card balance (CAD)",
+      "limit": "Credit limit (CAD)",
+      "limitInvalid": "Enter a limit above zero.",
+      "slider": "Adjust balance (percent of limit)",
+      "hint": "Enter your balance and credit limit to see your utilization.",
+      "band": { "good": "Good: under 30%", "watch": "Watch: 30% to 50%", "high": "High: over 50%" },
+      "effect": {
+        "good": "Canadian credit bureaus like Equifax and TransUnion see low utilization as a sign you manage credit well, which helps your score.",
+        "watch": "Utilization in this range can start to hold your score back. Paying the balance down before your statement date helps.",
+        "high": "High utilization can lower your Canadian credit score. Paying down the balance, or asking for a higher limit, usually helps."
+      },
+      "target": "To get under 30%, keep your reported balance under {{target}}. That means paying down about {{pay}}.",
+      "underAlready": "You are already under 30%. You have about {{room}} of room before you reach it.",
+      "note": "Lenders usually report the balance on your statement date, so paying before it closes can lower the number they see."
+    }
+  }
+}

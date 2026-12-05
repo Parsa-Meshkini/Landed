@@ -1,0 +1,61 @@
+{
+  "shell": {
+    "skipToContent": "Saltar al contenido",
+    "nav": {
+      "primary": "Navegación principal",
+      "reports": "Informes",
+      "partners": "Socios",
+      "referrals": "Referidos",
+      "admin": "Admin",
+      "more": "Más",
+      "moreLabel": "Más destinos",
+      "close": "Cerrar"
+    },
+    "plan": {
+      "label": "Plan: {{plan}}",
+      "free": "Gratis",
+      "plus": "Plus",
+      "campus": "Campus Pass"
+    },
+    "account": {
+      "logout": "Cerrar sesión"
+    },
+    "dashboard": {
+      "greeting": "Bienvenido, {{name}}",
+      "subtitle": "Así vas y qué hacer a continuación.",
+      "loading": "Cargando",
+      "error": "No pudimos cargar esto. Revisa tu conexión e inténtalo de nuevo.",
+      "retry": "Reintentar",
+      "minutes": "{{count}} min",
+      "progress": {
+        "title": "Tus primeros 90 días",
+        "next": "Lo siguiente",
+        "done": "Terminaste todo lo de tu lista. Bien hecho.",
+        "open": "Abrir lista",
+        "empty": "Tu lista está vacía por ahora."
+      },
+      "credit": {
+        "title": "Preparación crediticia",
+        "previewTitle": "Mira cómo va tu historial de crédito",
+        "previewBody": "Plus y Campus Pass muestran tu etapa, tu racha de pagos puntuales y qué hacer después. Campus Pass es gratis en las escuelas asociadas.",
+        "cta": "Ver planes",
+        "trackLabel": "Etapas de preparación crediticia",
+        "tier": {
+          "NO_FILE": "Sin historial",
+          "THIN_FILE": "Historial breve",
+          "BUILDING": "En construcción",
+          "CREDIT_READY": "Listo para crédito"
+        },
+        "streak": "Racha de {{count}} meses pagando a tiempo",
+        "open": "Abrir constructor de crédito"
+      },
+      "lesson": {
+        "title": "Próxima lección",
+        "readTime": "{{count}} min de lectura",
+        "start": "Empezar lección",
+        "empty": "Aún no hay lecciones disponibles.",
+        "done": "Terminaste todas las lecciones."
+      }
+    }
+  }
+}

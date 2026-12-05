@@ -1,0 +1,304 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ChecklistResponse, CreditOverview, LessonListResponse, TokenResponse } from '@/types/models'
+
+type ApiModule = typeof import('@/lib/api-client')
+
+async function loadClient(mocks: boolean): Promise<ApiModule> {
+  vi.resetModules()
+  vi.stubEnv('VITE_USE_MOCKS', mocks ? 'true' : 'false')
+  vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api/v1')
+  return import('@/lib/api-client')
+}
+
+beforeEach(() => localStorage.clear())
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+})
+
+describe('mock backend (VITE_USE_MOCKS=true)', () => {
+  it('registers, rejects a duplicate email, and logs in with the right password only', async () => {
+    const { api, ApiError, setAccessToken } = await loadClient(true)
+    const input = { email: 'Aisha@York.ca', password: 'correct-horse', name: 'Aisha' }
+
+    const created = await api.post<TokenResponse>('/auth/register', input, { auth: false })
+    expect(created.user.email).toBe('aisha@york.ca')
+    expect(created.user.tier).toBe('FREE')
+    expect(created.user.plan.is_plus).toBe(false)
+    expect(created.token_type).toBe('bearer')
+    expect(created.expires_in).toBeGreaterThan(0)
+    expect(created.user.onboarding_done).toBe(false)
+
+    await expect(api.post('/auth/register', input, { auth: false })).rejects.toMatchObject({
+      status: 409,
+      code: 'EMAIL_TAKEN',
+    })
+
+    setAccessToken(null)
+    await expect(
+      api.post('/auth/login', { email: 'aisha@york.ca', password: 'wrong' }, { auth: false }),
+    ).rejects.toBeInstanceOf(ApiError)
+
+    const session = await api.post<TokenResponse>(
+      '/auth/login',
+      { email: 'aisha@york.ca', password: 'correct-horse' },
+      { auth: false },
+    )
+    expect(session.user.id).toBe(created.user.id)
+  })
+
+  it('grants Campus Pass for a valid code at signup', async () => {
+    const { api } = await loadClient(true)
+    const { user } = await api.post<TokenResponse>(
+      '/auth/register',
+      { email: 'a@b.ca', password: 'password1', name: 'A', campus_code: 'york2026' },
+      { auth: false },
+    )
+    expect(user.tier).toBe('CAMPUS_PASS')
+    expect(user.plan).toMatchObject({ tier: 'CAMPUS_PASS', is_plus: true })
+  })
+
+  it('signs the seeded admin demo user in with role ADMIN and rejects a bad password', async () => {
+    const { api } = await loadClient(true)
+    const { user } = await api.post<TokenResponse>(
+      '/auth/login',
+      { email: 'admin@landed.local', password: 'admin-demo-password' },
+      { auth: false },
+    )
+    expect(user.role).toBe('ADMIN')
+    await expect(
+      api.post('/auth/login', { email: 'admin@landed.local', password: 'nope' }, { auth: false }),
+    ).rejects.toMatchObject({ status: 401, code: 'INVALID_CREDENTIALS' })
+  })
+
+  it('signs out with a 204 and ends the refresh session', async () => {
+    const { api, setAccessToken } = await loadClient(true)
+    const created = await api.post<TokenResponse>(
+      '/auth/register',
+      { email: 'a@b.ca', password: 'password1', name: 'A' },
+      { auth: false },
+    )
+    setAccessToken(created.access_token)
+    await expect(api.post('/auth/logout')).resolves.toBeUndefined()
+    await expect(api.post('/auth/refresh', undefined, { auth: false })).rejects.toMatchObject({ status: 401 })
+  })
+
+  it('serves contract-shaped checklist, lesson and credit data with real content keys', async () => {
+    const { api, setAccessToken } = await loadClient(true)
+    const created = await api.post<TokenResponse>(
+      '/auth/register',
+      { email: 'a@b.ca', password: 'password1', name: 'A' },
+      { auth: false },
+    )
+    setAccessToken(created.access_token)
+    const checklist = await api.get<ChecklistResponse>('/checklist')
+    expect(checklist.total).toBe(checklist.milestones.reduce((n, m) => n + m.items.length, 0))
+    expect(checklist.milestones.flatMap((m) => m.items).map((i) => i.title_key)).toContain(
+      'checklist.apply-for-sin.title',
+    )
+    const lessons = await api.get<LessonListResponse>('/lessons')
+    expect(lessons.modules).toHaveLength(4)
+    expect(lessons.modules[0].lessons[0].title_key).toBe('lesson.credit-scores-101.title')
+  })
+
+  it('returns 401 without a token, and restores a session through /auth/refresh', async () => {
+    const { api, setAccessToken } = await loadClient(true)
+    const created = await api.post<TokenResponse>(
+      '/auth/register',
+      { email: 'a@b.ca', password: 'password1', name: 'A' },
+      { auth: false },
+    )
+
+    setAccessToken(null) // simulates a page reload: memory is gone, the "cookie" remains
+    await expect(api.get('/auth/me')).rejects.toMatchObject({ status: 401 })
+
+    const refreshed = await api.post<TokenResponse>('/auth/refresh', undefined, { auth: false })
+    expect(refreshed.user.id).toBe(created.user.id)
+    setAccessToken(refreshed.access_token)
+    await expect(api.get('/auth/me')).resolves.toMatchObject({ id: created.user.id })
+  })
+
+  it('patches the profile and keeps it across calls', async () => {
+    const { api } = await loadClient(true)
+    const created = await api.post<TokenResponse>(
+      '/auth/register',
+      { email: 'a@b.ca', password: 'password1', name: 'A' },
+      { auth: false },
+    )
+    const { setAccessToken } = await import('@/lib/api-client')
+    setAccessToken(created.access_token)
+
+    await api.patch('/profile', { newcomer_status: 'international_student', city: 'Toronto', onboarding_done: true })
+    await expect(api.get('/profile')).resolves.toMatchObject({
+      newcomer_status: 'international_student',
+      city: 'Toronto',
+      onboarding_done: true,
+    })
+  })
+
+  it('toggles a checklist item and recomputes progress', async () => {
+    const { api, setAccessToken } = await loadClient(true)
+    const created = await api.post<TokenResponse>(
+      '/auth/register',
+      { email: 'a@b.ca', password: 'password1', name: 'A' },
+      { auth: false },
+    )
+    setAccessToken(created.access_token)
+
+    const before = await api.get<ChecklistResponse>('/checklist')
+    expect(before.milestones.map((m) => m.milestone)).toEqual([
+      'PRE_ARRIVAL',
+      'WEEK_1',
+      'TERM_START',
+      'APARTMENT_HUNT',
+      'FIRST_TAX',
+    ])
+    expect(before.overall_percent).toBe(0)
+
+    const first = before.milestones[0].items[0]
+    await api.patch(`/checklist/${first.id}`, { completed: true })
+    const after = await api.get<ChecklistResponse>('/checklist')
+    expect(after.milestones[0].completed).toBe(1)
+    expect(after.overall_percent).toBeGreaterThan(0)
+
+    await api.patch(`/checklist/${first.id}`, { completed: false })
+    expect((await api.get<ChecklistResponse>('/checklist')).overall_percent).toBe(0)
+  })
+
+  it('shows the credit preview on Free and live data on Campus Pass', async () => {
+    const { api, setAccessToken } = await loadClient(true)
+    const free = await api.post<TokenResponse>(
+      '/auth/register',
+      { email: 'free@b.ca', password: 'password1', name: 'F' },
+      { auth: false },
+    )
+    setAccessToken(free.access_token)
+    expect((await api.get<CreditOverview>('/credit/overview')).preview).toBe(true)
+
+    const pass = await api.post<TokenResponse>(
+      '/auth/register',
+      { email: 'pass@b.ca', password: 'password1', name: 'P', campus_code: 'TMU2026' },
+      { auth: false },
+    )
+    setAccessToken(pass.access_token)
+    const live = await api.get<CreditOverview>('/credit/overview')
+    expect(live).toMatchObject({ preview: false, is_plus: true, on_time_streak_months: 0, score_range: null })
+  })
+
+  it('answers unknown routes with a 404 ApiError', async () => {
+    const { api } = await loadClient(true)
+    await expect(api.get('/nope')).rejects.toMatchObject({ status: 404, code: 'NOT_FOUND' })
+  })
+})
+
+describe('real client (VITE_USE_MOCKS=false)', () => {
+  const json = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+
+  it('defaults to the same-origin /api/v1 base URL', async () => {
+    vi.resetModules()
+    vi.stubEnv('VITE_USE_MOCKS', 'false')
+    vi.stubEnv('VITE_API_BASE_URL', undefined as unknown as string)
+    const { api } = await import('@/lib/api-client')
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { ok: true }))
+    vi.stubGlobal('fetch', fetchMock)
+    await api.get('/health', { auth: false })
+    expect(new URL(fetchMock.mock.calls[0][0] as string).pathname).toBe('/api/v1/health')
+  })
+
+  it('sends the bearer token, credentials and a JSON body', async () => {
+    const { api, setAccessToken } = await loadClient(false)
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { ok: true }))
+    vi.stubGlobal('fetch', fetchMock)
+    setAccessToken('abc')
+
+    await api.post('/profile', { city: 'Toronto' }, { query: { dry: true } })
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('http://api.test/api/v1/profile?dry=true')
+    expect(init.method).toBe('POST')
+    expect(init.credentials).toBe('include')
+    expect(init.body).toBe('{"city":"Toronto"}')
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer abc')
+  })
+
+  it('refreshes once on 401 and retries the original request with the new token', async () => {
+    const { api, setAccessToken, getAccessToken } = await loadClient(false)
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json(401, { detail: { code: 'TOKEN_EXPIRED', message: 'expired' } }))
+      .mockResolvedValueOnce(json(200, { access_token: 'fresh' }))
+      .mockResolvedValueOnce(json(200, { id: 'u1' }))
+    vi.stubGlobal('fetch', fetchMock)
+    setAccessToken('stale')
+
+    await expect(api.get('/auth/me')).resolves.toEqual({ id: 'u1' })
+
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(fetchMock.mock.calls[1][0]).toContain('/auth/refresh')
+    const retryHeaders = (fetchMock.mock.calls[2][1] as RequestInit).headers as Record<string, string>
+    expect(retryHeaders.Authorization).toBe('Bearer fresh')
+    expect(getAccessToken()).toBe('fresh')
+  })
+
+  it('shares one refresh between parallel 401s', async () => {
+    const { api, setAccessToken } = await loadClient(false)
+    let refreshes = 0
+    const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
+      if (url.includes('/auth/refresh')) {
+        refreshes++
+        return json(200, { access_token: 'fresh' })
+      }
+      const auth = (init.headers as Record<string, string>).Authorization
+      return auth === 'Bearer fresh' ? json(200, { ok: true }) : json(401, { detail: { code: 'X', message: 'x' } })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    setAccessToken('stale')
+
+    await Promise.all([api.get('/checklist'), api.get('/lessons'), api.get('/credit/overview')])
+    expect(refreshes).toBe(1)
+  })
+
+  it('clears the session and notifies the app when refresh fails', async () => {
+    const { api, setAccessToken, getAccessToken, setSessionExpiredHandler } = await loadClient(false)
+    const expired = vi.fn()
+    setSessionExpiredHandler(expired)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(json(401, { detail: { code: 'NO_SESSION', message: 'Session expired.' } })),
+    )
+    setAccessToken('stale')
+
+    await expect(api.get('/checklist')).rejects.toMatchObject({ status: 401, code: 'NO_SESSION' })
+    expect(expired).toHaveBeenCalledTimes(1)
+    expect(getAccessToken()).toBeNull()
+  })
+
+  it('never retries or refreshes public endpoints', async () => {
+    const { api } = await loadClient(false)
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(json(401, { detail: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect.' } }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(api.post('/auth/login', { email: 'a', password: 'b' }, { auth: false })).rejects.toMatchObject({
+      code: 'INVALID_CREDENTIALS',
+      message: 'Email or password is incorrect.',
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('maps non-JSON failures to a generic ApiError and 204 to undefined', async () => {
+    const { api } = await loadClient(false)
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(new Response('<html>Bad gateway</html>', { status: 502, statusText: 'Bad Gateway' }))
+        .mockResolvedValueOnce(new Response(null, { status: 204 })),
+    )
+
+    await expect(api.get('/health', { auth: false })).rejects.toMatchObject({ status: 502, code: 'UNKNOWN_ERROR' })
+    await expect(api.post('/auth/logout')).resolves.toBeUndefined()
+  })
+})

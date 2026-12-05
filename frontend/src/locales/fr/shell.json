@@ -1,0 +1,61 @@
+{
+  "shell": {
+    "skipToContent": "Aller au contenu",
+    "nav": {
+      "primary": "Navigation principale",
+      "reports": "Rapports",
+      "partners": "Partenaires",
+      "referrals": "Parrainages",
+      "admin": "Admin",
+      "more": "Plus",
+      "moreLabel": "Autres destinations",
+      "close": "Fermer"
+    },
+    "plan": {
+      "label": "Forfait : {{plan}}",
+      "free": "Gratuit",
+      "plus": "Plus",
+      "campus": "Campus Pass"
+    },
+    "account": {
+      "logout": "Se déconnecter"
+    },
+    "dashboard": {
+      "greeting": "Bienvenue, {{name}}",
+      "subtitle": "Voici où vous en êtes et la prochaine étape.",
+      "loading": "Chargement",
+      "error": "Impossible de charger cette section. Vérifiez votre connexion et réessayez.",
+      "retry": "Réessayer",
+      "minutes": "{{count}} min",
+      "progress": {
+        "title": "Vos 90 premiers jours",
+        "next": "À faire ensuite",
+        "done": "Tout est fait sur votre liste. Bravo.",
+        "open": "Ouvrir la liste",
+        "empty": "Votre liste est vide pour le moment."
+      },
+      "credit": {
+        "title": "Préparation au crédit",
+        "previewTitle": "Voyez où en est votre dossier de crédit",
+        "previewBody": "Plus et Campus Pass affichent votre étape, votre série de paiements à temps et la suite à donner. Campus Pass est gratuit via les écoles partenaires.",
+        "cta": "Voir les forfaits",
+        "trackLabel": "Étapes de préparation au crédit",
+        "tier": {
+          "NO_FILE": "Aucun dossier",
+          "THIN_FILE": "Dossier mince",
+          "BUILDING": "En construction",
+          "CREDIT_READY": "Prêt pour le crédit"
+        },
+        "streak": "{{count}} mois de paiements à temps d'affilée",
+        "open": "Ouvrir le suivi du crédit"
+      },
+      "lesson": {
+        "title": "Prochaine leçon",
+        "readTime": "{{count}} min de lecture",
+        "start": "Commencer la leçon",
+        "empty": "Aucune leçon disponible pour l'instant.",
+        "done": "Vous avez terminé toutes les leçons."
+      }
+    }
+  }
+}

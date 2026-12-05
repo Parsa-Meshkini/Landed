@@ -1,0 +1,25 @@
+{
+  "app": {
+    "name": "Landed",
+    "tagline": "Installez-vous, puis bâtissez votre crédit.",
+    "description": "Le point de départ financier et de crédit pour les nouveaux arrivants au Canada."
+  },
+  "common": {
+    "getStarted": "Commencer",
+    "logIn": "Se connecter",
+    "signUp": "Créer un compte",
+    "language": "Langue",
+    "continue": "Continuer",
+    "back": "Retour",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "checklist": "Liste de tâches",
+    "learn": "Apprendre",
+    "credit": "Crédit",
+    "budget": "Budget",
+    "settings": "Paramètres"
+  }
+}

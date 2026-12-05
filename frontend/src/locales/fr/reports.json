@@ -1,0 +1,114 @@
+{
+  "reportsPage": {
+    "title": "Rapports pour propriétaires",
+    "subtitle": "Partagez avec un propriétaire un résumé vérifié de vos paiements à temps.",
+    "loading": "Chargement des rapports",
+    "error": "Impossible de charger vos rapports. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "tier": {
+      "NO_FILE": "Aucun dossier",
+      "THIN_FILE": "Dossier mince",
+      "BUILDING": "En construction",
+      "CREDIT_READY": "Prêt pour le crédit"
+    },
+    "accountType": {
+      "PHONE_BILL": "Facture de téléphone",
+      "SECURED_LINE": "Ligne de crédit garantie"
+    },
+    "status": {
+      "ACTIVE": "Actif",
+      "EXPIRED": "Expiré",
+      "REVOKED": "Révoqué",
+      "VALID": "Valide"
+    },
+    "facts": {
+      "readiness": "Niveau",
+      "monthsOnTime": "Mois à temps",
+      "onTimeRate": "Taux de ponctualité",
+      "accounts": "Comptes",
+      "streak": "Série à temps (mois)",
+      "totalPayments": "Paiements déclarés"
+    },
+    "accounts": {
+      "title": "Comptes",
+      "account": "Compte",
+      "provider": "Fournisseur",
+      "reported": "Mois déclarés",
+      "onTime": "Mois à temps",
+      "none": "Aucun compte suivi."
+    },
+    "generate": {
+      "title": "Créer un rapport",
+      "description": "Fige votre progression de crédit actuelle dans un PDF et un lien de vérification privé.",
+      "expiry": "Le lien expire après",
+      "days": "{{days}} jours",
+      "submit": "Générer le rapport",
+      "submitting": "Génération en cours",
+      "hint": "Établi à partir des paiements saisis dans le",
+      "hintLink": "créateur de crédit.",
+      "success": "Rapport créé. Il figure ci-dessous.",
+      "noHistory": "Aucun paiement n'est encore enregistré : ce rapport affiche donc un dossier vide. Enregistrez d'abord des paiements dans le créateur de crédit pour un rapport plus solide."
+    },
+    "errors": {
+      "PLUS_REQUIRED": "Landed Plus ou un Campus Pass est nécessaire pour créer des rapports.",
+      "generic": "Impossible de créer le rapport. Veuillez réessayer."
+    },
+    "list": {
+      "title": "Vos rapports",
+      "emptyTitle": "Aucun rapport pour l'instant",
+      "emptyBody": "Créez-en un ci-dessus et partagez le lien ou le PDF avec un propriétaire. Vous pouvez révoquer un lien à tout moment."
+    },
+    "card": {
+      "verificationId": "Identifiant de vérification",
+      "created": "Créé le",
+      "expires": "Expire le",
+      "expiredOn": "Expiré le",
+      "revokedOn": "Lien révoqué le",
+      "download": "Télécharger le PDF",
+      "downloading": "Téléchargement",
+      "downloadError": "Impossible de télécharger le PDF. Veuillez réessayer.",
+      "copy": "Copier le lien de partage",
+      "copied": "Copié",
+      "copiedStatus": "Lien copié dans le presse-papiers.",
+      "copyFailed": "Copie automatique impossible. Sélectionnez le lien ci-dessous et copiez-le.",
+      "linkLabel": "Lien de partage",
+      "open": "Ouvrir la page de vérification",
+      "newTab": "(s'ouvre dans un nouvel onglet)",
+      "revoke": "Révoquer le lien"
+    },
+    "revoke": {
+      "title": "Révoquer ce lien ?",
+      "body": "Toute personne qui ouvrira le lien verra qu'il a été révoqué. Le PDF déjà téléchargé reste inchangé. Cette action est irréversible.",
+      "confirm": "Révoquer le lien",
+      "working": "Révocation",
+      "cancel": "Garder le lien",
+      "error": "Impossible de révoquer le lien. Veuillez réessayer."
+    },
+    "free": {
+      "title": "Ce qu'est ce rapport",
+      "body": "Un résumé d'une page des paiements de facture de téléphone et de créateur de crédit que vous saisissez dans Landed. Les propriétaires peuvent en vérifier l'authenticité grâce à un lien privé.",
+      "pointPdf": "Téléchargez un PDF à joindre à une demande de location",
+      "pointLink": "Partagez un lien de vérification privé qui expire après 7 ou 30 jours",
+      "pointRevoke": "Révoquez le lien quand vous voulez",
+      "sampleLabel": "Exemple",
+      "sampleName": "Nouvel arrivant (exemple)",
+      "sampleNote": "Exemple avec des chiffres fictifs, pas vos données.",
+      "upgrade": "Passer à Plus dans les paramètres"
+    },
+    "verify": {
+      "kicker": "Rapport de progression de crédit pour propriétaire",
+      "generated": "Généré le",
+      "expires": "Le lien expire le",
+      "print": "Imprimer ou enregistrer en PDF",
+      "bureauNote": "Déclaration aux bureaux simulée, intégration partenaire prête pour Equifax et TransUnion. Les chiffres reflètent les paiements saisis dans Landed et estiment la progression du crédit ; ils ne constituent ni un rapport officiel d'un bureau de crédit ni une cote.",
+      "notFoundTitle": "Ce lien n'est pas valide",
+      "notFoundBody": "Vérifiez que le lien a été copié en entier ou demandez-en un nouveau au locataire.",
+      "errorTitle": "Impossible de vérifier ce rapport",
+      "errorBody": "Vérifiez votre connexion et réessayez.",
+      "EXPIREDTitle": "Ce rapport a expiré",
+      "EXPIREDBody": "Le lien a expiré le {{date}}. Demandez un nouveau rapport au locataire.",
+      "REVOKEDTitle": "Ce rapport a été révoqué",
+      "REVOKEDBody": "Le locataire a retiré ce lien. Demandez-lui un nouveau rapport si nécessaire."
+    }
+  }
+}

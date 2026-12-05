@@ -1,0 +1,65 @@
+{
+  "privacyPage": {
+    "title": "Centre de confidentialité",
+    "subtitle": "Vos données, vos choix. Landed respecte la loi canadienne sur la protection de la vie privée, la LPRPDE (PIPEDA).",
+    "loading": "Chargement de vos paramètres de confidentialité",
+    "error": "Impossible de charger vos paramètres de confidentialité. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "consents": {
+      "title": "Préférences de consentement",
+      "intro": "Chaque changement est enregistré immédiatement.",
+      "saved": "Enregistré",
+      "saveFailed": "Enregistrement impossible. Votre choix précédent a été conservé.",
+      "on": "Activé",
+      "off": "Désactivé",
+      "analytics": {
+        "label": "Statistiques d'utilisation",
+        "desc": "Nous aide à voir comment les fonctions sont utilisées pour améliorer Landed. Désactivé tant que vous ne l'activez pas."
+      },
+      "partnerOffers": {
+        "label": "Offres de partenaires",
+        "desc": "Affiche des offres de partenaires vérifiées. Les partenaires ne reçoivent jamais votre profil; nous notons seulement que vous avez cliqué sur une offre."
+      },
+      "emailReminders": {
+        "label": "Rappels par courriel",
+        "desc": "Quelques rappels sur les étapes de la liste et les paiements de crédit."
+      }
+    },
+    "export": {
+      "title": "Exporter mes données",
+      "body": "Téléchargez tout ce que Landed conserve sur vous dans un seul fichier JSON. C'est votre droit d'accès en vertu de la LPRPDE.",
+      "contains": "Comprend votre profil et votre forfait, vos choix de consentement, votre progression (liste et leçons), vos comptes et paiements de crédit, les rapports pour propriétaires, le budget, les parrainages et les clics sur les partenaires. Ne comprend jamais votre mot de passe.",
+      "button": "Exporter mes données",
+      "exporting": "Préparation…",
+      "done": "{{filename}} enregistré",
+      "error": "Impossible d'exporter vos données. Réessayez."
+    },
+    "delete": {
+      "title": "Supprimer mon compte",
+      "body": "Supprime définitivement votre compte et tout ce qui y est lié : progression, dossiers de crédit, rapports, budget et parrainages. Un abonnement payant est annulé. Les compteurs de clics sur les partenaires sont conservés sans votre identité. Cette action est irréversible.",
+      "button": "Supprimer mon compte",
+      "dialog": {
+        "title": "Supprimer votre compte?",
+        "body": "Cette action est irréversible. Exportez d'abord vos données si vous en voulez une copie.",
+        "prompt": "Pour confirmer, saisissez votre courriel ({{email}}) ou le mot {{word}}.",
+        "inputLabel": "Confirmation",
+        "cancel": "Annuler",
+        "confirm": "Supprimer définitivement",
+        "deleting": "Suppression…",
+        "error": "Impossible de supprimer votre compte. Rien n'a été modifié. Réessayez."
+      },
+      "notice": "Votre compte a été supprimé."
+    },
+    "transparency": {
+      "title": "Comment nous traitons vos données",
+      "noSin": {
+        "title": "Nous ne recueillons jamais votre NAS",
+        "body": "Landed ne demande ni ne conserve votre numéro d'assurance sociale (NAS). La liste explique comment l'obtenir auprès de Service Canada, et vous ne le saisissez que sur des sites gouvernementaux."
+      },
+      "credit": {
+        "title": "Rapports de crédit, en toute honnêteté",
+        "body": "La transmission à Equifax ou TransUnion est simulée tant qu'une intégration avec un partenaire de déclaration de crédit n'est pas en service. Aujourd'hui, rien de ce que vous saisissez n'est envoyé à un bureau de crédit; le module de crédit montre à quoi ressemblerait la déclaration."
+      }
+    }
+  }
+}

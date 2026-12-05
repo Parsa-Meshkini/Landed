@@ -1,0 +1,82 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { api, setAccessToken, setSessionExpiredHandler } from '@/lib/api-client'
+import { AuthContext, type AuthContextValue, type AuthStatus } from '@/lib/auth-context'
+import type { AppUser, LoginRequest, ProfileUpdate, RegisterRequest, TokenResponse } from '@/types/models'
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient()
+  const [status, setStatus] = useState<AuthStatus>('loading')
+  const [user, setUser] = useState<AppUser | null>(null)
+
+  /** Login, register and refresh all return a TokenResponse whose `user` is the full User. */
+  const startSession = useCallback((response: TokenResponse) => {
+    setAccessToken(response.access_token)
+    setUser(response.user)
+    setStatus('authenticated')
+    return response.user
+  }, [])
+
+  const endSession = useCallback(() => {
+    setAccessToken(null)
+    setUser(null)
+    setStatus('anonymous')
+    // Drop every cached query so the next person to sign in on this browser can never see
+    // the previous user's checklist, budget, credit or reports, even briefly.
+    queryClient.clear()
+  }, [queryClient])
+
+  // Restore the session on first load: the refresh cookie survives reloads, the access token does not.
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        const refreshed = await api.post<TokenResponse>('/auth/refresh', undefined, { auth: false })
+        if (!cancelled) startSession(refreshed)
+      } catch {
+        if (!cancelled) endSession()
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [startSession, endSession])
+
+  // A failed silent refresh mid-session sends the user back to /login via ProtectedRoute.
+  useEffect(() => {
+    setSessionExpiredHandler(endSession)
+    return () => setSessionExpiredHandler(null)
+  }, [endSession])
+
+  const login = useCallback(
+    async (input: LoginRequest) => startSession(await api.post<TokenResponse>('/auth/login', input, { auth: false })),
+    [startSession],
+  )
+
+  const register = useCallback(
+    async (input: RegisterRequest) =>
+      startSession(await api.post<TokenResponse>('/auth/register', input, { auth: false })),
+    [startSession],
+  )
+
+  const logout = useCallback(async () => {
+    try {
+      await api.post('/auth/logout')
+    } finally {
+      endSession()
+    }
+  }, [endSession])
+
+  const updateProfile = useCallback(async (changes: ProfileUpdate) => {
+    const updated = await api.patch<AppUser>('/profile', changes)
+    setUser(updated)
+    return updated
+  }, [])
+
+  const value = useMemo<AuthContextValue>(
+    () => ({ status, user, login, register, logout, updateProfile }),
+    [status, user, login, register, logout, updateProfile],
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}

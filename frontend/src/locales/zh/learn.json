@@ -1,0 +1,62 @@
+{
+  "learnPage": {
+    "title": "学习",
+    "subtitle": "关于信用、银行、报税和租房的短课程，每课附带 3 道测验题。",
+    "loading": "正在加载课程",
+    "error": "无法加载课程。请检查网络连接后重试。",
+    "retry": "重试",
+    "empty": "暂时还没有可用的课程。",
+    "progress": {
+      "label": "你的进度",
+      "summary": "已完成 {{completed}} / {{total}} 节课"
+    },
+    "continue": {
+      "resume": "从上次停下的地方继续",
+      "start": "从第一节课开始",
+      "action": "打开课程",
+      "done": "你已完成所有课程。可以重新打开任意一课复习。"
+    },
+    "module": {
+      "label": "第 {{number}} 单元",
+      "summary": "已完成 {{completed}} / {{total}}"
+    },
+    "lesson": {
+      "readTime": "阅读 {{from}}–{{to}} 分钟",
+      "completed": "已完成",
+      "notStarted": "未开始",
+      "bestScore": "测验最高分：{{score}} / {{total}}",
+      "inProgress": "测验尚未通过"
+    },
+    "detail": {
+      "back": "全部课程",
+      "moduleLine": "第 {{number}} 单元：{{title}}",
+      "notFoundTitle": "未找到课程",
+      "notFoundBody": "该课程不存在或已被移动。",
+      "error": "无法加载这节课。请检查网络连接后重试。"
+    },
+    "quiz": {
+      "title": "检验你的理解",
+      "intro": "请回答全部 {{count}} 道题。答对 {{needed}} 题即通过，你可以随时重试。",
+      "questionOf": "第 {{current}} 题，共 {{total}} 题",
+      "submit": "提交答案",
+      "submitting": "正在批改",
+      "unanswered": "请回答所有题目后再提交。",
+      "submitError": "无法批改你的答案。请重试。",
+      "correct": "正确",
+      "incorrect": "不太对",
+      "unansweredResult": "未作答",
+      "yourAnswer": "你的答案：{{answer}}",
+      "correctAnswer": "正确答案：{{answer}}",
+      "result": {
+        "passedTitle": "你通过了",
+        "failedTitle": "还没通过。请复习课程后再试一次。",
+        "score": "你的得分：{{score}} / {{total}}。",
+        "best": "最高分：{{score}} / {{total}}。",
+        "completed": "这节课已标记为完成。"
+      },
+      "retry": "再试一次",
+      "next": "下一课：{{title}}",
+      "finished": "返回全部课程"
+    }
+  }
+}

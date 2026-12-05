@@ -1,0 +1,61 @@
+{
+  "shell": {
+    "skipToContent": "Skip to content",
+    "nav": {
+      "primary": "Main navigation",
+      "reports": "Reports",
+      "partners": "Partners",
+      "referrals": "Referrals",
+      "admin": "Admin",
+      "more": "More",
+      "moreLabel": "More destinations",
+      "close": "Close"
+    },
+    "plan": {
+      "label": "Plan: {{plan}}",
+      "free": "Free",
+      "plus": "Plus",
+      "campus": "Campus Pass"
+    },
+    "account": {
+      "logout": "Log out"
+    },
+    "dashboard": {
+      "greeting": "Welcome, {{name}}",
+      "subtitle": "Here is where you stand and what to do next.",
+      "loading": "Loading",
+      "error": "We could not load this. Check your connection and try again.",
+      "retry": "Retry",
+      "minutes": "{{count}} min",
+      "progress": {
+        "title": "First 90 Days",
+        "next": "Next up",
+        "done": "Everything on your list is done. Well done.",
+        "open": "Open checklist",
+        "empty": "Your checklist is empty for now."
+      },
+      "credit": {
+        "title": "Credit readiness",
+        "previewTitle": "See where your credit file stands",
+        "previewBody": "Plus and Campus Pass show your readiness stage, on-time streak and what to do next. Campus Pass is free through partner schools.",
+        "cta": "See plans",
+        "trackLabel": "Credit readiness stages",
+        "tier": {
+          "NO_FILE": "No file",
+          "THIN_FILE": "Thin file",
+          "BUILDING": "Building",
+          "CREDIT_READY": "Credit ready"
+        },
+        "streak": "{{count}}-month on-time streak",
+        "open": "Open credit builder"
+      },
+      "lesson": {
+        "title": "Next lesson",
+        "readTime": "{{count}} min read",
+        "start": "Start lesson",
+        "empty": "No lessons are available yet.",
+        "done": "You have finished every lesson."
+      }
+    }
+  }
+}

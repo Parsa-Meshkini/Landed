@@ -1,0 +1,114 @@
+{
+  "reportsPage": {
+    "title": "房东报告",
+    "subtitle": "把经过验证的按时付款摘要分享给房东。",
+    "loading": "正在加载报告",
+    "error": "无法加载您的报告。请检查网络后重试。",
+    "retry": "重试",
+    "tier": {
+      "NO_FILE": "无记录",
+      "THIN_FILE": "记录较少",
+      "BUILDING": "积累中",
+      "CREDIT_READY": "已具备信贷条件"
+    },
+    "accountType": {
+      "PHONE_BILL": "电话账单",
+      "SECURED_LINE": "担保信用额度"
+    },
+    "status": {
+      "ACTIVE": "有效",
+      "EXPIRED": "已过期",
+      "REVOKED": "已撤销",
+      "VALID": "有效"
+    },
+    "facts": {
+      "readiness": "准备度",
+      "monthsOnTime": "按时月数",
+      "onTimeRate": "按时率",
+      "accounts": "账户",
+      "streak": "连续按时（月）",
+      "totalPayments": "已上报付款"
+    },
+    "accounts": {
+      "title": "账户",
+      "account": "账户",
+      "provider": "提供方",
+      "reported": "已上报月数",
+      "onTime": "按时月数",
+      "none": "暂无跟踪的账户。"
+    },
+    "generate": {
+      "title": "创建报告",
+      "description": "把您当前的信用进展固定为 PDF 和一个私密验证链接。",
+      "expiry": "链接有效期",
+      "days": "{{days}} 天",
+      "submit": "生成报告",
+      "submitting": "正在生成",
+      "hint": "依据您在",
+      "hintLink": "信用积累工具中记录的付款。",
+      "success": "报告已创建，见下方列表。",
+      "noHistory": "目前还没有付款记录，因此该报告显示为空档案。请先在信用积累工具中记录付款，报告会更有说服力。"
+    },
+    "errors": {
+      "PLUS_REQUIRED": "创建报告需要 Landed Plus 或校园通行证。",
+      "generic": "无法创建报告，请重试。"
+    },
+    "list": {
+      "title": "您的报告",
+      "emptyTitle": "还没有报告",
+      "emptyBody": "在上方创建一份，然后把链接或 PDF 发给房东。您可以随时撤销链接。"
+    },
+    "card": {
+      "verificationId": "验证编号",
+      "created": "创建于",
+      "expires": "到期日",
+      "expiredOn": "过期于",
+      "revokedOn": "链接撤销于",
+      "download": "下载 PDF",
+      "downloading": "正在下载",
+      "downloadError": "无法下载 PDF，请重试。",
+      "copy": "复制分享链接",
+      "copied": "已复制",
+      "copiedStatus": "链接已复制到剪贴板。",
+      "copyFailed": "无法自动复制。请选中下方链接并手动复制。",
+      "linkLabel": "分享链接",
+      "open": "打开验证页面",
+      "newTab": "（在新标签页打开）",
+      "revoke": "撤销链接"
+    },
+    "revoke": {
+      "title": "撤销此链接？",
+      "body": "任何打开该链接的人都会看到它已被撤销。您已下载的 PDF 不受影响。此操作无法撤销。",
+      "confirm": "撤销链接",
+      "working": "正在撤销",
+      "cancel": "保留链接",
+      "error": "无法撤销链接，请重试。"
+    },
+    "free": {
+      "title": "这份报告是什么",
+      "body": "一页纸摘要，汇总您在 Landed 中记录的电话账单和信用积累付款。房东可通过私密链接核实其真实性。",
+      "pointPdf": "下载 PDF，附在租房申请中",
+      "pointLink": "分享一个 7 天或 30 天后失效的私密验证链接",
+      "pointRevoke": "可随时撤销链接",
+      "sampleLabel": "示例",
+      "sampleName": "示例新移民",
+      "sampleNote": "这是使用虚构数字的示例，并非您的数据。",
+      "upgrade": "在设置中升级"
+    },
+    "verify": {
+      "kicker": "房东信用进展报告",
+      "generated": "生成于",
+      "expires": "链接到期",
+      "print": "打印或另存为 PDF",
+      "bureauNote": "模拟征信上报，已做好对接 Equifax 和 TransUnion 的合作准备。数字反映 Landed 中记录的付款，是对信用积累进展的估算，并非征信机构的官方报告或评分。",
+      "notFoundTitle": "此链接无效",
+      "notFoundBody": "请确认链接已完整复制，或向申请人索取新链接。",
+      "errorTitle": "无法核验此报告",
+      "errorBody": "请检查网络后重试。",
+      "EXPIREDTitle": "此报告已过期",
+      "EXPIREDBody": "链接已于 {{date}} 过期。请向申请人索取新报告。",
+      "REVOKEDTitle": "此报告已被撤销",
+      "REVOKEDBody": "申请人已撤回此链接。如仍需要，请向其索取新报告。"
+    }
+  }
+}
