@@ -11,7 +11,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Liveness + database check */
+        /**
+         * Liveness + dependency check
+         * @description 200 when all dependencies respond; 503 (same body) when the DB — or Redis, if
+         *     configured — is unavailable, so platform health checks catch outages (decision D5).
+         */
         get: operations["health_health"];
         put?: never;
         post?: never;
@@ -30,7 +34,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Register */
+        /**
+         * Register
+         * @description Create an account. Errors: `EMAIL_TAKEN` (409), `REFERRAL_CODE_INVALID` /
+         *     `CAMPUS_CODE_INVALID` (404), `CAMPUS_CODE_UNAVAILABLE` (409). Sets the refresh cookie.
+         */
         post: operations["auth_register"];
         delete?: never;
         options?: never;
@@ -47,7 +55,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Login */
+        /**
+         * Login
+         * @description Errors: `INVALID_CREDENTIALS` (401). Sets the refresh cookie.
+         */
         post: operations["auth_login"];
         delete?: never;
         options?: never;
@@ -66,7 +77,8 @@ export interface paths {
         put?: never;
         /**
          * Refresh
-         * @description Uses the HttpOnly `refresh_token` cookie; rotates it.
+         * @description Uses the HttpOnly refresh cookie (no body) and rotates it.
+         *     Errors: `INVALID_REFRESH_TOKEN` (401).
          */
         post: operations["auth_refresh"];
         delete?: never;
@@ -84,7 +96,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Logout */
+        /**
+         * Logout
+         * @description Revokes the refresh token and clears the cookie. Works with or without a session.
+         */
         post: operations["auth_logout"];
         delete?: never;
         options?: never;
@@ -123,7 +138,12 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update Profile */
+        /**
+         * Update Profile
+         * @description Partial update for the onboarding wizard. Optional `campus_code` / `referral_code`
+         *     errors: `CAMPUS_CODE_INVALID`/`REFERRAL_CODE_INVALID` (404), `CAMPUS_CODE_UNAVAILABLE`/
+         *     `CAMPUS_PASS_ALREADY_USED`/`ALREADY_REFERRED` (409), `REFERRAL_SELF` (400).
+         */
         patch: operations["profile_update_profile"];
         trace?: never;
     };
@@ -134,7 +154,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Checklist */
+        /**
+         * Get Checklist
+         * @description The 5 milestone groups personalized by `newcomer_status`, with the user's progress.
+         */
         get: operations["checklist_get_checklist"];
         put?: never;
         post?: never;
@@ -157,7 +180,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update Checklist Item */
+        /**
+         * Update Checklist Item
+         * @description Toggle completion (and optionally set notes). Errors: `CHECKLIST_ITEM_NOT_FOUND` (404).
+         */
         patch: operations["checklist_update_checklist_item"];
         trace?: never;
     };
@@ -168,7 +194,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Lessons */
+        /**
+         * List Lessons
+         * @description Modules 1–4 with their lessons and the user's completion / best quiz score.
+         */
         get: operations["lessons_list_lessons"];
         put?: never;
         post?: never;
@@ -185,7 +214,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Lesson */
+        /**
+         * Get Lesson
+         * @description Lesson content + quiz questions (never the answers). Errors: `LESSON_NOT_FOUND` (404).
+         */
         get: operations["lessons_get_lesson"];
         put?: never;
         post?: never;
@@ -204,7 +236,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit Quiz */
+        /**
+         * Submit Quiz
+         * @description Grade server-side; pass = at least 2 of 3. Keeps the best score. Errors:
+         *     `LESSON_NOT_FOUND` (404), `INVALID_QUIZ_ANSWERS` (422, unknown question id).
+         */
         post: operations["lessons_submit_quiz"];
         delete?: never;
         options?: never;
@@ -241,7 +277,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create Credit Account */
+        /**
+         * Create Credit Account
+         * @description Errors: `UNSUPPORTED_CARRIER` (PHONE_BILL provider not a supported Canadian carrier),
+         *     `INVALID_SECURED_AMOUNT` (SECURED_LINE outside $25–$100/mo) — both 422.
+         */
         post: operations["credit_create_credit_account"];
         delete?: never;
         options?: never;
@@ -262,7 +302,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update Credit Account */
+        /**
+         * Update Credit Account
+         * @description Errors: `CREDIT_ACCOUNT_NOT_FOUND` (404), `UNSUPPORTED_CARRIER` /
+         *     `INVALID_SECURED_AMOUNT` (422).
+         */
         patch: operations["credit_update_credit_account"];
         trace?: never;
     };
@@ -275,7 +319,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Log Credit Payment */
+        /**
+         * Log Credit Payment
+         * @description Logs a monthly check-in (simulated bureau reporting). Errors:
+         *     `CREDIT_ACCOUNT_NOT_FOUND` (404), `PAYMENT_ALREADY_LOGGED` / `CREDIT_ACCOUNT_INACTIVE`
+         *     (409), `INVALID_PERIOD` (422, future month).
+         */
         post: operations["credit_log_credit_payment"];
         delete?: never;
         options?: never;
@@ -290,10 +339,17 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Reports */
+        /**
+         * List Reports
+         * @description Available on every plan, so users can always see and revoke their shared links.
+         */
         get: operations["reports_list_reports"];
         put?: never;
-        /** Create Report */
+        /**
+         * Create Report
+         * @description Freezes the current credit progress into a snapshot with a verification ID and a
+         *     public verify link that expires after 7 or 30 days.
+         */
         post: operations["reports_create_report"];
         delete?: never;
         options?: never;
@@ -308,7 +364,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Report Pdf */
+        /**
+         * Report Pdf
+         * @description Errors: `REPORT_NOT_FOUND` (404).
+         */
         get: operations["reports_report_pdf"];
         put?: never;
         post?: never;
@@ -345,7 +404,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Verify Report */
+        /**
+         * Verify Report
+         * @description Public (no auth). Unknown token → 404 `REPORT_NOT_FOUND`; revoked/expired reports
+         *     return their status with `snapshot: null`.
+         */
         get: operations["reports_verify_report"];
         put?: never;
         post?: never;
@@ -365,7 +428,11 @@ export interface paths {
         /** Get Budget */
         get: operations["budget_get_budget"];
         put?: never;
-        /** Add Budget Entry */
+        /**
+         * Add Budget Entry
+         * @description `INVALID_BUDGET_ENTRY` (422) when category and entry_type disagree (the INCOME category
+         *     needs entry_type INCOME; INCOME entries need category INCOME or SAVINGS).
+         */
         post: operations["budget_add_budget_entry"];
         delete?: never;
         options?: never;
@@ -383,7 +450,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Delete Budget Entry */
+        /**
+         * Delete Budget Entry
+         * @description `BUDGET_ENTRY_NOT_FOUND` (404) if the entry doesn't exist or belongs to another user.
+         */
         delete: operations["budget_delete_budget_entry"];
         options?: never;
         head?: never;
@@ -399,7 +469,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Checkout */
+        /**
+         * Checkout
+         * @description Start a Landed Plus ($5.99/mo CAD) Stripe Checkout. `ALREADY_SUBSCRIBED` (409),
+         *     `BILLING_NOT_CONFIGURED` (503).
+         */
         post: operations["billing_checkout"];
         delete?: never;
         options?: never;
@@ -416,7 +490,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Portal */
+        /**
+         * Portal
+         * @description Open the Stripe Customer Portal. `NO_BILLING_ACCOUNT` (404),
+         *     `BILLING_NOT_CONFIGURED` (503).
+         */
         post: operations["billing_portal"];
         delete?: never;
         options?: never;
@@ -453,7 +531,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Redeem Campus Pass */
+        /**
+         * Redeem Campus Pass
+         * @description Redeem a school orientation code for 90 days of Plus. `CAMPUS_CODE_INVALID` (404),
+         *     `CAMPUS_CODE_UNAVAILABLE` / `CAMPUS_PASS_ALREADY_USED` / `ALREADY_PLUS` (409),
+         *     `RATE_LIMITED` (429).
+         */
         post: operations["billing_redeem_campus_pass"];
         delete?: never;
         options?: never;
@@ -468,7 +551,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Referrals */
+        /**
+         * Get Referrals
+         * @description Your referral code, share link and referees (names masked, e.g. "Aisha K.").
+         */
         get: operations["referrals_get_referrals"];
         put?: never;
         post?: never;
@@ -485,7 +571,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Partners */
+        /**
+         * List Partners
+         * @description Active offers only, featured first then by name. Every offer is `sponsored`.
+         */
         get: operations["partners_list_partners"];
         put?: never;
         post?: never;
@@ -504,7 +593,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Partner Click */
+        /**
+         * Partner Click
+         * @description Logs a click (anonymous unless the user consented to analytics or partner offers) and
+         *     returns the offer URL to open. `PARTNER_NOT_FOUND` (404) for unknown/inactive offers.
+         */
         post: operations["partners_partner_click"];
         delete?: never;
         options?: never;
@@ -526,7 +619,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update Consents */
+        /**
+         * Update Consents
+         * @description Partial update; omitted fields are unchanged.
+         */
         patch: operations["privacy_update_consents"];
         trace?: never;
     };
@@ -537,7 +633,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Export Data */
+        /**
+         * Export Data
+         * @description PIPEDA right of access: everything Landed stores about the caller, as a JSON download.
+         */
         get: operations["privacy_export_data"];
         put?: never;
         post?: never;
@@ -574,7 +673,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Admin Kpis */
+        /**
+         * Admin Kpis
+         * @description Group 9 Year-1 SMART KPIs (ADMIN only, `FORBIDDEN` 403 otherwise).
+         */
         get: operations["admin_admin_kpis"];
         put?: never;
         post?: never;
@@ -868,16 +970,17 @@ export interface components {
             preview: boolean;
             readiness_tier: components["schemas"]["ReadinessTier"];
             /**
-             * Score Low
-             * @description Estimated score range on the 300–900 scale
+             * Score Range
+             * @description Estimated [low, high] score on the 300–900 scale; null with no file
              */
-            score_low: number | null;
-            /** Score High */
-            score_high: number | null;
-            /** On Time Streak */
-            on_time_streak: number;
-            /** Months Reported */
-            months_reported: number;
+            score_range: [
+                number,
+                number
+            ] | null;
+            /** On Time Streak Months */
+            on_time_streak_months: number;
+            /** Reported Months */
+            reported_months: number;
             /** On Time Rate */
             on_time_rate: number;
             /** Accounts */
@@ -987,6 +1090,11 @@ export interface components {
              * @enum {string}
              */
             database: "ok" | "unavailable";
+            /**
+             * Redis
+             * @enum {string}
+             */
+            redis: "ok" | "unavailable" | "not_configured";
         };
         /** KpiMetric */
         KpiMetric: {
@@ -1149,10 +1257,7 @@ export interface components {
         Locale: "en" | "fa" | "fr" | "zh" | "hi" | "es";
         /** LoginRequest */
         LoginRequest: {
-            /**
-             * Email
-             * Format: email
-             */
+            /** Email */
             email: string;
             /** Password */
             password: string;
@@ -1250,7 +1355,10 @@ export interface components {
         PaymentStatus: "ON_TIME" | "LATE" | "PENDING";
         /** PlanSummary */
         PlanSummary: {
-            /** @default FREE */
+            /**
+             * @description Effective tier (an expired trial reads as FREE)
+             * @default FREE
+             */
             tier: components["schemas"]["SubscriptionTier"];
             /** @default ACTIVE */
             status: components["schemas"]["SubscriptionStatus"];
@@ -1262,6 +1370,11 @@ export interface components {
              * @default false
              */
             is_plus: boolean;
+            /**
+             * Cancel At Period End
+             * @default false
+             */
+            cancel_at_period_end: boolean;
         };
         /** PortalResponse */
         PortalResponse: {
@@ -1281,7 +1394,7 @@ export interface components {
              * Format: date-time
              */
             exported_at: string;
-            profile: components["schemas"]["ProfileResponse"];
+            profile: components["schemas"]["User"];
             plan: components["schemas"]["PlanSummary"];
             consents: components["schemas"]["ConsentOut"];
             /** Checklist Progress */
@@ -1301,34 +1414,9 @@ export interface components {
             /** Partner Clicks */
             partner_clicks: components["schemas"]["PartnerClickExport"][];
         };
-        /** ProfileResponse */
-        ProfileResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Name */
-            name: string;
-            locale: components["schemas"]["Locale"];
-            newcomer_status: components["schemas"]["NewcomerStatus"] | null;
-            arrival_stage: components["schemas"]["ArrivalStage"] | null;
-            /** City */
-            city: string | null;
-            /** Onboarding Done */
-            onboarding_done: boolean;
-            /** Referral Code */
-            referral_code: string;
-            plan: components["schemas"]["PlanSummary"];
-        };
         /**
          * ProfileUpdate
-         * @description Partial update used by the 4-step onboarding wizard and settings page.
+         * @description Partial update used by the 4-step onboarding wizard and the settings page.
          */
         ProfileUpdate: {
             /** Name */
@@ -1342,9 +1430,14 @@ export interface components {
             onboarding_done?: boolean | null;
             /**
              * Campus Code
-             * @description Optional Campus Pass code
+             * @description Redeem a Campus Pass code
              */
             campus_code?: string | null;
+            /**
+             * Referral Code
+             * @description Attach a friend's referral code (once)
+             */
+            referral_code?: string | null;
         };
         /** QuizOption */
         QuizOption: {
@@ -1534,6 +1627,11 @@ export interface components {
             on_time_rate: number;
             /** Accounts */
             accounts: components["schemas"]["ReportAccountLine"][];
+            /**
+             * On Time Streak Months
+             * @default 0
+             */
+            on_time_streak_months: number;
         };
         /**
          * ReportVerifyResponse
@@ -1571,7 +1669,7 @@ export interface components {
         SubscriptionTier: "FREE" | "PLUS" | "CAMPUS_PASS";
         /**
          * TokenResponse
-         * @description Access token in the body; refresh token is set as an HttpOnly cookie.
+         * @description Access token in the body; the refresh token is set as an HttpOnly cookie.
          */
         TokenResponse: {
             /** Access Token */
@@ -1587,7 +1685,7 @@ export interface components {
              * @description Access token lifetime in seconds
              */
             expires_in: number;
-            user: components["schemas"]["UserPublic"];
+            user: components["schemas"]["User"];
         };
         /** TrajectoryPoint */
         TrajectoryPoint: {
@@ -1599,18 +1697,22 @@ export interface components {
             /** Period Month */
             period_month: string;
             tier: components["schemas"]["ReadinessTier"];
-            /** Score Low */
-            score_low: number | null;
-            /** Score High */
-            score_high: number | null;
+            /** Score Range */
+            score_range: [
+                number,
+                number
+            ] | null;
             /**
              * Projected
              * @description True for future months (projection)
              */
             projected: boolean;
         };
-        /** UserPublic */
-        UserPublic: {
+        /**
+         * User
+         * @description Returned by /auth/me, /profile, register, login and refresh.
+         */
+        User: {
             /**
              * Id
              * Format: uuid
@@ -1625,11 +1727,22 @@ export interface components {
             name: string;
             role: components["schemas"]["Role"];
             locale: components["schemas"]["Locale"];
+            newcomer_status: components["schemas"]["NewcomerStatus"] | null;
+            arrival_stage: components["schemas"]["ArrivalStage"] | null;
+            /** City */
+            city: string | null;
             /** Onboarding Done */
             onboarding_done: boolean;
             /** Referral Code */
             referral_code: string;
+            /** @description Shortcut for plan.tier, for UI gating */
+            tier: components["schemas"]["SubscriptionTier"];
             plan: components["schemas"]["PlanSummary"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -1672,6 +1785,15 @@ export interface operations {
                     "application/json": components["schemas"]["HealthResponse"];
                 };
             };
+            /** @description A dependency is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
         };
     };
     auth_register: {
@@ -1696,6 +1818,24 @@ export interface operations {
                     "application/json": components["schemas"]["TokenResponse"];
                 };
             };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Conflict */
             409: {
                 headers: {
@@ -1716,15 +1856,6 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1783,15 +1914,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     auth_refresh: {
@@ -1821,8 +1943,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1848,15 +1970,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     auth_me: {
@@ -1874,20 +1987,11 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserPublic"];
+                    "application/json": components["schemas"]["User"];
                 };
             };
             /** @description Unauthorized */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1912,20 +2016,11 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProfileResponse"];
+                    "application/json": components["schemas"]["User"];
                 };
             };
             /** @description Unauthorized */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1954,7 +2049,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProfileResponse"];
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Unauthorized */
@@ -1993,15 +2097,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     checklist_get_checklist: {
@@ -2024,15 +2119,6 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2093,15 +2179,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     lessons_list_lessons: {
@@ -2124,15 +2201,6 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2189,15 +2257,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     lessons_submit_quiz: {
@@ -2242,17 +2301,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Unprocessable Entity */
             422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2282,15 +2332,6 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2347,15 +2388,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2418,15 +2450,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2498,15 +2521,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     reports_list_reports: {
@@ -2529,24 +2543,6 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2603,15 +2599,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2672,15 +2659,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     reports_revoke_report: {
@@ -2710,15 +2688,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -2735,15 +2704,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2784,15 +2744,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2836,15 +2787,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     budget_add_budget_entry: {
@@ -2885,15 +2827,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2943,15 +2876,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     billing_checkout: {
@@ -2990,8 +2914,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3037,8 +2961,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3075,8 +2999,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3153,15 +3077,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     referrals_get_referrals: {
@@ -3191,20 +3106,14 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     partners_list_partners: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Filter by partner category */
+                category?: components["schemas"]["PartnerCategory"] | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3229,13 +3138,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
+            /** @description Validation Error */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3287,15 +3196,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     privacy_get_consents: {
@@ -3318,15 +3218,6 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3376,15 +3267,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     privacy_export_data: {
@@ -3414,15 +3296,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     privacy_delete_account: {
@@ -3443,15 +3316,6 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3490,15 +3354,6 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
