@@ -1,0 +1,65 @@
+{
+  "privacyPage": {
+    "title": "Privacy Center",
+    "subtitle": "Your data, your choices. Landed follows Canada's privacy law, PIPEDA.",
+    "loading": "Loading your privacy settings",
+    "error": "We could not load your privacy settings. Check your connection and try again.",
+    "retry": "Retry",
+    "consents": {
+      "title": "Consent preferences",
+      "intro": "Each change saves as soon as you make it.",
+      "saved": "Saved",
+      "saveFailed": "Could not save. Your previous choice was kept.",
+      "on": "On",
+      "off": "Off",
+      "analytics": {
+        "label": "Product analytics",
+        "desc": "Lets us count how features are used so we can improve Landed. Off unless you turn it on."
+      },
+      "partnerOffers": {
+        "label": "Partner offers",
+        "desc": "Shows vetted partner offers. Partners never receive your profile; we only log that you clicked an offer."
+      },
+      "emailReminders": {
+        "label": "Email reminders",
+        "desc": "Occasional nudges about checklist steps and credit payments."
+      }
+    },
+    "export": {
+      "title": "Export my data",
+      "body": "Download everything Landed stores about you as one JSON file. This is your right of access under PIPEDA.",
+      "contains": "Includes your profile and plan, consent choices, checklist and lesson progress, credit accounts and payments, landlord reports, budget entries, referrals and partner clicks. Never includes your password.",
+      "button": "Export my data",
+      "exporting": "Preparing…",
+      "done": "Saved {{filename}}",
+      "error": "We could not export your data. Try again."
+    },
+    "delete": {
+      "title": "Delete my account",
+      "body": "Permanently deletes your account and everything linked to it: progress, credit records, reports, budget and referrals. A paid subscription is cancelled. Partner click counts are kept without your identity. This cannot be undone.",
+      "button": "Delete my account",
+      "dialog": {
+        "title": "Delete your account?",
+        "body": "This cannot be undone. Export your data first if you want a copy.",
+        "prompt": "To confirm, type your email ({{email}}) or the word {{word}}.",
+        "inputLabel": "Confirmation",
+        "cancel": "Cancel",
+        "confirm": "Delete forever",
+        "deleting": "Deleting…",
+        "error": "We could not delete your account. Nothing was changed. Try again."
+      },
+      "notice": "Your account has been deleted."
+    },
+    "transparency": {
+      "title": "How we handle your data",
+      "noSin": {
+        "title": "We never collect your SIN",
+        "body": "Landed does not ask for or store your Social Insurance Number. The checklist explains how to get one from Service Canada, and you enter it only on government sites."
+      },
+      "credit": {
+        "title": "Credit reporting, honestly",
+        "body": "Reporting to Equifax or TransUnion is simulated until a credit-reporting partner integration is live. Today nothing you enter is sent to a credit bureau; the credit builder shows what reporting would look like."
+      }
+    }
+  }
+}

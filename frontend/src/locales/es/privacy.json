@@ -1,0 +1,65 @@
+{
+  "privacyPage": {
+    "title": "Centro de privacidad",
+    "subtitle": "Tus datos, tus decisiones. Landed cumple la ley de privacidad de Canadá, PIPEDA.",
+    "loading": "Cargando tu configuración de privacidad",
+    "error": "No pudimos cargar tu configuración de privacidad. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "consents": {
+      "title": "Preferencias de consentimiento",
+      "intro": "Cada cambio se guarda al instante.",
+      "saved": "Guardado",
+      "saveFailed": "No se pudo guardar. Se conservó tu elección anterior.",
+      "on": "Activado",
+      "off": "Desactivado",
+      "analytics": {
+        "label": "Analítica del producto",
+        "desc": "Nos ayuda a ver cómo se usan las funciones para mejorar Landed. Desactivada a menos que la actives."
+      },
+      "partnerOffers": {
+        "label": "Ofertas de socios",
+        "desc": "Muestra ofertas verificadas de socios. Los socios nunca reciben tu perfil; solo registramos que hiciste clic en una oferta."
+      },
+      "emailReminders": {
+        "label": "Recordatorios por correo",
+        "desc": "Avisos ocasionales sobre los pasos de la lista y los pagos de crédito."
+      }
+    },
+    "export": {
+      "title": "Exportar mis datos",
+      "body": "Descarga todo lo que Landed guarda sobre ti en un solo archivo JSON. Es tu derecho de acceso bajo PIPEDA.",
+      "contains": "Incluye tu perfil y plan, tus consentimientos, el progreso de la lista y las lecciones, cuentas y pagos de crédito, informes para arrendadores, presupuesto, referidos y clics en socios. Nunca incluye tu contraseña.",
+      "button": "Exportar mis datos",
+      "exporting": "Preparando…",
+      "done": "Se guardó {{filename}}",
+      "error": "No pudimos exportar tus datos. Inténtalo de nuevo."
+    },
+    "delete": {
+      "title": "Eliminar mi cuenta",
+      "body": "Elimina de forma permanente tu cuenta y todo lo vinculado: progreso, registros de crédito, informes, presupuesto y referidos. Una suscripción de pago se cancela. Los conteos de clics en socios se conservan sin tu identidad. No se puede deshacer.",
+      "button": "Eliminar mi cuenta",
+      "dialog": {
+        "title": "¿Eliminar tu cuenta?",
+        "body": "No se puede deshacer. Exporta tus datos antes si quieres una copia.",
+        "prompt": "Para confirmar, escribe tu correo ({{email}}) o la palabra {{word}}.",
+        "inputLabel": "Confirmación",
+        "cancel": "Cancelar",
+        "confirm": "Eliminar para siempre",
+        "deleting": "Eliminando…",
+        "error": "No pudimos eliminar tu cuenta. No se cambió nada. Inténtalo de nuevo."
+      },
+      "notice": "Tu cuenta fue eliminada."
+    },
+    "transparency": {
+      "title": "Cómo tratamos tus datos",
+      "noSin": {
+        "title": "Nunca recopilamos tu SIN",
+        "body": "Landed no pide ni guarda tu Número de Seguro Social (SIN). La lista explica cómo obtenerlo en Service Canada, y solo lo ingresas en sitios del gobierno."
+      },
+      "credit": {
+        "title": "Reportes de crédito, con honestidad",
+        "body": "El reporte a Equifax o TransUnion es simulado hasta que haya una integración con un socio de reporte de crédito. Hoy nada de lo que ingresas se envía a un buró de crédito; el constructor de crédito solo muestra cómo se vería el reporte."
+      }
+    }
+  }
+}

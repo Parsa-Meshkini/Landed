@@ -1,0 +1,47 @@
+{
+  "adminPage": {
+    "title": "管理员关键指标",
+    "subtitle": "第一年目标与合作伙伴动态。",
+    "generatedAt": "生成于 {{time}}",
+    "refresh": "刷新",
+    "refreshing": "正在刷新…",
+    "loading": "正在加载指标",
+    "error": "无法加载指标。请检查网络后重试。",
+    "retry": "重试",
+    "denied": {
+      "title": "无权访问",
+      "body": "此页面仅限 Landed 管理员使用。",
+      "back": "返回仪表盘"
+    },
+    "kpis": {
+      "title": "第一年目标",
+      "signups": "注册总数",
+      "plus_conversion": "免费转 Plus 转化率",
+      "day90_retention": "90 天留存率",
+      "active_partners": "活跃合作伙伴",
+      "target": "目标 {{target}}",
+      "progress": "{{value}} / {{target}}，达成目标的 {{percent}}%",
+      "met": "已达成目标"
+    },
+    "campus": {
+      "title": "校园通行证兑换",
+      "code": "代码",
+      "school": "学校",
+      "used": "已使用",
+      "empty": "暂无校园代码。"
+    },
+    "referrals": {
+      "title": "推荐漏斗",
+      "pending": "待处理",
+      "qualified": "已达标",
+      "rewarded": "已奖励",
+      "empty": "暂无推荐记录。"
+    },
+    "clicks": {
+      "title": "合作伙伴点击",
+      "partner": "合作伙伴",
+      "clicks": "点击数",
+      "empty": "暂无合作伙伴优惠。"
+    }
+  }
+}

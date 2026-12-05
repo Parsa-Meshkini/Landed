@@ -1,0 +1,47 @@
+{
+  "adminPage": {
+    "title": "KPI de administración",
+    "subtitle": "Objetivos del primer año y actividad de socios.",
+    "generatedAt": "Generado {{time}}",
+    "refresh": "Actualizar",
+    "refreshing": "Actualizando…",
+    "loading": "Cargando los KPI",
+    "error": "No pudimos cargar los KPI. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "denied": {
+      "title": "Acceso denegado",
+      "body": "Esta página es solo para administradores de Landed.",
+      "back": "Volver al panel"
+    },
+    "kpis": {
+      "title": "Objetivos del primer año",
+      "signups": "Registros totales",
+      "plus_conversion": "Conversión de Gratis a Plus",
+      "day90_retention": "Retención a 90 días",
+      "active_partners": "Socios activos",
+      "target": "Objetivo {{target}}",
+      "progress": "{{value}} de {{target}}, {{percent}} % del objetivo",
+      "met": "Objetivo cumplido"
+    },
+    "campus": {
+      "title": "Canjes de Campus Pass",
+      "code": "Código",
+      "school": "Escuela",
+      "used": "Usos",
+      "empty": "Aún no hay códigos de campus."
+    },
+    "referrals": {
+      "title": "Embudo de referidos",
+      "pending": "Pendiente",
+      "qualified": "Calificado",
+      "rewarded": "Recompensado",
+      "empty": "Aún no hay referidos."
+    },
+    "clicks": {
+      "title": "Clics en socios",
+      "partner": "Socio",
+      "clicks": "Clics",
+      "empty": "Aún no hay ofertas de socios."
+    }
+  }
+}
