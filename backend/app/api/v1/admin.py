@@ -1,26 +1,16 @@
-"""Admin (K-5.2) endpoints. Contract stubs (501) until the task lands."""
+"""Admin KPI analytics (K-5.2)."""
 
+from fastapi import APIRouter
 
-from fastapi import APIRouter, Depends, status
-from fastapi.security import HTTPAuthorizationCredentials
-
-from app.api.deps import bearer_scheme
-from app.api.responses import AUTHED
-from app.api.responses import ERR as _ERR
-from app.core.errors import AppError
+from app.api.deps import DB, AdminUser
+from app.api.responses import ADMIN_ONLY
 from app.schemas.admin import AdminKpis
-
-Auth = HTTPAuthorizationCredentials | None
-
-
-def _todo(task: str) -> AppError:
-    return AppError(
-        status.HTTP_501_NOT_IMPLEMENTED, "NOT_IMPLEMENTED", f"Planned endpoint — ships in {task}"
-    )
+from app.services import admin_service
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 
-@router.get("/kpis", response_model=AdminKpis, responses={403: _ERR, **AUTHED})
-async def admin_kpis(_: Auth = Depends(bearer_scheme)) -> AdminKpis:
-    raise _todo("K-5.2")
+@router.get("/kpis", response_model=AdminKpis, responses=ADMIN_ONLY)
+async def admin_kpis(user: AdminUser, db: DB) -> AdminKpis:
+    """Group 9 Year-1 SMART KPIs (ADMIN only, `FORBIDDEN` 403 otherwise)."""
+    return await admin_service.compute_kpis(db)
