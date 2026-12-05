@@ -1,0 +1,62 @@
+{
+  "learnPage": {
+    "title": "Apprendre",
+    "subtitle": "De courtes leçons sur le crédit, les services bancaires, les impôts et la location, chacune avec un quiz de 3 questions.",
+    "loading": "Chargement des leçons",
+    "error": "Impossible de charger les leçons. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "empty": "Aucune leçon n'est disponible pour le moment.",
+    "progress": {
+      "label": "Votre progression",
+      "summary": "{{completed}} leçons sur {{total}} terminées"
+    },
+    "continue": {
+      "resume": "Reprenez là où vous vous étiez arrêté",
+      "start": "Commencez par votre première leçon",
+      "action": "Ouvrir la leçon",
+      "done": "Vous avez terminé toutes les leçons. Vous pouvez en rouvrir une pour la revoir."
+    },
+    "module": {
+      "label": "Module {{number}}",
+      "summary": "{{completed}} sur {{total}} terminées"
+    },
+    "lesson": {
+      "readTime": "Lecture : {{from}} à {{to}} min",
+      "completed": "Terminée",
+      "notStarted": "Non commencée",
+      "bestScore": "Meilleur score au quiz : {{score}} sur {{total}}",
+      "inProgress": "Quiz pas encore réussi"
+    },
+    "detail": {
+      "back": "Toutes les leçons",
+      "moduleLine": "Module {{number}} : {{title}}",
+      "notFoundTitle": "Leçon introuvable",
+      "notFoundBody": "Cette leçon n'existe pas ou a été déplacée.",
+      "error": "Impossible de charger cette leçon. Vérifiez votre connexion et réessayez."
+    },
+    "quiz": {
+      "title": "Vérifiez votre compréhension",
+      "intro": "Répondez aux {{count}} questions. Vous réussissez avec {{needed}} bonnes réponses, et vous pouvez réessayer à tout moment.",
+      "questionOf": "Question {{current}} sur {{total}}",
+      "submit": "Envoyer les réponses",
+      "submitting": "Vérification",
+      "unanswered": "Répondez à toutes les questions pour envoyer.",
+      "submitError": "Impossible de vérifier vos réponses. Réessayez.",
+      "correct": "Correct",
+      "incorrect": "Pas tout à fait",
+      "unansweredResult": "Aucune réponse",
+      "yourAnswer": "Votre réponse : {{answer}}",
+      "correctAnswer": "Bonne réponse : {{answer}}",
+      "result": {
+        "passedTitle": "Réussi",
+        "failedTitle": "Pas encore. Relisez la leçon et réessayez.",
+        "score": "Votre score : {{score}} sur {{total}}.",
+        "best": "Meilleur score : {{score}} sur {{total}}.",
+        "completed": "Cette leçon est marquée comme terminée."
+      },
+      "retry": "Réessayer",
+      "next": "Leçon suivante : {{title}}",
+      "finished": "Retour à toutes les leçons"
+    }
+  }
+}

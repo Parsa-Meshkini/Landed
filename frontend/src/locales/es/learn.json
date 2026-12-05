@@ -1,0 +1,62 @@
+{
+  "learnPage": {
+    "title": "Aprender",
+    "subtitle": "Lecciones breves sobre crédito, banca, impuestos y alquiler, cada una con un cuestionario de 3 preguntas.",
+    "loading": "Cargando lecciones",
+    "error": "No pudimos cargar las lecciones. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "empty": "Todavía no hay lecciones disponibles.",
+    "progress": {
+      "label": "Tu progreso",
+      "summary": "{{completed}} de {{total}} lecciones completadas"
+    },
+    "continue": {
+      "resume": "Continúa donde lo dejaste",
+      "start": "Empieza por tu primera lección",
+      "action": "Abrir lección",
+      "done": "Terminaste todas las lecciones. Puedes volver a abrir cualquiera para repasar."
+    },
+    "module": {
+      "label": "Módulo {{number}}",
+      "summary": "{{completed}} de {{total}} completadas"
+    },
+    "lesson": {
+      "readTime": "{{from}}–{{to}} min de lectura",
+      "completed": "Completada",
+      "notStarted": "Sin empezar",
+      "bestScore": "Mejor resultado del cuestionario: {{score}} de {{total}}",
+      "inProgress": "Cuestionario aún no aprobado"
+    },
+    "detail": {
+      "back": "Todas las lecciones",
+      "moduleLine": "Módulo {{number}}: {{title}}",
+      "notFoundTitle": "Lección no encontrada",
+      "notFoundBody": "Esta lección no existe o se movió.",
+      "error": "No pudimos cargar esta lección. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "quiz": {
+      "title": "Comprueba lo que aprendiste",
+      "intro": "Responde las {{count}} preguntas. Apruebas con {{needed}} correctas y puedes reintentar cuando quieras.",
+      "questionOf": "Pregunta {{current}} de {{total}}",
+      "submit": "Enviar respuestas",
+      "submitting": "Comprobando",
+      "unanswered": "Responde todas las preguntas para enviar.",
+      "submitError": "No pudimos comprobar tus respuestas. Inténtalo de nuevo.",
+      "correct": "Correcta",
+      "incorrect": "No del todo",
+      "unansweredResult": "Sin respuesta",
+      "yourAnswer": "Tu respuesta: {{answer}}",
+      "correctAnswer": "Respuesta correcta: {{answer}}",
+      "result": {
+        "passedTitle": "Aprobaste",
+        "failedTitle": "Todavía no. Repasa la lección e inténtalo de nuevo.",
+        "score": "Obtuviste {{score}} de {{total}}.",
+        "best": "Mejor resultado: {{score}} de {{total}}.",
+        "completed": "Esta lección está marcada como completada."
+      },
+      "retry": "Intentar de nuevo",
+      "next": "Siguiente lección: {{title}}",
+      "finished": "Volver a todas las lecciones"
+    }
+  }
+}

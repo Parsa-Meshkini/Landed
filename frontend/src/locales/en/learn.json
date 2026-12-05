@@ -1,0 +1,62 @@
+{
+  "learnPage": {
+    "title": "Learn",
+    "subtitle": "Short lessons on credit, banking, taxes and renting, each with a 3-question quiz.",
+    "loading": "Loading lessons",
+    "error": "We could not load the lessons. Check your connection and try again.",
+    "retry": "Retry",
+    "empty": "No lessons are available yet.",
+    "progress": {
+      "label": "Your progress",
+      "summary": "{{completed}} of {{total}} lessons complete"
+    },
+    "continue": {
+      "resume": "Continue where you left off",
+      "start": "Start with your first lesson",
+      "action": "Open lesson",
+      "done": "You have finished every lesson. You can reopen any of them to review."
+    },
+    "module": {
+      "label": "Module {{number}}",
+      "summary": "{{completed}} of {{total}} complete"
+    },
+    "lesson": {
+      "readTime": "{{from}}–{{to}} min read",
+      "completed": "Completed",
+      "notStarted": "Not started",
+      "bestScore": "Best quiz score {{score}} of {{total}}",
+      "inProgress": "Quiz not passed yet"
+    },
+    "detail": {
+      "back": "All lessons",
+      "moduleLine": "Module {{number}}: {{title}}",
+      "notFoundTitle": "Lesson not found",
+      "notFoundBody": "This lesson does not exist or was moved.",
+      "error": "We could not load this lesson. Check your connection and try again."
+    },
+    "quiz": {
+      "title": "Check your understanding",
+      "intro": "Answer all {{count}} questions. You pass with {{needed}} correct, and you can retry any time.",
+      "questionOf": "Question {{current}} of {{total}}",
+      "submit": "Submit answers",
+      "submitting": "Checking",
+      "unanswered": "Answer every question to submit.",
+      "submitError": "We could not check your answers. Try again.",
+      "correct": "Correct",
+      "incorrect": "Not quite",
+      "unansweredResult": "No answer",
+      "yourAnswer": "Your answer: {{answer}}",
+      "correctAnswer": "Correct answer: {{answer}}",
+      "result": {
+        "passedTitle": "You passed",
+        "failedTitle": "Not yet. Review the lesson and try again.",
+        "score": "You scored {{score}} of {{total}}.",
+        "best": "Best score: {{score}} of {{total}}.",
+        "completed": "This lesson is marked complete."
+      },
+      "retry": "Try again",
+      "next": "Next lesson: {{title}}",
+      "finished": "Back to all lessons"
+    }
+  }
+}
