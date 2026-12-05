@@ -63,7 +63,8 @@ describe('Learn hub', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Learn' })).toBeInTheDocument()
     expect(await screen.findByText('0 of 8 lessons complete')).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 2 }).filter((h) => h.id.startsWith('learn-module'))).toHaveLength(4)
-    expect(screen.getAllByText('Not started').length).toBe(8)
+    // 8 backend lessons + 1 guided lesson (sin-and-cra-basics) from the drop-in pack
+    expect(screen.getAllByText('Not started').length).toBe(9)
     const cta = screen.getByRole('link', { name: /Open lesson:\s*Canadian Credit Scores 101/ })
     expect(cta).toHaveAttribute('href', '/learn/credit-scores-101')
     expect(screen.getByText('Start with your first lesson')).toBeInTheDocument()
