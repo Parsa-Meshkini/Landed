@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/vazirmatn';
 
 /*
  * Landed design tokens.
@@ -75,11 +76,29 @@
     line-height: 1.15;
   }
 
-  /* RTL: Farsi falls back to the system Arabic-script font until P-0.2 loads one. */
+  /* Farsi: Vazirmatn for body and headings, and no letter-spacing (it breaks Arabic-script joins). */
   :lang(fa) body,
   :lang(fa) h1,
   :lang(fa) h2,
   :lang(fa) h3 {
+    font-family: 'Vazirmatn Variable', var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  /* CJK and Devanagari lean on the platform font; Inter has no glyphs for them. */
+  :lang(zh) body,
+  :lang(zh) h1,
+  :lang(zh) h2,
+  :lang(zh) h3 {
+    font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  :lang(hi) body,
+  :lang(hi) h1,
+  :lang(hi) h2,
+  :lang(hi) h3 {
+    font-family: 'Kohinoor Devanagari', 'Noto Sans Devanagari', 'Nirmala UI', var(--font-sans);
     letter-spacing: 0;
   }
 

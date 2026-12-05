@@ -12,7 +12,7 @@
 | Task ID | Stage | Title | Status | Agent / Sub-Agent | Branch | Updated | Notes / Handoff for Kiarash |
 |---------|-------|-------|--------|-------------------|--------|---------|-----------------------------|
 | **P-0.1** | 0 | React + TS + Vite + Tailwind v4 + React Router + TanStack Query + shadcn/ui | `IN_REVIEW` | Senior Developer (Claude) | `parsa/p-0.1-scaffold` | 2026-12-04 | Lint, typecheck, vitest, build all green. Palette/fonts from Group 9 deck (Inter + Space Grotesk). TypeScript pinned to 5.x (openapi-typescript peer dep). Path alias `@/` -> `src/`. |
-| **P-0.2** | 0 | `react-i18next` setup, Farsi (`fa`) RTL sync, LanguageSwitcher, 6 locales | `TODO` | — | — | — | Starts after `P-0.1` |
+| **P-0.2** | 0 | `react-i18next` setup, Farsi (`fa`) RTL sync, LanguageSwitcher, 6 locales | `IN_REVIEW` | Senior Developer (Claude) | `parsa/p-0.2-i18n` | 2026-12-04 | Stacked on `parsa/p-0.1-scaffold`. 19 tests green. `<html dir/lang>` syncs on language change; choice persists in localStorage (`landed.locale`). Vazirmatn for fa. Core keys only (app/common/nav) — full copy lands in P-2.3. Use logical Tailwind classes (`ms-`, `ps-`, `start-`) everywhere for RTL. |
 | **P-0.3** | 0 | `openapi-typescript` codegen (`src/types/api.d.ts`), `api-client.ts` & mock fixtures | `TODO` | — | — | — | Starts after `K-0.3` |
 | **P-1.1** | 1 | Marketing Landing Page (`/`) & Pricing Page (`/pricing`) | `TODO` | — | — | — | — |
 | **P-1.2** | 1 | Auth pages (`/login`, `/signup`), ProtectedRoute & 4-step Onboarding Wizard | `TODO` | — | — | — | — |

@@ -1,0 +1,25 @@
+{
+  "app": {
+    "name": "Landed",
+    "tagline": "Land, then build credit.",
+    "description": "The money and credit starter for newcomers to Canada."
+  },
+  "common": {
+    "getStarted": "Get started",
+    "logIn": "Log in",
+    "signUp": "Sign up",
+    "language": "Language",
+    "continue": "Continue",
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "checklist": "Checklist",
+    "learn": "Learn",
+    "credit": "Credit",
+    "budget": "Budget",
+    "settings": "Settings"
+  }
+}

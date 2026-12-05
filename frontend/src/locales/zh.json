@@ -1,0 +1,25 @@
+{
+  "app": {
+    "name": "Landed",
+    "tagline": "先安顿下来，再建立信用。",
+    "description": "为加拿大新移民打造的理财与信用入门工具。"
+  },
+  "common": {
+    "getStarted": "开始使用",
+    "logIn": "登录",
+    "signUp": "注册",
+    "language": "语言",
+    "continue": "继续",
+    "back": "返回",
+    "save": "保存",
+    "cancel": "取消"
+  },
+  "nav": {
+    "dashboard": "仪表盘",
+    "checklist": "清单",
+    "learn": "学习",
+    "credit": "信用",
+    "budget": "预算",
+    "settings": "设置"
+  }
+}
