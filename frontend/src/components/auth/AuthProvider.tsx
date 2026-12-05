@@ -1,9 +1,11 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, setAccessToken, setSessionExpiredHandler } from '@/lib/api-client'
 import { AuthContext, type AuthContextValue, type AuthStatus } from '@/lib/auth-context'
 import type { AppUser, LoginRequest, ProfileUpdate, RegisterRequest, TokenResponse } from '@/types/models'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient()
   const [status, setStatus] = useState<AuthStatus>('loading')
   const [user, setUser] = useState<AppUser | null>(null)
 
@@ -19,7 +21,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAccessToken(null)
     setUser(null)
     setStatus('anonymous')
-  }, [])
+    // Drop every cached query so the next person to sign in on this browser can never see
+    // the previous user's checklist, budget, credit or reports, even briefly.
+    queryClient.clear()
+  }, [queryClient])
 
   // Restore the session on first load: the refresh cookie survives reloads, the access token does not.
   useEffect(() => {

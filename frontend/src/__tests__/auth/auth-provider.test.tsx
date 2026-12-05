@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
@@ -28,22 +29,24 @@ function Probe() {
   )
 }
 
-const tree = (initial = '/') => (
-  <AuthProvider>
-    <MemoryRouter initialEntries={[initial]}>
-      <Routes>
-        <Route path="/" element={<Probe />} />
-        <Route path="/login" element={<p>login page</p>} />
-        <Route path="/onboarding" element={<p>onboarding page</p>} />
-        <Route element={<ProtectedRoute allowIncomplete />}>
-          <Route path="/open" element={<p>allow-incomplete content</p>} />
-        </Route>
-        <Route element={<ProtectedRoute />}>
-          <Route path="/secret" element={<p>secret content</p>} />
-        </Route>
-      </Routes>
-    </MemoryRouter>
-  </AuthProvider>
+const tree = (initial = '/', client = new QueryClient()) => (
+  <QueryClientProvider client={client}>
+    <AuthProvider>
+      <MemoryRouter initialEntries={[initial]}>
+        <Routes>
+          <Route path="/" element={<Probe />} />
+          <Route path="/login" element={<p>login page</p>} />
+          <Route path="/onboarding" element={<p>onboarding page</p>} />
+          <Route element={<ProtectedRoute allowIncomplete />}>
+            <Route path="/open" element={<p>allow-incomplete content</p>} />
+          </Route>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/secret" element={<p>secret content</p>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </AuthProvider>
+  </QueryClientProvider>
 )
 
 async function seedSession(done: boolean) {
@@ -82,6 +85,38 @@ describe('AuthProvider', () => {
     expect(handler).toBeTypeOf('function')
     act(() => handler?.())
     expect(screen.getByTestId('status')).toHaveTextContent('anonymous')
+  })
+
+  // Review fix: User B must never see User A's cached data on a shared browser.
+  it('clears every cached query on logout', async () => {
+    await seedSession(true)
+    const client = new QueryClient()
+    render(tree('/', client))
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('authenticated'))
+    client.setQueryData(['checklist'], { overall_percent: 42 })
+    client.setQueryData(['budget', '2026-12'], { net_cents: 1234 })
+    expect(client.getQueryCache().getAll()).toHaveLength(2)
+
+    await userEvent.click(screen.getByRole('button', { name: 'logout' }))
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'))
+
+    expect(client.getQueryData(['checklist'])).toBeUndefined()
+    expect(client.getQueryData(['budget', '2026-12'])).toBeUndefined()
+    expect(client.getQueryCache().getAll()).toHaveLength(0)
+  })
+
+  it('clears every cached query when the session expires', async () => {
+    await seedSession(true)
+    const client = new QueryClient()
+    render(tree('/', client))
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('authenticated'))
+    client.setQueryData(['credit', 'overview'], { is_plus: true })
+    const handler = vi.mocked(setSessionExpiredHandler).mock.calls.map((c) => c[0]).findLast(Boolean)
+
+    act(() => handler?.())
+
+    expect(screen.getByTestId('status')).toHaveTextContent('anonymous')
+    expect(client.getQueryData(['credit', 'overview'])).toBeUndefined()
   })
 })
 
