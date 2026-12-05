@@ -65,7 +65,7 @@ describe('checklist page', () => {
   it('shows a loading status, then milestones with items', async () => {
     renderAppAt('/checklist')
     expect(await screen.findByText('Loading your checklist')).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { name: 'Before Arrival — Plan' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Before Arrival: Plan' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Milestones' })).toBeInTheDocument()
     expect(screen.getAllByRole('progressbar').length).toBeGreaterThanOrEqual(6)
   })
@@ -134,7 +134,7 @@ describe('checklist page', () => {
     // The app's query client retries once after a 1s delay, so allow longer than findBy's 1s default.
     expect(await screen.findByRole('alert', {}, { timeout: 4000 })).toHaveTextContent('could not load your checklist')
     await user.click(screen.getByRole('button', { name: 'Retry' }))
-    expect(await screen.findByRole('heading', { name: 'Before Arrival — Plan' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Before Arrival: Plan' })).toBeInTheDocument()
   })
 
   it('renders right-to-left in Farsi', async () => {
