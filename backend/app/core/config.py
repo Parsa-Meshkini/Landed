@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -37,6 +37,23 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [o.strip() for o in value.split(",") if o.strip()]
         return value
+
+    @model_validator(mode="after")
+    def _no_default_secrets_in_production(self) -> "Settings":
+        if self.app_env == "production":
+            insecure = [
+                name
+                for name, default in (
+                    ("JWT_SECRET", "dev-insecure-change-me"),
+                    ("SEED_ADMIN_PASSWORD", "change-me-admin"),
+                )
+                if getattr(self, name.lower()) == default
+            ]
+            if len(self.jwt_secret) < 32 and "JWT_SECRET" not in insecure:
+                insecure.append("JWT_SECRET (min 32 chars)")
+            if insecure:
+                raise ValueError(f"Insecure default settings in production: {', '.join(insecure)}")
+        return self
 
     @property
     def is_production(self) -> bool:

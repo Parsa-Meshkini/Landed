@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "kiarash/**", "parsa/**"]
   pull_request:
 
 concurrency:
