@@ -23,7 +23,15 @@ describe('route table', () => {
   it('lazy-loads the public verify page without auth', async () => {
     await resetWorld()
     renderAppAt('/verify/some-token')
-    expect(await screen.findByRole('heading', { level: 1, name: 'This link is not valid' })).toBeInTheDocument()
+    // This file runs without the mock backend, so the lookup fails; either of the page's own
+    // states proves the route lazy-loaded and rendered without a login.
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: /this link is not valid|we could not check this report/i },
+        { timeout: 4000 },
+      ),
+    ).toBeInTheDocument()
   })
 
   it('sends anonymous visitors from an app route to /login', async () => {
