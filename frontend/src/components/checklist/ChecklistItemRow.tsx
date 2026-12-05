@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { ChecklistItem } from '@/types/models'
 import { partnerCategoryFor } from './partnerLinks'
+import { StepGuide } from './StepGuide'
 
 const linkClass =
   'inline-flex min-h-11 items-center gap-1 text-sm font-medium text-accent underline-offset-4 hover:underline'
@@ -63,6 +64,7 @@ export function ChecklistItemRow({ item, onToggle }: { item: ChecklistItem; onTo
             ) : null}
           </div>
         ) : null}
+        <StepGuide slug={item.slug} />
       </div>
     </li>
   )
