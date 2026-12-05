@@ -45,13 +45,6 @@ export interface GoogleMapsLib {
         searchByText(req: Record<string, unknown>): Promise<{ places: GPlace[] }>
       }
     }>
-    importLibrary(name: 'geocoding'): Promise<{
-      Geocoder: new () => {
-        geocode(req: Record<string, unknown>): Promise<{
-          results: { geometry: { location: GLatLngLiteralFn } }[]
-        }>
-      }
-    }>
     SymbolPath: { CIRCLE: number }
     Marker: new (opts: Record<string, unknown>) => unknown
     LatLngBounds: new () => { extend(p: LatLng): void }
@@ -174,13 +167,20 @@ export async function searchNearby(query: string, center: LatLng): Promise<Place
 
 export async function geocodeAddress(text: string): Promise<LatLng | null> {
   const g = await loadGoogleMaps()
-  const { Geocoder } = await g.maps.importLibrary('geocoding')
+  const { Place } = await g.maps.importLibrary('places')
   const trimmed = text.trim()
-  // Normalize space-free Canadian postal codes (e.g. "M3J1P3" -> "M3J 1P3, Canada").
+  // Normalize space-free Canadian postal codes (e.g. "M3J1P3" -> "M3J 1P3").
   const caPostal = /^([A-Za-z]\d[A-Za-z])\s?(\d[A-Za-z]\d)$/.exec(trimmed)
-  const address = caPostal ? `${caPostal[1].toUpperCase()} ${caPostal[2].toUpperCase()}, Canada` : trimmed
-  const { results } = await new Geocoder().geocode({ address, region: 'ca' })
-  const loc = results[0]?.geometry.location
+  const base = caPostal ? `${caPostal[1].toUpperCase()} ${caPostal[2].toUpperCase()}` : trimmed
+  const hasCountry = /\b(canada|ca|ontario|on|quebec|qc|british columbia|bc|alberta|ab|manitoba|mb|saskatchewan|sk|nova scotia|ns|new brunswick|nb|newfoundland|nl|pei|prince edward island|yukon|yt|nunavut|nu|northwest territories|nt)\b/i.test(base)
+  const textQuery = caPostal || !hasCountry ? `${base}, Canada` : base
+  const { places } = await Place.searchByText({
+    textQuery,
+    fields: ['location', 'displayName'],
+    maxResultCount: 1,
+    region: 'ca',
+  })
+  const loc = places[0]?.location
   return loc ? { lat: loc.lat(), lng: loc.lng() } : null
 }
 

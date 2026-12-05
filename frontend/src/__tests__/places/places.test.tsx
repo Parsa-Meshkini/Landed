@@ -25,6 +25,39 @@ beforeEach(async () => {
 })
 afterEach(() => vi.restoreAllMocks())
 
+describe('geocodeAddress via Places text search', () => {
+  const searchByText = vi.fn()
+  beforeEach(() => {
+    searchByText.mockReset()
+    vi.stubEnv('VITE_GOOGLE_MAPS_API_KEY', 'test-key')
+    window.google = { maps: { importLibrary: vi.fn(async () => ({ Place: { searchByText } })) } } as unknown as typeof window.google
+  })
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    delete window.google
+  })
+
+  it('resolves a postal code to the first place location', async () => {
+    searchByText.mockResolvedValue({ places: [{ location: { lat: () => 43.64, lng: () => -79.39 } }] })
+    const { geocodeAddress } = await vi.importActual<typeof import('@/lib/maps')>('@/lib/maps')
+    expect(await geocodeAddress('m5v3l9')).toEqual({ lat: 43.64, lng: -79.39 })
+    expect(searchByText).toHaveBeenCalledWith(expect.objectContaining({ textQuery: 'M5V 3L9, Canada', region: 'ca', maxResultCount: 1 }))
+  })
+
+  it('adds Canada to a bare city name', async () => {
+    searchByText.mockResolvedValue({ places: [{ location: { lat: () => 43.59, lng: () => -79.64 } }] })
+    const { geocodeAddress } = await vi.importActual<typeof import('@/lib/maps')>('@/lib/maps')
+    await geocodeAddress('Mississauga')
+    expect(searchByText).toHaveBeenCalledWith(expect.objectContaining({ textQuery: 'Mississauga, Canada' }))
+  })
+
+  it('returns null when there is no result', async () => {
+    searchByText.mockResolvedValue({ places: [] })
+    const { geocodeAddress } = await vi.importActual<typeof import('@/lib/maps')>('@/lib/maps')
+    expect(await geocodeAddress('zzzz')).toBeNull()
+  })
+})
+
 describe('maps helpers', () => {
   it('sorts nearest first without mutating', () => {
     const input = [{ distanceKm: 3 }, { distanceKm: 1 }, { distanceKm: 2 }]
