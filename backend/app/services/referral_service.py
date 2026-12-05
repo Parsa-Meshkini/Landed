@@ -37,6 +37,17 @@ async def attach_referral(db: AsyncSession, referee: User, code: str) -> Referra
     return referral
 
 
+async def _reward(db: AsyncSession, referral: Referral, user: User) -> None:
+    """Paying Stripe subscribers get a -$5.99 balance credit; everyone else gets Plus days."""
+    from app.services import billing_service  # local import: billing imports this module
+
+    credited = await billing_service.credit_referral_month(
+        db, user, idempotency_key=f"referral-{referral.id}-{user.id}"
+    )
+    if not credited:
+        await plans.extend_plus(db, user, referral.reward_months * REWARD_DAYS_PER_MONTH)
+
+
 async def qualify_referral(db: AsyncSession, referee: User) -> Referral | None:
     """Idempotent: rewards at most once per referee."""
     referral = await db.scalar(
@@ -46,11 +57,10 @@ async def qualify_referral(db: AsyncSession, referee: User) -> Referral | None:
     if referral is None:
         return None
     referral.status = ReferralStatus.QUALIFIED
-    days = referral.reward_months * REWARD_DAYS_PER_MONTH
     referrer = await db.get(User, referral.referrer_id)
-    if referrer is not None:
-        await plans.extend_plus(db, referrer, days)
-    await plans.extend_plus(db, referee, days)
+    for user in (referrer, referee):
+        if user is not None:
+            await _reward(db, referral, user)
     referral.status = ReferralStatus.REWARDED
     await db.flush()
     return referral
