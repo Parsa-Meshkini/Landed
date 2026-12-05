@@ -1,0 +1,47 @@
+{
+  "adminPage": {
+    "title": "Admin KPIs",
+    "subtitle": "Year-1 targets and partner activity.",
+    "generatedAt": "Generated {{time}}",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "loading": "Loading KPIs",
+    "error": "We could not load the KPIs. Check your connection and try again.",
+    "retry": "Retry",
+    "denied": {
+      "title": "Access denied",
+      "body": "This page is for Landed admins only.",
+      "back": "Back to dashboard"
+    },
+    "kpis": {
+      "title": "Year-1 targets",
+      "signups": "Total sign-ups",
+      "plus_conversion": "Free to Plus conversion",
+      "day90_retention": "Day-90 retention",
+      "active_partners": "Active partners",
+      "target": "Target {{target}}",
+      "progress": "{{value}} of {{target}}, {{percent}}% of target",
+      "met": "Target met"
+    },
+    "campus": {
+      "title": "Campus Pass redemptions",
+      "code": "Code",
+      "school": "School",
+      "used": "Used",
+      "empty": "No campus codes yet."
+    },
+    "referrals": {
+      "title": "Referral funnel",
+      "pending": "Pending",
+      "qualified": "Qualified",
+      "rewarded": "Rewarded",
+      "empty": "No referrals yet."
+    },
+    "clicks": {
+      "title": "Partner clicks",
+      "partner": "Partner",
+      "clicks": "Clicks",
+      "empty": "No partner offers yet."
+    }
+  }
+}
