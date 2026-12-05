@@ -18,6 +18,7 @@ const btn =
 const primaryBtn = `${btn} bg-primary text-primary-foreground`
 const linkCls = 'inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4'
 
+const NO_RESULTS: PlaceResult[] = []
 type Outcome = { key: string; results: PlaceResult[] | null }
 
 export function PlaceFinder({ query, label }: { query: string; label: string }) {
@@ -33,7 +34,7 @@ export function PlaceFinder({ query, label }: { query: string; label: string }) 
   const reqKey = coords ? `${query}|${coords.lat}|${coords.lng}|${attempt}` : ''
   const current = outcome && outcome.key === reqKey ? outcome : null
   const phase = !keyed || !coords ? 'idle' : !current ? 'loading' : current.results ? 'done' : 'error'
-  const results = current?.results ?? []
+  const results = current?.results ?? NO_RESULTS
 
   useEffect(() => {
     if (!keyed || !coords) return
