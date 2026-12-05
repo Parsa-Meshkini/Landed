@@ -1,0 +1,196 @@
+{
+  "marketing": {
+    "nav": {
+      "label": "Principal",
+      "skip": "Saltar al contenido",
+      "pricing": "Precios",
+      "logIn": "Iniciar sesión",
+      "getStarted": "Empezar"
+    },
+    "hero": {
+      "eyebrow": "Para recién llegados a Canadá",
+      "subtitle": "Una lista de 90 días, lecciones en tu idioma y un constructor de crédito que le da a los arrendadores algo concreto que leer.",
+      "cta": "Empezar gratis",
+      "secondary": "Ver precios",
+      "note": "Gratis para empezar. Nunca guardamos tu SIN.",
+      "sample": {
+        "label": "Informe de ejemplo",
+        "title": "Informe de progreso crediticio para arrendadores",
+        "r1": {
+          "label": "Meses reportados",
+          "value": "4 de 12"
+        },
+        "r2": {
+          "label": "Pagos a tiempo",
+          "value": "4 de 4"
+        },
+        "r3": {
+          "label": "Reporte de la factura del teléfono",
+          "value": "Activo"
+        },
+        "note": "Ilustración con cifras de ejemplo."
+      }
+    },
+    "tools": {
+      "title": "Tres herramientas, una meta: un historial de crédito que puedas mostrar.",
+      "checklist": {
+        "title": "Lista de los primeros 90 días",
+        "body": "Una lista ordenada para tus primeros tres meses: SIN, cuenta bancaria, plan de teléfono, tarjeta de salud y crédito. Marca lo que hagas y mira lo siguiente."
+      },
+      "lessons": {
+        "title": "Lecciones y cuestionarios en 6 idiomas",
+        "body": "Lecciones cortas sobre puntaje de crédito, alquiler, impuestos y bancos en inglés, farsi, francés, chino, hindi y español. El farsi se lee de derecha a izquierda, como debe ser."
+      },
+      "credit": {
+        "title": "Constructor de crédito e informe para arrendadores",
+        "body": "Reporta hábitos pequeños, como un pago mensual y tu factura de teléfono, y mira crecer un informe de progreso que puedes entregar a un arrendador."
+      }
+    },
+    "how": {
+      "title": "Cómo funciona",
+      "s1": {
+        "title": "Llega",
+        "body": "Cuéntanos cuándo llegaste y dónde vives. Armamos tu lista."
+      },
+      "s2": {
+        "title": "Resuelve lo básico",
+        "body": "Avanza por la lista y las lecciones cortas a tu ritmo."
+      },
+      "s3": {
+        "title": "Construye crédito",
+        "body": "Activa el reporte de crédito y el de la factura del teléfono."
+      },
+      "s4": {
+        "title": "Alquila con pruebas",
+        "body": "Comparte tu informe de progreso con un arrendador al postularte."
+      }
+    },
+    "compare": {
+      "title": "¿Por qué no usar solo tu banco?",
+      "intro": "Los paquetes bancarios para recién llegados dependen de un solo banco. Las apps de presupuesto no están hechas para el crédito en Canadá. Landed funciona con el banco que elijas.",
+      "caption": "Comparación de Landed, paquetes bancarios para recién llegados y apps de presupuesto generales",
+      "feature": "Característica",
+      "landed": "Landed",
+      "banks": "Paquetes bancarios para recién llegados",
+      "apps": "Apps de presupuesto generales",
+      "r1": {
+        "label": "Hecho para recién llegados",
+        "landed": "Sí",
+        "banks": "Sí",
+        "apps": "No"
+      },
+      "r2": {
+        "label": "Independiente del banco",
+        "landed": "Sí, cualquier banco",
+        "banks": "No, solo su banco",
+        "apps": "Sí"
+      },
+      "r3": {
+        "label": "6 idiomas, incluido uno de derecha a izquierda",
+        "landed": "Sí",
+        "banks": "Rara vez",
+        "apps": "Rara vez"
+      },
+      "r4": {
+        "label": "Construye crédito canadiense",
+        "landed": "Sí",
+        "banks": "A veces",
+        "apps": "No"
+      },
+      "r5": {
+        "label": "Informe listo para arrendadores",
+        "landed": "Sí",
+        "banks": "No",
+        "apps": "No"
+      },
+      "r6": {
+        "label": "Precio",
+        "landed": "Gratis, o $5.99/mes con Plus",
+        "banks": "Varía, ligado a una cuenta",
+        "apps": "Varía según la app"
+      }
+    },
+    "stats": {
+      "title": "El problema es real",
+      "s1": {
+        "figure": "4 de 5",
+        "text": "recién llegados dicen que es difícil empezar un historial de crédito en Canadá."
+      },
+      "s2": {
+        "figure": "58 %",
+        "text": "han pagado varios meses de alquiler por adelantado por no tener historial de crédito."
+      },
+      "s3": {
+        "figure": "12 %",
+        "text": "sabía que su puntaje de crédito afecta el alquiler antes de postularse."
+      },
+      "source": "Fuente: Plan de marketing de Landed, Grupo 9 (ENTR 3400)."
+    },
+    "cta": {
+      "title": "Primero aterriza. El crédito sigue.",
+      "body": "Empieza con la lista y las lecciones gratis. Suma el crédito cuando estés listo.",
+      "button": "Empezar gratis"
+    },
+    "footer": {
+      "privacy": "Nunca guardamos tu SIN. Landed cumple con PIPEDA, la ley federal canadiense de privacidad.",
+      "pricing": "Precios",
+      "logIn": "Iniciar sesión",
+      "signUp": "Registrarse",
+      "rights": "© 2026 Landed. Un proyecto del Grupo 9 para ENTR 3400."
+    },
+    "pricing": {
+      "title": "Precios simples en dólares canadienses",
+      "subtitle": "Empieza gratis. Paga solo si quieres construir crédito. Cancela cuando quieras.",
+      "popular": "El más elegido",
+      "planList": "Planes",
+      "free": {
+        "name": "Landed Gratis",
+        "price": "$0",
+        "period": "para siempre",
+        "blurb": "Todo lo necesario para instalarte.",
+        "features": [
+          "Todas las lecciones en los 6 idiomas",
+          "Lista de los primeros 90 días",
+          "Nociones de presupuesto"
+        ],
+        "cta": "Empezar gratis"
+      },
+      "plus": {
+        "name": "Landed Plus",
+        "price": "$5.99",
+        "period": "al mes, CAD. Cancela cuando quieras.",
+        "blurb": "Para construir crédito y alquilar con pruebas.",
+        "features": [
+          "Todo lo del plan Gratis",
+          "Reporte de crédito",
+          "Reporte de la factura del teléfono",
+          "Informe de progreso crediticio para arrendadores"
+        ],
+        "cta": "Elegir Plus"
+      },
+      "campus": {
+        "name": "Campus Pass",
+        "price": "Gratis",
+        "period": "por 3 meses de Plus",
+        "blurb": "Usa el código de orientación de tu escuela, por ejemplo YORK2026.",
+        "features": [
+          "Todo Landed Plus por 90 días",
+          "Se activa con el código de tu escuela",
+          "Pasa a Plus después de 90 días"
+        ],
+        "cta": "Usar un código del campus"
+      },
+      "faq": {
+        "title": "Preguntas",
+        "q1": "¿Cómo funciona el reporte de crédito?",
+        "a1": "Por ahora, el reporte a Equifax y TransUnion se simula dentro de Landed para que veas cómo funcionará. La integración con el socio está lista, y el reporte real se activará cuando nuestro socio entre en operación.",
+        "q2": "¿Puedo cancelar Plus?",
+        "a2": "Sí, cuando quieras. Conservas el plan Gratis después de cancelar.",
+        "q3": "¿Guardan mi SIN?",
+        "a3": "No. Nunca guardamos tu SIN y cumplimos con PIPEDA.",
+        "q4": "¿Qué pasa después del Campus Pass?",
+        "a4": "A los 90 días pasa a Landed Plus a $5.99 al mes. Puedes cancelar antes."
+      }
+    }
+  }
+}

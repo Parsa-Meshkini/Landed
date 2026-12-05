@@ -1,0 +1,68 @@
+import { act, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { afterEach, describe, expect, it } from 'vitest'
+import i18n from '@/lib/i18n'
+import { LandingPage } from '@/pages/marketing/LandingPage'
+import { PricingPage } from '@/pages/marketing/PricingPage'
+
+afterEach(async () => {
+  await act(() => i18n.changeLanguage('en'))
+})
+
+const renderAt = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>)
+const hrefs = (name: RegExp) => screen.getAllByRole('link', { name }).map((a) => a.getAttribute('href'))
+
+describe('LandingPage', () => {
+  it('renders the tagline as the single h1', () => {
+    renderAt(<LandingPage />)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Land, then build credit.')
+  })
+
+  it('links CTAs to signup, login and pricing', () => {
+    renderAt(<LandingPage />)
+    expect(hrefs(/get started/i)).toEqual(expect.arrayContaining(['/signup']))
+    expect(hrefs(/get started free/i).every((h) => h === '/signup')).toBe(true)
+    expect(hrefs(/^log in$/i)).toContain('/login')
+    expect(hrefs(/pricing/i)).toContain('/pricing')
+  })
+
+  it('shows the tools, comparison table, stats attribution and SIN promise', () => {
+    renderAt(<LandingPage />)
+    expect(screen.getByText('First 90 Days Checklist')).toBeInTheDocument()
+    const table = screen.getByRole('table')
+    expect(within(table).getAllByRole('row')).toHaveLength(7)
+    expect(screen.getByText(/Group 9 \(ENTR 3400\)/)).toBeInTheDocument()
+    expect(screen.getByText(/never store your SIN\. Landed follows PIPEDA/)).toBeInTheDocument()
+  })
+})
+
+describe('PricingPage', () => {
+  it('renders three plans with Plus at $5.99', () => {
+    renderAt(<PricingPage />)
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+    expect(screen.getByText('$5.99')).toBeInTheDocument()
+    expect(screen.getByText('Landed Plus')).toBeInTheDocument()
+    expect(screen.getByText('Campus Pass')).toBeInTheDocument()
+  })
+
+  it('sends the Campus Pass CTA to signup with ?campus=', () => {
+    renderAt(<PricingPage />)
+    expect(screen.getByRole('link', { name: /campus code/i })).toHaveAttribute('href', '/signup?campus=')
+    expect(screen.getByRole('link', { name: /get plus/i })).toHaveAttribute('href', '/signup')
+  })
+
+  it('states the simulated reporting caveat in the FAQ', () => {
+    renderAt(<PricingPage />)
+    expect(screen.getByText(/simulated inside Landed/)).toBeInTheDocument()
+  })
+})
+
+describe('localization', () => {
+  it('switches to rtl in Farsi and translates the pages', async () => {
+    renderAt(<PricingPage />)
+    await act(() => i18n.changeLanguage('fa'))
+    expect(document.documentElement.dir).toBe('rtl')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('قیمت‌گذاری')
+  })
+})

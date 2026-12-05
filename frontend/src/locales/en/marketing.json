@@ -1,0 +1,196 @@
+{
+  "marketing": {
+    "nav": {
+      "label": "Main",
+      "skip": "Skip to content",
+      "pricing": "Pricing",
+      "logIn": "Log in",
+      "getStarted": "Get started"
+    },
+    "hero": {
+      "eyebrow": "For newcomers to Canada",
+      "subtitle": "A 90-day checklist, lessons in your own language, and a credit builder that gives landlords something real to read.",
+      "cta": "Get started free",
+      "secondary": "See pricing",
+      "note": "Free to start. We never store your SIN.",
+      "sample": {
+        "label": "Sample report",
+        "title": "Landlord Credit Progress Report",
+        "r1": {
+          "label": "Months reporting",
+          "value": "4 of 12"
+        },
+        "r2": {
+          "label": "On-time payments",
+          "value": "4 of 4"
+        },
+        "r3": {
+          "label": "Phone bill reporting",
+          "value": "Active"
+        },
+        "note": "Illustration with example numbers."
+      }
+    },
+    "tools": {
+      "title": "Three tools, one goal: a credit history you can show.",
+      "checklist": {
+        "title": "First 90 Days Checklist",
+        "body": "An ordered list for your first three months: SIN, bank account, phone plan, health card, and what to do about credit. Tick things off and see what is next."
+      },
+      "lessons": {
+        "title": "Lessons and quizzes in 6 languages",
+        "body": "Short lessons on credit scores, renting, taxes and banking in English, Farsi, French, Chinese, Hindi and Spanish. Farsi reads right to left, as it should."
+      },
+      "credit": {
+        "title": "Credit Builder and Landlord Report",
+        "body": "Report small habits, like a monthly payment and your phone bill, and watch a progress report grow that you can hand to a landlord."
+      }
+    },
+    "how": {
+      "title": "How it works",
+      "s1": {
+        "title": "Land",
+        "body": "Tell us when you arrived and where you live. We build your checklist."
+      },
+      "s2": {
+        "title": "Set up the basics",
+        "body": "Work through the checklist and short lessons at your own pace."
+      },
+      "s3": {
+        "title": "Build credit",
+        "body": "Turn on credit builder reporting and phone bill reporting."
+      },
+      "s4": {
+        "title": "Rent with proof",
+        "body": "Share your progress report with a landlord when you apply."
+      }
+    },
+    "compare": {
+      "title": "Why not just use your bank?",
+      "intro": "Bank newcomer packages are tied to one bank. Budgeting apps are not built for credit in Canada. Landed works with whichever bank you choose.",
+      "caption": "Comparison of Landed, bank newcomer packages and general budgeting apps",
+      "feature": "Feature",
+      "landed": "Landed",
+      "banks": "Bank newcomer packages",
+      "apps": "General budgeting apps",
+      "r1": {
+        "label": "Built for newcomers",
+        "landed": "Yes",
+        "banks": "Yes",
+        "apps": "No"
+      },
+      "r2": {
+        "label": "Bank-agnostic",
+        "landed": "Yes, any bank",
+        "banks": "No, their bank only",
+        "apps": "Yes"
+      },
+      "r3": {
+        "label": "6 languages including right-to-left",
+        "landed": "Yes",
+        "banks": "Rarely",
+        "apps": "Rarely"
+      },
+      "r4": {
+        "label": "Builds Canadian credit",
+        "landed": "Yes",
+        "banks": "Sometimes",
+        "apps": "No"
+      },
+      "r5": {
+        "label": "Landlord-ready report",
+        "landed": "Yes",
+        "banks": "No",
+        "apps": "No"
+      },
+      "r6": {
+        "label": "Price",
+        "landed": "Free, or $5.99/mo for Plus",
+        "banks": "Varies, tied to an account",
+        "apps": "Varies by app"
+      }
+    },
+    "stats": {
+      "title": "The problem is real",
+      "s1": {
+        "figure": "4 in 5",
+        "text": "newcomers say it is hard to start a credit history in Canada."
+      },
+      "s2": {
+        "figure": "58%",
+        "text": "have paid several months' rent upfront because they had no credit history."
+      },
+      "s3": {
+        "figure": "12%",
+        "text": "knew their credit score affects renting before they applied."
+      },
+      "source": "Source: Landed Marketing Plan, Group 9 (ENTR 3400)."
+    },
+    "cta": {
+      "title": "Land first. Credit follows.",
+      "body": "Start with the free checklist and lessons. Add credit building when you are ready.",
+      "button": "Get started free"
+    },
+    "footer": {
+      "privacy": "We never store your SIN. Landed follows PIPEDA, Canada's federal privacy law.",
+      "pricing": "Pricing",
+      "logIn": "Log in",
+      "signUp": "Sign up",
+      "rights": "© 2026 Landed. A Group 9 project for ENTR 3400."
+    },
+    "pricing": {
+      "title": "Simple pricing in Canadian dollars",
+      "subtitle": "Start free. Pay only if you want credit building. Cancel anytime.",
+      "popular": "Most popular",
+      "planList": "Plans",
+      "free": {
+        "name": "Landed Free",
+        "price": "$0",
+        "period": "forever",
+        "blurb": "Everything you need to settle in.",
+        "features": [
+          "All lessons in all 6 languages",
+          "First 90 Days Checklist",
+          "Budget basics"
+        ],
+        "cta": "Start free"
+      },
+      "plus": {
+        "name": "Landed Plus",
+        "price": "$5.99",
+        "period": "per month, CAD. Cancel anytime.",
+        "blurb": "For building credit and renting with proof.",
+        "features": [
+          "Everything in Free",
+          "Credit builder reporting",
+          "Phone bill reporting",
+          "Landlord Credit Progress Report"
+        ],
+        "cta": "Get Plus"
+      },
+      "campus": {
+        "name": "Campus Pass",
+        "price": "Free",
+        "period": "for 3 months of Plus",
+        "blurb": "Use your school's orientation code, for example YORK2026.",
+        "features": [
+          "All of Landed Plus for 90 days",
+          "Activated with your school code",
+          "Converts to Plus after 90 days"
+        ],
+        "cta": "Use a campus code"
+      },
+      "faq": {
+        "title": "Questions",
+        "q1": "How does credit reporting work?",
+        "a1": "Today, reporting to Equifax and TransUnion is simulated inside Landed so you can see how it will work. The partner integration is ready, and real bureau reporting turns on when our partner goes live.",
+        "q2": "Can I cancel Plus?",
+        "a2": "Yes, anytime. You keep Free after you cancel.",
+        "q3": "Do you store my SIN?",
+        "a3": "No. We never store your SIN, and we follow PIPEDA.",
+        "q4": "What happens after the Campus Pass?",
+        "a4": "After 90 days it converts to Landed Plus at $5.99 per month. You can cancel before then."
+      }
+    }
+  }
+}

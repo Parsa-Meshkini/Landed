@@ -1,0 +1,196 @@
+{
+  "marketing": {
+    "nav": {
+      "label": "Principale",
+      "skip": "Aller au contenu",
+      "pricing": "Tarifs",
+      "logIn": "Se connecter",
+      "getStarted": "Commencer"
+    },
+    "hero": {
+      "eyebrow": "Pour les nouveaux arrivants au Canada",
+      "subtitle": "Une liste de 90 jours, des leçons dans votre langue et un outil de crédit qui donne aux propriétaires quelque chose de concret à lire.",
+      "cta": "Commencer gratuitement",
+      "secondary": "Voir les tarifs",
+      "note": "Gratuit pour commencer. Nous ne conservons jamais votre NAS.",
+      "sample": {
+        "label": "Exemple de rapport",
+        "title": "Rapport de progression du crédit pour propriétaires",
+        "r1": {
+          "label": "Mois déclarés",
+          "value": "4 sur 12"
+        },
+        "r2": {
+          "label": "Paiements à temps",
+          "value": "4 sur 4"
+        },
+        "r3": {
+          "label": "Déclaration de la facture de téléphone",
+          "value": "Active"
+        },
+        "note": "Illustration avec des chiffres fictifs."
+      }
+    },
+    "tools": {
+      "title": "Trois outils, un objectif : un historique de crédit à présenter.",
+      "checklist": {
+        "title": "Liste des 90 premiers jours",
+        "body": "Une liste ordonnée pour vos trois premiers mois : NAS, compte bancaire, forfait mobile, carte santé et crédit. Cochez et voyez la suite."
+      },
+      "lessons": {
+        "title": "Leçons et quiz en 6 langues",
+        "body": "De courtes leçons sur le pointage de crédit, la location, les impôts et les banques en anglais, farsi, français, chinois, hindi et espagnol. Le farsi s'écrit de droite à gauche, comme il se doit."
+      },
+      "credit": {
+        "title": "Outil de crédit et rapport pour propriétaires",
+        "body": "Déclarez de petites habitudes, comme un paiement mensuel et votre facture de téléphone, et voyez grandir un rapport de progression à remettre à un propriétaire."
+      }
+    },
+    "how": {
+      "title": "Comment ça marche",
+      "s1": {
+        "title": "Arrivez",
+        "body": "Dites-nous quand vous êtes arrivé et où vous habitez. Nous créons votre liste."
+      },
+      "s2": {
+        "title": "Installez les bases",
+        "body": "Avancez dans la liste et les courtes leçons à votre rythme."
+      },
+      "s3": {
+        "title": "Bâtissez votre crédit",
+        "body": "Activez la déclaration de crédit et celle de la facture de téléphone."
+      },
+      "s4": {
+        "title": "Louez avec une preuve",
+        "body": "Partagez votre rapport de progression avec un propriétaire lors de votre demande."
+      }
+    },
+    "compare": {
+      "title": "Pourquoi pas simplement votre banque ?",
+      "intro": "Les forfaits pour nouveaux arrivants sont liés à une seule banque. Les applis de budget ne sont pas conçues pour le crédit canadien. Landed fonctionne avec la banque de votre choix.",
+      "caption": "Comparaison de Landed, des forfaits bancaires pour nouveaux arrivants et des applis de budget générales",
+      "feature": "Critère",
+      "landed": "Landed",
+      "banks": "Forfaits bancaires pour nouveaux arrivants",
+      "apps": "Applis de budget générales",
+      "r1": {
+        "label": "Conçu pour les nouveaux arrivants",
+        "landed": "Oui",
+        "banks": "Oui",
+        "apps": "Non"
+      },
+      "r2": {
+        "label": "Indépendant des banques",
+        "landed": "Oui, toute banque",
+        "banks": "Non, leur banque seulement",
+        "apps": "Oui"
+      },
+      "r3": {
+        "label": "6 langues dont une de droite à gauche",
+        "landed": "Oui",
+        "banks": "Rarement",
+        "apps": "Rarement"
+      },
+      "r4": {
+        "label": "Bâtit un crédit canadien",
+        "landed": "Oui",
+        "banks": "Parfois",
+        "apps": "Non"
+      },
+      "r5": {
+        "label": "Rapport prêt pour les propriétaires",
+        "landed": "Oui",
+        "banks": "Non",
+        "apps": "Non"
+      },
+      "r6": {
+        "label": "Prix",
+        "landed": "Gratuit, ou 5,99 $/mois pour Plus",
+        "banks": "Variable, lié à un compte",
+        "apps": "Variable selon l'appli"
+      }
+    },
+    "stats": {
+      "title": "Le problème est réel",
+      "s1": {
+        "figure": "4 sur 5",
+        "text": "nouveaux arrivants trouvent difficile de commencer un historique de crédit au Canada."
+      },
+      "s2": {
+        "figure": "58 %",
+        "text": "ont payé plusieurs mois de loyer d'avance faute d'historique de crédit."
+      },
+      "s3": {
+        "figure": "12 %",
+        "text": "savaient que leur pointage de crédit influence la location avant de postuler."
+      },
+      "source": "Source : Plan marketing de Landed, Groupe 9 (ENTR 3400)."
+    },
+    "cta": {
+      "title": "Posez-vous d'abord. Le crédit suivra.",
+      "body": "Commencez avec la liste et les leçons gratuites. Ajoutez le crédit quand vous êtes prêt.",
+      "button": "Commencer gratuitement"
+    },
+    "footer": {
+      "privacy": "Nous ne conservons jamais votre NAS. Landed respecte la LPRPDE, la loi fédérale sur la protection des renseignements personnels (PIPEDA).",
+      "pricing": "Tarifs",
+      "logIn": "Se connecter",
+      "signUp": "S'inscrire",
+      "rights": "© 2026 Landed. Un projet du Groupe 9 pour ENTR 3400."
+    },
+    "pricing": {
+      "title": "Des tarifs simples, en dollars canadiens",
+      "subtitle": "Commencez gratuitement. Ne payez que pour bâtir votre crédit. Annulez à tout moment.",
+      "popular": "Le plus choisi",
+      "planList": "Forfaits",
+      "free": {
+        "name": "Landed Gratuit",
+        "price": "$0",
+        "period": "pour toujours",
+        "blurb": "Tout pour bien vous installer.",
+        "features": [
+          "Toutes les leçons dans les 6 langues",
+          "Liste des 90 premiers jours",
+          "Notions de budget"
+        ],
+        "cta": "Commencer gratuitement"
+      },
+      "plus": {
+        "name": "Landed Plus",
+        "price": "$5.99",
+        "period": "par mois, CAD. Annulez à tout moment.",
+        "blurb": "Pour bâtir votre crédit et louer avec une preuve.",
+        "features": [
+          "Tout ce qui est gratuit",
+          "Déclaration du crédit",
+          "Déclaration de la facture de téléphone",
+          "Rapport de progression du crédit pour propriétaires"
+        ],
+        "cta": "Choisir Plus"
+      },
+      "campus": {
+        "name": "Campus Pass",
+        "price": "Gratuit",
+        "period": "pendant 3 mois de Plus",
+        "blurb": "Utilisez le code d'accueil de votre école, par exemple YORK2026.",
+        "features": [
+          "Tout Landed Plus pendant 90 jours",
+          "Activé avec le code de votre école",
+          "Passe à Plus après 90 jours"
+        ],
+        "cta": "Utiliser un code campus"
+      },
+      "faq": {
+        "title": "Questions",
+        "q1": "Comment fonctionne la déclaration de crédit ?",
+        "a1": "Pour l'instant, la déclaration à Equifax et TransUnion est simulée dans Landed pour vous montrer son fonctionnement. L'intégration partenaire est prête, et la déclaration réelle s'activera quand notre partenaire sera en ligne.",
+        "q2": "Puis-je annuler Plus ?",
+        "a2": "Oui, à tout moment. Vous gardez l'offre gratuite après l'annulation.",
+        "q3": "Conservez-vous mon NAS ?",
+        "a3": "Non. Nous ne conservons jamais votre NAS et nous respectons la LPRPDE (PIPEDA).",
+        "q4": "Que se passe-t-il après le Campus Pass ?",
+        "a4": "Après 90 jours, il passe à Landed Plus à 5,99 $ par mois. Vous pouvez annuler avant."
+      }
+    }
+  }
+}
