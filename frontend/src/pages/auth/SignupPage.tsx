@@ -10,11 +10,12 @@ import { isEmail, MIN_PASSWORD_LENGTH } from '@/components/auth/validation'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
 import { ApiError } from '@/lib/api-client'
+import type { Locale } from '@/lib/i18n'
 
 type Errors = Partial<Record<'name' | 'email' | 'password', string>>
 
 export function SignupPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { register } = useAuth()
   const [params] = useSearchParams()
   const [name, setName] = useState('')
@@ -49,6 +50,7 @@ export function SignupPage() {
         name: name.trim(),
         email: email.trim(),
         password,
+        locale: (i18n.resolvedLanguage ?? 'en') as Locale,
         ...(referral.trim() ? { referral_code: referral.trim() } : {}),
         ...(campus.trim() ? { campus_code: campus.trim() } : {}),
       })

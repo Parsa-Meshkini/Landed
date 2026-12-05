@@ -2,7 +2,14 @@
   "shell": {
     "skipToContent": "Aller au contenu",
     "nav": {
-      "primary": "Navigation principale"
+      "primary": "Navigation principale",
+      "reports": "Rapports",
+      "partners": "Partenaires",
+      "referrals": "Parrainages",
+      "admin": "Admin",
+      "more": "Plus",
+      "moreLabel": "Autres destinations",
+      "close": "Fermer"
     },
     "plan": {
       "label": "Forfait : {{plan}}",

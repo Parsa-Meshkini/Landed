@@ -54,7 +54,7 @@ export function CreditBlock() {
               {t(`shell.dashboard.credit.tier.${data.readiness_tier}`)}
             </p>
             <p className="text-sm text-muted-foreground">
-              {t('shell.dashboard.credit.streak', { count: data.on_time_streak_months })}
+              {t('shell.dashboard.credit.streak', { count: data.on_time_streak })}
             </p>
           </div>
           <Track current={data.readiness_tier} />

@@ -22,7 +22,7 @@ export function Topbar() {
       <Wordmark className="md:hidden" />
       <div className="ms-auto flex items-center gap-2 sm:gap-3">
         <LanguageSwitcher />
-        {user && <PlanBadge tier={user.tier} />}
+        {user && <PlanBadge tier={user.plan.tier} />}
         {user && <span className="hidden max-w-40 truncate text-sm lg:inline">{user.name}</span>}
         <Button variant="ghost" size="sm" onClick={() => void handleLogout()} className="min-h-11">
           <LogOut aria-hidden className="rtl:rotate-180" />

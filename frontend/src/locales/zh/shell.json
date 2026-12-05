@@ -2,7 +2,14 @@
   "shell": {
     "skipToContent": "跳到主要内容",
     "nav": {
-      "primary": "主导航"
+      "primary": "主导航",
+      "reports": "报告",
+      "partners": "合作伙伴",
+      "referrals": "推荐",
+      "admin": "管理",
+      "more": "更多",
+      "moreLabel": "更多页面",
+      "close": "关闭"
     },
     "plan": {
       "label": "套餐：{{plan}}",

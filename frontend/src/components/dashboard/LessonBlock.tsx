@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { nextLesson, useLessons } from '@/hooks/useLessons'
+import { lessonCount, nextLesson, useLessons } from '@/hooks/useLessons'
 import { Block, BlockError, BlockSkeleton } from './BlockParts'
 import { humanizeSlug } from './humanize'
 
@@ -18,7 +18,7 @@ export function LessonBlock() {
         <BlockError onRetry={() => void refetch()} />
       ) : !lesson ? (
         <p className="text-sm text-muted-foreground">
-          {data.length === 0 ? t('shell.dashboard.lesson.empty') : t('shell.dashboard.lesson.done')}
+          {lessonCount(data) === 0 ? t('shell.dashboard.lesson.empty') : t('shell.dashboard.lesson.done')}
         </p>
       ) : (
         <div className="space-y-4">

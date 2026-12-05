@@ -2,7 +2,14 @@
   "shell": {
     "skipToContent": "मुख्य सामग्री पर जाएँ",
     "nav": {
-      "primary": "मुख्य नेविगेशन"
+      "primary": "मुख्य नेविगेशन",
+      "reports": "रिपोर्ट",
+      "partners": "साझेदार",
+      "referrals": "रेफ़रल",
+      "admin": "एडमिन",
+      "more": "और",
+      "moreLabel": "अन्य पेज",
+      "close": "बंद करें"
     },
     "plan": {
       "label": "प्लान: {{plan}}",

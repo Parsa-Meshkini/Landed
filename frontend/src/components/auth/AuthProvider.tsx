@@ -1,18 +1,39 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { api, setAccessToken, setSessionExpiredHandler } from '@/lib/api-client'
 import { AuthContext, type AuthContextValue, type AuthStatus } from '@/lib/auth-context'
-import type { AuthResponse, LoginRequest, ProfileUpdate, RegisterRequest, User } from '@/types/models'
+import type {
+  AppUser,
+  LoginRequest,
+  ProfileResponse,
+  ProfileUpdate,
+  RegisterRequest,
+  Role,
+  TokenResponse,
+  UserPublic,
+} from '@/types/models'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>('loading')
-  const [user, setUser] = useState<User | null>(null)
+  const [user, setUser] = useState<AppUser | null>(null)
+  const roleRef = useRef<Role>('USER')
 
-  const startSession = useCallback((response: AuthResponse) => {
-    setAccessToken(response.access_token)
-    setUser(response.user)
+  /** The access token is already set; load the full profile and pair it with the role. */
+  const loadUser = useCallback(async (role: Role) => {
+    const profile = await api.get<ProfileResponse>('/profile')
+    roleRef.current = role
+    const next: AppUser = { ...profile, role }
+    setUser(next)
     setStatus('authenticated')
-    return response.user
+    return next
   }, [])
+
+  const startSession = useCallback(
+    async (response: TokenResponse) => {
+      setAccessToken(response.access_token)
+      return loadUser(response.user.role)
+    },
+    [loadUser],
+  )
 
   const endSession = useCallback(() => {
     setAccessToken(null)
@@ -25,11 +46,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     ;(async () => {
       try {
-        const refreshed = await api.post<{ access_token: string }>('/auth/refresh', undefined, { auth: false })
+        const refreshed = await api.post<TokenResponse>('/auth/refresh', undefined, { auth: false })
         setAccessToken(refreshed.access_token)
-        const me = await api.get<User>('/auth/me')
+        const me = await api.get<UserPublic>('/auth/me')
+        const profile = await api.get<ProfileResponse>('/profile')
         if (!cancelled) {
-          setUser(me)
+          roleRef.current = me.role
+          setUser({ ...profile, role: me.role })
           setStatus('authenticated')
         }
       } catch {
@@ -48,13 +71,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [endSession])
 
   const login = useCallback(
-    async (input: LoginRequest) => startSession(await api.post<AuthResponse>('/auth/login', input, { auth: false })),
+    async (input: LoginRequest) => startSession(await api.post<TokenResponse>('/auth/login', input, { auth: false })),
     [startSession],
   )
 
   const register = useCallback(
     async (input: RegisterRequest) =>
-      startSession(await api.post<AuthResponse>('/auth/register', input, { auth: false })),
+      startSession(await api.post<TokenResponse>('/auth/register', input, { auth: false })),
     [startSession],
   )
 
@@ -67,9 +90,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [endSession])
 
   const updateProfile = useCallback(async (changes: ProfileUpdate) => {
-    const updated = await api.patch<User>('/profile', changes)
-    setUser(updated)
-    return updated
+    const updated = await api.patch<ProfileResponse>('/profile', changes)
+    const next: AppUser = { ...updated, role: roleRef.current }
+    setUser(next)
+    return next
   }, [])
 
   const value = useMemo<AuthContextValue>(

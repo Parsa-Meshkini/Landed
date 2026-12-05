@@ -97,7 +97,7 @@ async function refreshSession(): Promise<boolean> {
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   if (USE_MOCKS) {
-    const { mockRequest } = await import('./mock-fixtures')
+    const { mockRequest } = await import('./mock')
     return mockRequest<T>(path, options)
   }
 

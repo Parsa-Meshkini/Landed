@@ -2,7 +2,14 @@
   "shell": {
     "skipToContent": "رفتن به محتوا",
     "nav": {
-      "primary": "ناوبری اصلی"
+      "primary": "ناوبری اصلی",
+      "reports": "گزارش‌ها",
+      "partners": "شرکا",
+      "referrals": "معرفی‌ها",
+      "admin": "مدیریت",
+      "more": "بیشتر",
+      "moreLabel": "مقصدهای بیشتر",
+      "close": "بستن"
     },
     "plan": {
       "label": "طرح: {{plan}}",
