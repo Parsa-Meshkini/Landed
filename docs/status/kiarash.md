@@ -29,7 +29,7 @@
 | **K-5.2** | 5 | Admin KPI Analytics API (`GET /api/v1/admin/kpis`) | `DONE` | Kiarash agent (Claude Opus 5.5) + sub-agents | merged in PR #1 | 2026-12-05 | Group 9 Year-1 KPIs (definitions in `admin_service.py`) |
 | **K-5.3** | 5 | PIPEDA Privacy APIs (`consents`, `export`, `account` delete) | `DONE` | Kiarash agent (Claude Opus 5.5) + sub-agents | merged in PR #1 | 2026-12-05 | Consents, JSON export (attachment), account deletion (cascade, Stripe cancel, cookie cleared) |
 | **J-6.1** | 6 | Joint Playwright E2E suite (backend test runner & CI workflow) | `BLOCKED` | Kiarash agent (Claude Opus 5.5) | — | 2026-12-05 | Backend half merged in PR #1 (E2E workflow + 10 API journeys). Playwright specs blocked on Parsa's UI merging (P-1.x onward) | Backend side ready for review: `.github/workflows/e2e.yml` boots docker compose and runs 10 API journeys (`backend/tests/e2e`); runs Playwright when `e2e/package.json` exists. Playwright specs are the joint part still to write |
-| **K-6.2** | 6 | Security & PIPEDA audit + Render/Railway & Postgres Prod Deploy | `IN_PROGRESS` | Kiarash agent (Claude Opus 5.5) | `kiarash/k-6.2-deploy-readiness` | 2026-12-05 | Security part ready for review: security headers, HSTS in prod, prod refuses default secrets, `/health` 503 (D5), non-root Docker image. Production deploy still to do (needs hosting accounts) |
+| **K-6.2** | 6 | Security & PIPEDA audit + Render/Railway & Postgres Prod Deploy | `IN_REVIEW` | Kiarash agent (Claude Opus 5.5) | `kiarash/k-6.2-deploy-readiness` | 2026-12-05 | Deploy-ready: hashed `requirements.lock`, request IDs + JSON logs, coverage gate (97%), pip-audit, Dependabot, `docker-compose.prod.yml` + Caddy auto-HTTPS (verified locally over HTTPS with the frontend build), `render.yaml`, runbook `deploy/README.md`. Live deploy only when we need one (local or lab demo is fine for the presentation) |
 
 ---
 
@@ -67,6 +67,12 @@
 - **Rate limits:** login/register return 429 `RATE_LIMITED` with a `Retry-After` header.
 - **Demo admin login:** `admin@example.com` / the `SEED_ADMIN_PASSWORD` value (`change-me-admin` by default in compose).
 - **Plus gating:** check `user.plan.is_plus`. Free users get 403 `PLUS_REQUIRED` on credit writes, report creation and PDF downloads.
+
+### 2026-12-05 — Deploy readiness (branch `kiarash/k-6.2-deploy-readiness`)
+- **Demo / presentation:** run `docker compose up --build` at the repo root and open http://localhost:8080 (local or lab machine). Demo admin: `admin@example.com` / `change-me-admin`. Campus code: `YORK2026`.
+- **Production builds:** `deploy/web.Dockerfile` runs `npm ci && npm run build` in `frontend/`, with `VITE_API_BASE_URL=/api/v1`. Keep `package-lock.json` committed and `npm run build` green.
+- **Content-Security-Policy:** the production Caddy sends it in report-only mode: `script-src 'self'`, `connect-src 'self'`, fonts and images self/data. Avoid inline scripts and third-party script CDNs so we can switch it to enforcing later.
+- **New response header:** every API response carries `X-Request-ID`. Show it in error toasts if useful for support.
 
 ## Decisions (approved by Kiarash 2026-12-05)
 

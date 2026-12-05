@@ -1,0 +1,86 @@
+# Render Blueprint (managed alternative to docker-compose.prod.yml). See deploy/README.md.
+# Render → New → Blueprint → select this repo. Values marked `sync: false` are prompted for.
+#
+# Same-origin (decision D1): the static site rewrites /api/* to the API service, so the
+# browser only talks to the site's domain and the SameSite=Lax refresh cookie works.
+
+databases:
+  - name: landed-db
+    databaseName: landed
+    user: landed
+    postgresMajorVersion: "16"
+    plan: basic-256mb
+
+services:
+  - type: keyvalue
+    name: landed-redis
+    plan: starter
+    maxmemoryPolicy: noeviction   # revocations / rate-limit counters must not be evicted
+    ipAllowList: []               # private network only
+
+  - type: web
+    name: landed-api
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/v1/health
+    preDeployCommand: alembic upgrade head && python -m app.db.seed
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL            # postgres:// URL is normalized to asyncpg by the app
+        fromDatabase: { name: landed-db, property: connectionString }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: landed-redis, property: connectionString }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: FRONTEND_URL            # e.g. https://landed-web.onrender.com or your domain
+        sync: false
+      - key: CORS_ORIGINS            # same value as FRONTEND_URL
+        sync: false
+      - key: SEED_ADMIN_EMAIL
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PLUS_PRICE_ID
+        sync: false
+
+  - type: web
+    name: landed-web
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: ./frontend/dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: /api/v1
+      - key: VITE_USE_MOCKS
+        value: "false"
+      - key: VITE_STRIPE_PUBLISHABLE_KEY
+        sync: false
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    routes:
+      # Order matters: proxy the API first, then SPA fallback.
+      - type: rewrite
+        source: /api/*
+        destination: https://landed-api.onrender.com/api/*   # update if the API URL differs
+      - type: rewrite
+        source: /*
+        destination: /index.html

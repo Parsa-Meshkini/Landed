@@ -48,6 +48,27 @@ class Settings(BaseSettings):
     seed_admin_email: str = "admin@example.com"
     seed_admin_password: str = "change-me-admin"
 
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        """Accept provider URLs as-is (Render/Neon/Supabase/Heroku style):
+        postgres:// or postgresql:// → postgresql+asyncpg://, and libpq's `sslmode=` →
+        asyncpg's `ssl=`; drops libpq-only params asyncpg rejects."""
+        from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+        parts = urlsplit(value)
+        if parts.scheme in ("postgres", "postgresql"):
+            parts = parts._replace(scheme="postgresql+asyncpg")
+        if parts.scheme != "postgresql+asyncpg":
+            return value
+        query = []
+        for key, val in parse_qsl(parts.query, keep_blank_values=True):
+            if key == "sslmode":
+                query.append(("ssl", val))
+            elif key not in ("channel_binding", "options"):
+                query.append((key, val))
+        return urlunsplit(parts._replace(query=urlencode(query)))
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:

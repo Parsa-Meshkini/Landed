@@ -55,7 +55,7 @@ services:
       retries: 20
 
   migrate:
-    build: { context: ./backend, target: dev }
+    build: ./backend
     environment: *api-env
     command: ["sh", "-c", "alembic upgrade head && python -m app.db.seed"]
     volumes: ["./backend:/app", "./contracts:/contracts"]
@@ -64,7 +64,7 @@ services:
     restart: "no"
 
   api:
-    build: { context: ./backend, target: dev }
+    build: ./backend
     environment: *api-env
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload",
               "--proxy-headers", "--forwarded-allow-ips=*"]
