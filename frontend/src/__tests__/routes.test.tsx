@@ -17,7 +17,7 @@ describe('app route table', () => {
   it.each([
     ['/checklist', 'Checklist'],
     ['/learn', 'Learn'],
-    ['/learn/credit-scores-101', 'Learn'],
+    ['/learn/credit-scores-101', 'Canadian Credit Scores 101'],
     ['/credit', 'Credit'],
     ['/reports', 'Reports'],
     ['/budget', 'Budget'],

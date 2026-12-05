@@ -23,7 +23,7 @@ describe('route table', () => {
   it('lazy-loads the public verify page without auth', async () => {
     await resetWorld()
     renderAppAt('/verify/some-token')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Landed' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'This link is not valid' })).toBeInTheDocument()
   })
 
   it('sends anonymous visitors from an app route to /login', async () => {

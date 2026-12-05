@@ -131,7 +131,8 @@ describe('checklist page', () => {
     const user = userEvent.setup()
     vi.spyOn(api, 'get').mockRejectedValueOnce(new ApiError(500, 'INTERNAL', 'boom'))
     renderAppAt('/checklist')
-    expect(await screen.findByRole('alert')).toHaveTextContent('could not load your checklist')
+    // The app's query client retries once after a 1s delay, so allow longer than findBy's 1s default.
+    expect(await screen.findByRole('alert', {}, { timeout: 4000 })).toHaveTextContent('could not load your checklist')
     await user.click(screen.getByRole('button', { name: 'Retry' }))
     expect(await screen.findByRole('heading', { name: 'Before Arrival — Plan' })).toBeInTheDocument()
   })
