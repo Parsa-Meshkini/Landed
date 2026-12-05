@@ -13,7 +13,10 @@ export function MobileNav() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const { pathname } = useLocation()
-  const [open, setOpen] = useState(false)
+  // The sheet is open only on the route it was opened from, so navigating closes it.
+  const [openedAt, setOpenedAt] = useState<string | null>(null)
+  const open = openedAt === pathname
+  const setOpen = (value: boolean) => setOpenedAt(value ? pathname : null)
   const moreRef = useRef<HTMLButtonElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
 
@@ -22,16 +25,13 @@ export function MobileNav() {
   const more = items.slice(MOBILE_PRIMARY_COUNT)
   const moreActive = more.some((i) => pathname === i.to || pathname.startsWith(`${i.to}/`))
 
-  // Close on navigation.
-  useEffect(() => setOpen(false), [pathname])
-
   // Escape closes and returns focus to the trigger; focus moves into the sheet when it opens.
   useEffect(() => {
     if (!open) return
     sheetRef.current?.querySelector<HTMLElement>('a, button')?.focus()
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        setOpen(false)
+        setOpenedAt(null)
         moreRef.current?.focus()
       }
     }
@@ -122,7 +122,7 @@ export function MobileNav() {
               type="button"
               aria-expanded={open}
               aria-controls="mobile-more-sheet"
-              onClick={() => setOpen((v) => !v)}
+              onClick={() => setOpen(!open)}
               className={cn(TAB_CLASS, moreActive || open ? 'font-semibold text-foreground' : 'text-muted-foreground')}
             >
               <MoreHorizontal aria-hidden className="size-5" />

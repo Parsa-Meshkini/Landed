@@ -56,7 +56,6 @@ export type PaymentStatus = Schemas['PaymentStatus']
 export type PlanSummary = Schemas['PlanSummary']
 export type PortalResponse = Schemas['PortalResponse']
 export type PrivacyExport = Schemas['PrivacyExport']
-export type ProfileResponse = Schemas['ProfileResponse']
 export type ProfileUpdate = Schemas['ProfileUpdate']
 export type QuizOption = Schemas['QuizOption']
 export type QuizQuestion = Schemas['QuizQuestion']
@@ -78,14 +77,13 @@ export type SubscriptionStatus = Schemas['SubscriptionStatus']
 export type SubscriptionTier = Schemas['SubscriptionTier']
 export type TokenResponse = Schemas['TokenResponse']
 export type TrajectoryPoint = Schemas['TrajectoryPoint']
-export type UserPublic = Schemas['UserPublic']
+export type User = Schemas['User']
 export type WebhookAck = Schemas['WebhookAck']
 export type ApiErrorDetail = Schemas['ErrorDetail']
 export type ApiErrorBody = Schemas['ErrorResponse']
 export type ValidationErrorBody = Schemas['HTTPValidationError']
 
-/** Signed-in user held in AuthContext: the profile plus the `role` from /auth/me. */
-export type AppUser = Schemas['ProfileResponse'] & { role: Schemas['UserPublic']['role'] }
+/** Signed-in user held in AuthContext. The contract's `User` already carries role, tier and plan. */
+export type AppUser = User
 
 export type ChecklistItem = Schemas['ChecklistItemOut']
-export type LessonModuleGroup = Schemas['LessonModule']

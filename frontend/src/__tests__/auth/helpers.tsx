@@ -1,9 +1,9 @@
 import { act, render } from '@testing-library/react'
 import App from '@/App'
-import type { AuthResponse } from '@/types/models'
+import type { TokenResponse } from '@/types/models'
 import { api, setAccessToken } from '@/lib/api-client'
 import i18n from '@/lib/i18n'
-import { resetMockDb } from '@/lib/mock-fixtures'
+import { resetMockDb } from '@/lib/mock'
 
 export async function resetWorld() {
   localStorage.clear()
@@ -20,7 +20,7 @@ export function renderAppAt(path: string) {
 
 /** Registers aisha@york.ca through the mock API and leaves the token set (signed in, in memory). */
 export async function registerAisha(onboardingDone: boolean) {
-  const res = await api.post<AuthResponse>(
+  const res = await api.post<TokenResponse>(
     '/auth/register',
     { email: 'aisha@york.ca', password: 'correct-horse', name: 'Aisha' },
     { auth: false },

@@ -74,8 +74,7 @@ export function OnboardingPage() {
 
   function finish(value: string) {
     const changes: ProfileUpdate = { onboarding_done: true }
-    // The contract's ProfileUpdate only takes campus_code; a referral code is only accepted at signup.
-    if (value && codeKind === 'campus_code') changes.campus_code = value
+    if (value) changes[codeKind] = value
     void save(changes, () => navigate('/dashboard', { replace: true }))
   }
 

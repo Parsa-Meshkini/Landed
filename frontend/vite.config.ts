@@ -9,6 +9,23 @@ export default defineConfig({
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, 'src') },
   },
+  // Same-origin API in dev so the HttpOnly refresh cookie works without CORS.
+  server: {
+    proxy: { '/api': { target: 'http://localhost:8000', changeOrigin: false } },
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Keep third-party code and the six language bundles out of the app entry chunk.
+        codeSplitting: {
+          groups: [
+            { name: 'locales', test: /src\/locales\//, priority: 20 },
+            { name: 'vendor', test: /node_modules/, priority: 10 },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

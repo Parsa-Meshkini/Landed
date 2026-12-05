@@ -14,6 +14,14 @@ function flatKeys(obj: Record<string, unknown>, prefix = ''): string[] {
   )
 }
 
+function flatEntries(obj: Record<string, unknown>, prefix = ''): Array<[string, string]> {
+  return Object.entries(obj).flatMap(([key, value]) =>
+    typeof value === 'object' && value !== null
+      ? flatEntries(value as Record<string, unknown>, `${prefix}${key}.`)
+      : [[`${prefix}${key}`, String(value)] as [string, string]],
+  )
+}
+
 afterEach(async () => {
   await act(() => i18n.changeLanguage('en'))
 })
@@ -28,11 +36,18 @@ describe('locales', () => {
   })
 
   it.each(SUPPORTED_LOCALES)('%s has no empty strings', (locale) => {
-    const empty = flatKeys(bundles[locale]).filter((key) => {
-      const value = key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], bundles[locale])
-      return typeof value !== 'string' || value.trim() === ''
-    })
-    expect(empty).toEqual([])
+    expect(flatEntries(bundles[locale]).filter(([, value]) => value.trim() === '')).toEqual([])
+  })
+
+  it('content.json uses flat dotted keys that resolve through t()', () => {
+    expect(i18n.t('checklist.apply-for-sin.title')).toBe('Get your SIN at Service Canada')
+    expect(i18n.t('lesson.credit-scores-101.quiz.q1.opt.b')).toBe('300–900')
+    expect(i18n.t('lessons.module.1.title')).toBe('Canadian Credit Scores')
+  })
+
+  it('falls back to English content in every language until it is translated', async () => {
+    await act(() => i18n.changeLanguage('fr'))
+    expect(i18n.t('checklist.apply-for-sin.title')).toBe('Get your SIN at Service Canada')
   })
 })
 

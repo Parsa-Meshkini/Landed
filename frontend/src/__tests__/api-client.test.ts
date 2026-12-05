@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AuthResponse, ChecklistResponse, CreditOverview } from '@/types/models'
+import type { ChecklistResponse, CreditOverview, LessonListResponse, TokenResponse } from '@/types/models'
 
 type ApiModule = typeof import('@/lib/api-client')
 
@@ -21,9 +21,12 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
     const { api, ApiError, setAccessToken } = await loadClient(true)
     const input = { email: 'Aisha@York.ca', password: 'correct-horse', name: 'Aisha' }
 
-    const created = await api.post<AuthResponse>('/auth/register', input, { auth: false })
+    const created = await api.post<TokenResponse>('/auth/register', input, { auth: false })
     expect(created.user.email).toBe('aisha@york.ca')
     expect(created.user.tier).toBe('FREE')
+    expect(created.user.plan.is_plus).toBe(false)
+    expect(created.token_type).toBe('bearer')
+    expect(created.expires_in).toBeGreaterThan(0)
     expect(created.user.onboarding_done).toBe(false)
 
     await expect(api.post('/auth/register', input, { auth: false })).rejects.toMatchObject({
@@ -36,7 +39,7 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
       api.post('/auth/login', { email: 'aisha@york.ca', password: 'wrong' }, { auth: false }),
     ).rejects.toBeInstanceOf(ApiError)
 
-    const session = await api.post<AuthResponse>(
+    const session = await api.post<TokenResponse>(
       '/auth/login',
       { email: 'aisha@york.ca', password: 'correct-horse' },
       { auth: false },
@@ -46,17 +49,61 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
 
   it('grants Campus Pass for a valid code at signup', async () => {
     const { api } = await loadClient(true)
-    const { user } = await api.post<AuthResponse>(
+    const { user } = await api.post<TokenResponse>(
       '/auth/register',
       { email: 'a@b.ca', password: 'password1', name: 'A', campus_code: 'york2026' },
       { auth: false },
     )
     expect(user.tier).toBe('CAMPUS_PASS')
+    expect(user.plan).toMatchObject({ tier: 'CAMPUS_PASS', is_plus: true })
+  })
+
+  it('signs the seeded admin demo user in with role ADMIN and rejects a bad password', async () => {
+    const { api } = await loadClient(true)
+    const { user } = await api.post<TokenResponse>(
+      '/auth/login',
+      { email: 'admin@landed.local', password: 'admin-demo-password' },
+      { auth: false },
+    )
+    expect(user.role).toBe('ADMIN')
+    await expect(
+      api.post('/auth/login', { email: 'admin@landed.local', password: 'nope' }, { auth: false }),
+    ).rejects.toMatchObject({ status: 401, code: 'INVALID_CREDENTIALS' })
+  })
+
+  it('signs out with a 204 and ends the refresh session', async () => {
+    const { api, setAccessToken } = await loadClient(true)
+    const created = await api.post<TokenResponse>(
+      '/auth/register',
+      { email: 'a@b.ca', password: 'password1', name: 'A' },
+      { auth: false },
+    )
+    setAccessToken(created.access_token)
+    await expect(api.post('/auth/logout')).resolves.toBeUndefined()
+    await expect(api.post('/auth/refresh', undefined, { auth: false })).rejects.toMatchObject({ status: 401 })
+  })
+
+  it('serves contract-shaped checklist, lesson and credit data with real content keys', async () => {
+    const { api, setAccessToken } = await loadClient(true)
+    const created = await api.post<TokenResponse>(
+      '/auth/register',
+      { email: 'a@b.ca', password: 'password1', name: 'A' },
+      { auth: false },
+    )
+    setAccessToken(created.access_token)
+    const checklist = await api.get<ChecklistResponse>('/checklist')
+    expect(checklist.total).toBe(checklist.milestones.reduce((n, m) => n + m.items.length, 0))
+    expect(checklist.milestones.flatMap((m) => m.items).map((i) => i.title_key)).toContain(
+      'checklist.apply-for-sin.title',
+    )
+    const lessons = await api.get<LessonListResponse>('/lessons')
+    expect(lessons.modules).toHaveLength(4)
+    expect(lessons.modules[0].lessons[0].title_key).toBe('lesson.credit-scores-101.title')
   })
 
   it('returns 401 without a token, and restores a session through /auth/refresh', async () => {
     const { api, setAccessToken } = await loadClient(true)
-    const created = await api.post<AuthResponse>(
+    const created = await api.post<TokenResponse>(
       '/auth/register',
       { email: 'a@b.ca', password: 'password1', name: 'A' },
       { auth: false },
@@ -65,14 +112,15 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
     setAccessToken(null) // simulates a page reload: memory is gone, the "cookie" remains
     await expect(api.get('/auth/me')).rejects.toMatchObject({ status: 401 })
 
-    const refreshed = await api.post<{ access_token: string }>('/auth/refresh', undefined, { auth: false })
+    const refreshed = await api.post<TokenResponse>('/auth/refresh', undefined, { auth: false })
+    expect(refreshed.user.id).toBe(created.user.id)
     setAccessToken(refreshed.access_token)
     await expect(api.get('/auth/me')).resolves.toMatchObject({ id: created.user.id })
   })
 
   it('patches the profile and keeps it across calls', async () => {
     const { api } = await loadClient(true)
-    const created = await api.post<AuthResponse>(
+    const created = await api.post<TokenResponse>(
       '/auth/register',
       { email: 'a@b.ca', password: 'password1', name: 'A' },
       { auth: false },
@@ -90,7 +138,7 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
 
   it('toggles a checklist item and recomputes progress', async () => {
     const { api, setAccessToken } = await loadClient(true)
-    const created = await api.post<AuthResponse>(
+    const created = await api.post<TokenResponse>(
       '/auth/register',
       { email: 'a@b.ca', password: 'password1', name: 'A' },
       { auth: false },
@@ -119,7 +167,7 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
 
   it('shows the credit preview on Free and live data on Campus Pass', async () => {
     const { api, setAccessToken } = await loadClient(true)
-    const free = await api.post<AuthResponse>(
+    const free = await api.post<TokenResponse>(
       '/auth/register',
       { email: 'free@b.ca', password: 'password1', name: 'F' },
       { auth: false },
@@ -127,13 +175,14 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
     setAccessToken(free.access_token)
     expect((await api.get<CreditOverview>('/credit/overview')).preview).toBe(true)
 
-    const pass = await api.post<AuthResponse>(
+    const pass = await api.post<TokenResponse>(
       '/auth/register',
       { email: 'pass@b.ca', password: 'password1', name: 'P', campus_code: 'TMU2026' },
       { auth: false },
     )
     setAccessToken(pass.access_token)
-    expect((await api.get<CreditOverview>('/credit/overview')).preview).toBe(false)
+    const live = await api.get<CreditOverview>('/credit/overview')
+    expect(live).toMatchObject({ preview: false, is_plus: true, on_time_streak_months: 0, score_range: null })
   })
 
   it('answers unknown routes with a 404 ApiError', async () => {
@@ -145,6 +194,17 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
 describe('real client (VITE_USE_MOCKS=false)', () => {
   const json = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+
+  it('defaults to the same-origin /api/v1 base URL', async () => {
+    vi.resetModules()
+    vi.stubEnv('VITE_USE_MOCKS', 'false')
+    vi.stubEnv('VITE_API_BASE_URL', undefined as unknown as string)
+    const { api } = await import('@/lib/api-client')
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { ok: true }))
+    vi.stubGlobal('fetch', fetchMock)
+    await api.get('/health', { auth: false })
+    expect(new URL(fetchMock.mock.calls[0][0] as string).pathname).toBe('/api/v1/health')
+  })
 
   it('sends the bearer token, credentials and a JSON body', async () => {
     const { api, setAccessToken } = await loadClient(false)

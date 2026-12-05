@@ -1,16 +1,15 @@
 /** Auth, profile and /auth/me. Owned by the foundation task; faithful to the contract. */
 import { setAccessToken } from '../api-client'
-import type { LoginRequest, ProfileUpdate, RegisterRequest, TokenResponse } from '@/types/models'
+import type { LoginRequest, ProfileUpdate, RegisterRequest, TokenResponse, User } from '@/types/models'
 import {
   campusPlan,
-  currentRecord,
   currentUser,
   db,
   fail,
   freePlan,
+  setPlan,
   newId,
   saveDb,
-  toUserPublic,
   tokenFor,
   type MockRoute,
   type MockUserRecord,
@@ -29,13 +28,13 @@ function newReferralCode(name: string) {
 }
 
 function signIn(record: MockUserRecord): TokenResponse {
-  db.session.userId = record.profile.id
+  db.session.userId = record.user.id
   saveDb()
   return {
-    access_token: tokenFor(record.profile.id),
+    access_token: tokenFor(record.user.id),
     token_type: 'bearer',
     expires_in: EXPIRES_IN_SECONDS,
-    user: toUserPublic(record),
+    user: record.user,
   }
 }
 
@@ -46,27 +45,27 @@ export const routes: MockRoute[] = [
     ({ body }) => {
       const input = body as RegisterRequest
       const email = input.email.trim().toLowerCase()
-      if (Object.values(db.users).some((r) => r.profile.email === email)) {
+      if (Object.values(db.users).some((r) => r.user.email === email)) {
         fail(409, 'EMAIL_TAKEN', 'An account with this email already exists.')
       }
       const id = newId()
-      const record: MockUserRecord = {
+      const user: User = {
+        id,
+        email,
+        name: input.name.trim(),
         role: 'USER',
-        password: input.password,
+        locale: input.locale ?? 'en',
+        newcomer_status: null,
+        arrival_stage: null,
+        city: null,
+        onboarding_done: false,
+        referral_code: newReferralCode(input.name),
+        tier: 'FREE',
+        plan: freePlan(),
         created_at: new Date().toISOString(),
-        profile: {
-          id,
-          email,
-          name: input.name.trim(),
-          locale: input.locale ?? 'en',
-          newcomer_status: null,
-          arrival_stage: null,
-          city: null,
-          onboarding_done: false,
-          referral_code: newReferralCode(input.name),
-          plan: isCampusCode(input.campus_code) ? campusPlan() : freePlan(),
-        },
       }
+      if (isCampusCode(input.campus_code)) setPlan(user, campusPlan())
+      const record: MockUserRecord = { user, password: input.password }
       db.users[id] = record
       return signIn(record)
     },
@@ -77,7 +76,7 @@ export const routes: MockRoute[] = [
     ({ body }) => {
       const input = body as LoginRequest
       const email = input.email.trim().toLowerCase()
-      const record = Object.values(db.users).find((r) => r.profile.email === email)
+      const record = Object.values(db.users).find((r) => r.user.email === email)
       if (!record || record.password !== input.password) {
         fail(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.')
       }
@@ -103,20 +102,22 @@ export const routes: MockRoute[] = [
       return undefined
     },
   ],
-  ['GET', /^\/auth\/me$/, () => toUserPublic(currentRecord())],
+  ['GET', /^\/auth\/me$/, () => currentUser()],
   ['GET', /^\/profile$/, () => currentUser()],
   [
     'PATCH',
     /^\/profile$/,
     ({ body }) => {
-      const profile = currentUser()
-      const { campus_code, ...fields } = body as ProfileUpdate
+      const user = currentUser()
+      // The mock attaches a referral code silently; the referral ledger belongs to P-4.2.
+      const { campus_code, referral_code: _referral, ...fields } = body as ProfileUpdate
+      void _referral
       for (const [key, value] of Object.entries(fields)) {
-        if (value !== null && value !== undefined) Object.assign(profile, { [key]: value })
+        if (value !== null && value !== undefined) Object.assign(user, { [key]: value })
       }
-      if (isCampusCode(campus_code)) profile.plan = campusPlan()
+      if (isCampusCode(campus_code)) setPlan(user, campusPlan())
       saveDb()
-      return profile
+      return user
     },
   ],
 ]

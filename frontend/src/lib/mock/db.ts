@@ -3,16 +3,15 @@
  * `./index`) so there is no import cycle with the route registry.
  */
 import { ApiError, getAccessToken } from '../api-client'
-import type { PlanSummary, ProfileResponse, Role, UserPublic } from '@/types/models'
+import type { PlanSummary, User } from '@/types/models'
 
 const STORAGE_KEY = 'landed.mock.db'
 export const TOKEN_PREFIX = 'mock-token-'
 
 export interface MockUserRecord {
-  profile: ProfileResponse
-  role: Role
+  /** The exact `User` the API returns (role, tier, plan, ...). */
+  user: User
   password: string
-  created_at: string
 }
 
 export interface Db {
@@ -39,29 +38,37 @@ export type MockRoute = [method: string, pattern: RegExp, handler: MockHandler]
 export const ADMIN_ID = '00000000-0000-4000-8000-0000000000ad'
 
 export function freePlan(): PlanSummary {
-  return { tier: 'FREE', status: 'ACTIVE', current_period_end: null, is_plus: false }
+  return { tier: 'FREE', status: 'ACTIVE', current_period_end: null, is_plus: false, cancel_at_period_end: false }
 }
 
 export function campusPlan(): PlanSummary {
-  return { tier: 'CAMPUS_PASS', status: 'ACTIVE', current_period_end: null, is_plus: true }
+  return { tier: 'CAMPUS_PASS', status: 'ACTIVE', current_period_end: null, is_plus: true, cancel_at_period_end: false }
+}
+
+/** Change a user's plan, keeping the `tier` shortcut in step with `plan.tier`. */
+export function setPlan(user: User, plan: PlanSummary) {
+  user.plan = plan
+  user.tier = plan.tier ?? 'FREE'
 }
 
 function seedAdmin(): MockUserRecord {
+  const plan: PlanSummary = { ...freePlan(), tier: 'PLUS', is_plus: true }
   return {
-    role: 'ADMIN',
     password: 'admin-demo-password',
-    created_at: '2026-01-01T00:00:00Z',
-    profile: {
+    user: {
       id: ADMIN_ID,
       email: 'admin@landed.local',
       name: 'Landed Admin',
+      role: 'ADMIN',
       locale: 'en',
       newcomer_status: null,
       arrival_stage: null,
       city: 'Toronto',
       onboarding_done: true,
       referral_code: 'ADMIN001',
-      plan: { tier: 'PLUS', status: 'ACTIVE', current_period_end: null, is_plus: true },
+      tier: 'PLUS',
+      plan,
+      created_at: '2026-01-01T00:00:00Z',
     },
   }
 }
@@ -122,27 +129,13 @@ export function currentRecord(): MockUserRecord {
   return record
 }
 
-/** The signed-in user's profile (401 when there is no valid token). */
-export function currentUser(): ProfileResponse {
-  return currentRecord().profile
+/** The signed-in user (401 when there is no valid token). */
+export function currentUser(): User {
+  return currentRecord().user
 }
 
 export function requireAdmin(): MockUserRecord {
   const record = currentRecord()
-  if (record.role !== 'ADMIN') fail(403, 'FORBIDDEN', 'Admin access required.')
+  if (record.user.role !== 'ADMIN') fail(403, 'FORBIDDEN', 'Admin access required.')
   return record
-}
-
-export function toUserPublic(record: MockUserRecord): UserPublic {
-  const { profile, role } = record
-  return {
-    id: profile.id,
-    email: profile.email,
-    name: profile.name,
-    role,
-    locale: profile.locale,
-    onboarding_done: profile.onboarding_done,
-    referral_code: profile.referral_code,
-    plan: profile.plan,
-  }
 }

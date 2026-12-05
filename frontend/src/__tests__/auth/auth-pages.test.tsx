@@ -31,12 +31,15 @@ describe('signup', () => {
     await fillSignup(user)
     await user.click(screen.getByRole('button', { name: 'Create account' }))
     await screen.findByText('Step 1 of 4')
-    const me = await api.get<{ tier: string }>('/auth/me')
+    const me = await api.get<{ tier: string; plan: { is_plus: boolean }; locale: string }>('/auth/me')
     expect(me.tier).toBe('CAMPUS_PASS')
+    expect(me.plan.is_plus).toBe(true)
+    expect(me.locale).toBe('en')
   })
 
   it('shows a login link when the email is taken', async () => {
     await registerAisha(false)
+    await api.post('/auth/logout') // an anonymous visitor whose email already has an account
     setAccessToken(null)
     const user = userEvent.setup()
     renderAppAt('/signup')
