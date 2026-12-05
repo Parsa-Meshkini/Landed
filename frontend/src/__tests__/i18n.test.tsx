@@ -2,15 +2,9 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher'
-import i18n, { isRtl, SUPPORTED_LOCALES } from '@/lib/i18n'
-import en from '@/locales/en.json'
-import es from '@/locales/es.json'
-import fa from '@/locales/fa.json'
-import fr from '@/locales/fr.json'
-import hi from '@/locales/hi.json'
-import zh from '@/locales/zh.json'
+import i18n, { bundles, isRtl, SUPPORTED_LOCALES } from '@/lib/i18n'
 
-const bundles = { en, fa, fr, zh, hi, es }
+const en = bundles.en
 
 function flatKeys(obj: Record<string, unknown>, prefix = ''): string[] {
   return Object.entries(obj).flatMap(([key, value]) =>

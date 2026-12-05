@@ -13,7 +13,7 @@
 |---------|-------|-------|--------|-------------------|--------|---------|-----------------------------|
 | **P-0.1** | 0 | React + TS + Vite + Tailwind v4 + React Router + TanStack Query + shadcn/ui | `IN_REVIEW` | Senior Developer (Claude) | `parsa/p-0.1-scaffold` | 2026-12-04 | Lint, typecheck, vitest, build all green. Palette/fonts from Group 9 deck (Inter + Space Grotesk). TypeScript pinned to 5.x (openapi-typescript peer dep). Path alias `@/` -> `src/`. |
 | **P-0.2** | 0 | `react-i18next` setup, Farsi (`fa`) RTL sync, LanguageSwitcher, 6 locales | `IN_REVIEW` | Senior Developer (Claude) | `parsa/p-0.2-i18n` | 2026-12-04 | Stacked on `parsa/p-0.1-scaffold`. 19 tests green. `<html dir/lang>` syncs on language change; choice persists in localStorage (`landed.locale`). Vazirmatn for fa. Core keys only (app/common/nav) — full copy lands in P-2.3. Use logical Tailwind classes (`ms-`, `ps-`, `start-`) everywhere for RTL. |
-| **P-0.3** | 0 | `openapi-typescript` codegen (`src/types/api.d.ts`), `api-client.ts` & mock fixtures | `TODO` | — | — | — | Starts after `K-0.3` |
+| **P-0.3** | 0 | `openapi-typescript` codegen (`src/types/api.d.ts`), `api-client.ts` & mock fixtures | `IN_REVIEW` | Senior Developer (Claude) | `parsa/p-0.3-api-client` | 2026-12-04 | Typed `api-client.ts` (Bearer in memory, shared refresh on 401, `ApiError`), stateful `mock-fixtures.ts` (`VITE_USE_MOCKS=true`), 32 tests green. **Codegen not run:** `contracts/openapi.json` doesn't exist yet (waiting on `K-0.3`); `npm run gen:api-types` is wired. Interim hand-written types in `src/types/models.ts` — swap for `api.d.ts` once the spec lands. Locales split to `src/locales/<lang>/<feature>.json` so parallel agents never share a file. |
 | **P-1.1** | 1 | Marketing Landing Page (`/`) & Pricing Page (`/pricing`) | `TODO` | — | — | — | — |
 | **P-1.2** | 1 | Auth pages (`/login`, `/signup`), ProtectedRoute & 4-step Onboarding Wizard | `TODO` | — | — | — | — |
 | **P-1.3** | 1 | App Shell (Sidebar, MobileNav, Topbar) & Dashboard (`/dashboard`) | `TODO` | — | — | — | — |
@@ -34,4 +34,12 @@
 ## Contract Requests for Kiarash
 *(If Parsa's UI needs a new API field, query param, or endpoint change, log it here.)*
 
-- *(None yet)*
+The frontend is coded against the shapes in `frontend/src/types/models.ts` (taken from `docs/02-ARCHITECTURE.md`). Please match them in the Pydantic schemas, or tell me what differs:
+
+1. `POST /auth/register` body `{ email, password, name, referral_code?, campus_code? }` and `POST /auth/login` body `{ email, password }` both return `{ access_token, token_type: "bearer", user }`. The refresh token is an HTTP-only cookie.
+2. `POST /auth/refresh` (cookie only, no body) returns `{ access_token }`. `POST /auth/logout` returns `204`.
+3. `GET /auth/me` and `GET /profile` return the same `User` object: `id, email, name, role, locale, newcomer_status, arrival_stage, city, onboarding_done, referral_code, tier`. The `tier` field (`FREE | PLUS | CAMPUS_PASS`) is derived from the subscription so the UI can gate Plus features without a second call.
+4. `PATCH /profile` accepts a partial of `locale, newcomer_status, arrival_stage, city, onboarding_done` plus optional `campus_code` and `referral_code` (onboarding step 4). It returns the updated `User`.
+5. `GET /checklist` returns `{ milestones: [{ milestone, items[], completed, total, percent }], overall_percent }`. `PATCH /checklist/{item_id}` takes `{ completed: boolean }` and returns the updated item.
+6. `GET /credit/overview` returns `{ preview, readiness_tier, score_range, on_time_streak_months, reported_months }`. `preview: true` means a Free user is seeing sample data.
+7. Errors always use `{ "detail": { "code", "message" } }`. Please use `EMAIL_TAKEN` (409) and `INVALID_CREDENTIALS` (401) for signup and login.
