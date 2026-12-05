@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { Wordmark } from '@/components/brand/Wordmark'
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher'
 import { Button } from '@/components/ui/button'
 
@@ -14,9 +15,7 @@ export function MarketingNavbar() {
         aria-label={t('marketing.nav.label')}
         className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 sm:px-6"
       >
-        <Link to="/" className="inline-flex h-11 items-center font-display text-xl font-bold tracking-tight">
-          {t('app.name')}
-        </Link>
+        <Wordmark to="/" />
         <div className="ms-auto flex flex-wrap items-center gap-x-1 gap-y-1 sm:gap-x-3">
           <Link to="/pricing" className={linkClass}>
             {t('marketing.nav.pricing')}

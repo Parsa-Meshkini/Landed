@@ -20,7 +20,7 @@ export function MobileNav() {
               to={to}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[11px] leading-tight',
+                  'flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-xs leading-tight',
                   isActive ? 'font-semibold text-foreground' : 'text-muted-foreground',
                 )
               }

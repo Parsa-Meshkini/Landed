@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { Wordmark } from '@/components/brand/Wordmark'
 import { cn } from '@/lib/utils'
 import { NAV_ITEMS } from './nav-items'
 
@@ -8,9 +9,7 @@ export function Sidebar() {
   return (
     <aside className="fixed inset-y-0 start-0 z-30 hidden w-60 flex-col bg-secondary text-secondary-foreground md:flex">
       <div className="px-6 pb-6 pt-7">
-        <NavLink to="/dashboard" className="font-display text-xl font-semibold tracking-tight">
-          {t('app.name')}
-        </NavLink>
+        <Wordmark to="/dashboard" />
       </div>
       <nav aria-label={t('shell.nav.primary')} className="flex-1 px-3">
         <ul className="flex flex-col gap-1">
