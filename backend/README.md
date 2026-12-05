@@ -38,7 +38,7 @@ docker compose down -v                                  # stop and wipe volumes
 ```bash
 cd backend
 python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
+pip install --require-hashes -r requirements.lock
 cp .env.example .env            # set DATABASE_URL etc.
 
 # Local Postgres (optional, via Docker)
@@ -56,6 +56,17 @@ uvicorn app.main:app --reload   # http://localhost:8000/api/v1/health · docs at
 ruff check . && pytest
 python -m app.scripts.export_openapi          # regenerate ../contracts/openapi.json
 python -m app.db.seed --export-i18n --only-i18n   # regenerate ../contracts/i18n/content.en.json
+```
+
+## Dependencies
+
+`requirements.txt` lists direct dependencies as version ranges; `requirements.lock` pins every
+package (including transitive ones) to an exact version with hashes, and is what Docker and CI
+install. After editing `requirements.txt`:
+
+```bash
+pip install pip-tools
+pip-compile --strip-extras --generate-hashes --allow-unsafe -o requirements.lock requirements.txt
 ```
 
 ## Conventions

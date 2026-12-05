@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     jwt_access_expire_minutes: int = 15
     jwt_refresh_expire_days: int = 30
 
+    # Logging: "json" (one object per line, for log aggregators) or "console". Default: json
+    # outside development/test.
+    log_level: str = "INFO"
+    log_format: Literal["json", "console"] | None = None
+
     # Redis (rate limiting + refresh-token revocation). Empty = in-process memory (dev/tests only).
     redis_url: str = ""
 
@@ -70,6 +75,12 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def effective_log_format(self) -> str:
+        if self.log_format:
+            return self.log_format
+        return "console" if self.app_env in ("development", "test") else "json"
 
     @property
     def cookie_secure(self) -> bool:

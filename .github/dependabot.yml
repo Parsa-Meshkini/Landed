@@ -1,0 +1,23 @@
+# Weekly dependency update PRs. Backend Python deps are pinned in backend/requirements.lock:
+# Dependabot bumps requirements.txt ranges / lock entries; CI (tests + pip-audit) gates them.
+# The frontend (npm) ecosystem is Parsa's to add if wanted.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /backend
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      backend-minor-patch:
+        update-types: [minor, patch]
+    commit-message: { prefix: "chore(deps)" }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    commit-message: { prefix: "chore(ci)" }
+
+  - package-ecosystem: docker
+    directory: /backend
+    schedule: { interval: weekly, day: monday }
+    commit-message: { prefix: "chore(docker)" }

@@ -10,6 +10,7 @@ from fastapi.routing import APIRoute
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
+from app.core.logging import configure_logging, install_request_context
 
 
 def _operation_id(route: APIRoute) -> str:
@@ -81,6 +82,7 @@ def _install_security_headers(app: FastAPI, hsts: bool) -> None:
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    configure_logging(settings)
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
@@ -98,6 +100,7 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
     _install_security_headers(app, hsts=settings.is_production)
+    install_request_context(app)  # outermost: request id covers everything below
     register_error_handlers(app)
     app.include_router(api_router, prefix=settings.api_v1_prefix)
     _install_openapi(app)
