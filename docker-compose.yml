@@ -1,0 +1,121 @@
+# Landed local stack:  docker compose up --build   →  http://localhost:8080
+#
+#   proxy     Caddy, same-origin entrypoint (D1): /api → api, / → frontend      :8080
+#   api       FastAPI (hot reload, source mounted)                               :8000
+#   migrate   one-shot: alembic upgrade head + idempotent seed
+#   db        PostgreSQL 16                                                      :5432
+#   redis     Redis 7 (rate limits, refresh-token revocation)                    :6379
+#   frontend  Vite dev server for ./frontend, behind the proxy (idles until package.json exists)
+#
+# Optional profiles:
+#   docker compose --profile stripe up   → stripe-cli forwards test webhooks to the api
+#   docker compose --profile tools up    → Adminer DB UI on :8081
+
+name: landed
+
+x-api-env: &api-env
+  APP_ENV: development
+  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-landed}:${POSTGRES_PASSWORD:-landed}@db:5432/${POSTGRES_DB:-landed}
+  REDIS_URL: redis://redis:6379/0
+  JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-me-0123456789}
+  CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  STRIPE_PLUS_PRICE_ID: ${STRIPE_PLUS_PRICE_ID:-}
+  SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@example.com}
+  SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-change-me-admin}
+  RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-10}
+  RATE_LIMIT_CAMPUS_PASS_PER_HOUR: ${RATE_LIMIT_CAMPUS_PASS_PER_HOUR:-10}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-landed}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-landed}
+      POSTGRES_DB: ${POSTGRES_DB:-landed}
+    ports: ["${POSTGRES_PORT:-5432}:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["${REDIS_PORT:-6379}:6379"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: { context: ./backend, target: dev }
+    environment: *api-env
+    command: ["sh", "-c", "alembic upgrade head && python -m app.db.seed"]
+    volumes: ["./backend:/app", "./contracts:/contracts"]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: { context: ./backend, target: dev }
+    environment: *api-env
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload",
+              "--proxy-headers", "--forwarded-allow-ips=*"]
+    ports: ["${API_PORT:-8000}:8000"]
+    volumes: ["./backend:/app", "./contracts:/contracts"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    environment:
+      VITE_API_BASE_URL: /api/v1          # relative → same origin through the proxy (D1)
+      VITE_USE_MOCKS: "false"
+      VITE_STRIPE_PUBLISHABLE_KEY: ${VITE_STRIPE_PUBLISHABLE_KEY:-}
+    command:
+      - sh
+      - -c
+      - |
+        if [ -f package.json ]; then
+          npm ci && exec npm run dev -- --host 0.0.0.0 --port 5173 --strictPort
+        else
+          echo "frontend/package.json not found yet; idling (API still served via the proxy)."
+          exec sleep infinity
+        fi
+    # No host port: reach it through the proxy (http://localhost:8080) so cookies stay same-origin.
+    volumes: ["./frontend:/app", "frontend_node_modules:/app/node_modules"]
+
+  proxy:
+    image: caddy:2-alpine
+    ports: ["${PROXY_PORT:-8080}:80"]
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    depends_on: [api, frontend]
+
+  stripe:
+    profiles: [stripe]
+    image: stripe/stripe-cli:latest
+    command: ["listen", "--forward-to", "api:8000/api/v1/billing/webhook",
+              "--events", "checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted"]
+    environment:
+      STRIPE_API_KEY: ${STRIPE_SECRET_KEY:-}
+    depends_on: [api]
+
+  adminer:
+    profiles: [tools]
+    image: adminer:latest
+    ports: ["${ADMINER_PORT:-8081}:8080"]
+    depends_on: [db]
+
+volumes:
+  pgdata:
+  redisdata:
+  frontend_node_modules:

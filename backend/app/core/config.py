@@ -1,0 +1,83 @@
+"""Application settings loaded from environment variables / `.env` (Pydantic Settings)."""
+
+from functools import lru_cache
+from typing import Annotated, Literal
+
+from pydantic import field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    app_name: str = "Landed API"
+    app_version: str = "0.1.0"
+    app_env: Literal["development", "test", "staging", "production"] = "development"
+    api_v1_prefix: str = "/api/v1"
+
+    database_url: str = "postgresql+asyncpg://landed:landed@localhost:5432/landed"
+
+    jwt_secret: str = "dev-insecure-change-me-0123456789abcdef"
+    jwt_access_expire_minutes: int = 15
+    jwt_refresh_expire_days: int = 30
+
+    # Redis (rate limiting + refresh-token revocation). Empty = in-process memory (dev/tests only).
+    redis_url: str = ""
+
+    # Refresh-token cookie (D1: same-origin proxy, so SameSite=Lax works).
+    refresh_cookie_name: str = "landed_refresh"
+    refresh_cookie_path: str = "/api/v1/auth"
+    refresh_cookie_secure: bool | None = None  # default: True in production
+
+    # Rate limits (requests per window, per client IP).
+    rate_limit_auth_per_minute: int = 10
+    rate_limit_campus_pass_per_hour: int = 10
+
+    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
+    frontend_url: str = "http://localhost:5173"
+
+    stripe_secret_key: str = ""
+    stripe_webhook_secret: str = ""
+    stripe_plus_price_id: str = ""
+
+    seed_admin_email: str = "admin@example.com"
+    seed_admin_password: str = "change-me-admin"
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _split_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [o.strip() for o in value.split(",") if o.strip()]
+        return value
+
+    @model_validator(mode="after")
+    def _no_default_secrets_in_production(self) -> "Settings":
+        if self.app_env == "production":
+            insecure = [
+                name
+                for name, default in (
+                    ("JWT_SECRET", "dev-insecure-change-me-0123456789abcdef"),
+                    ("SEED_ADMIN_PASSWORD", "change-me-admin"),
+                )
+                if getattr(self, name.lower()) == default
+            ]
+            if len(self.jwt_secret) < 32 and "JWT_SECRET" not in insecure:
+                insecure.append("JWT_SECRET (min 32 chars)")
+            if insecure:
+                raise ValueError(f"Insecure default settings in production: {', '.join(insecure)}")
+        return self
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env == "production"
+
+    @property
+    def cookie_secure(self) -> bool:
+        if self.refresh_cookie_secure is not None:
+            return self.refresh_cookie_secure
+        return self.app_env in ("production", "staging")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

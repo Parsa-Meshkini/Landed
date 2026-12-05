@@ -1,0 +1,89 @@
+name: E2E
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stack:
+    name: Full stack (docker compose) · API journeys · Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PROXY_PORT: "8080"
+      E2E_BASE_URL: http://localhost:8080
+      # The journeys sign up many accounts from one IP; keep limits on but out of the way.
+      RATE_LIMIT_AUTH_PER_MINUTE: "1000"
+      RATE_LIMIT_CAMPUS_PASS_PER_HOUR: "1000"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start stack
+        run: docker compose up -d --build db redis migrate api frontend proxy
+
+      - name: Wait for API through the proxy
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS "$E2E_BASE_URL/api/v1/health"; then echo; exit 0; fi
+            sleep 2
+          done
+          docker compose ps -a; docker compose logs migrate api proxy; exit 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: API journey suite (backend/tests/e2e) against the live stack
+        working-directory: backend
+        run: |
+          pip install "pytest>=8.3" "httpx>=0.28"
+          pytest -q -p no:cacheprovider --noconftest tests/e2e
+
+      - name: Detect Playwright suite
+        id: pw
+        run: echo "present=$([ -f e2e/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for frontend through the proxy
+        if: steps.pw.outputs.present == 'true'
+        run: |
+          for i in $(seq 1 90); do
+            if curl -fsS -o /dev/null "$E2E_BASE_URL/"; then exit 0; fi
+            sleep 2
+          done
+          docker compose logs frontend; exit 1
+
+      - uses: actions/setup-node@v4
+        if: steps.pw.outputs.present == 'true'
+        with:
+          node-version: 22
+
+      - name: Playwright (e2e/)
+        if: steps.pw.outputs.present == 'true'
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+        env:
+          BASE_URL: ${{ env.E2E_BASE_URL }}
+
+      - name: Upload Playwright report
+        if: failure() && steps.pw.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose logs --no-color api migrate proxy frontend | tail -300
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

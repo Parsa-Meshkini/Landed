@@ -1,0 +1,25 @@
+# Same-origin reverse proxy (decision D1).
+# The browser only ever talks to this origin, so the SameSite=Lax refresh cookie works and no
+# cross-site CORS is needed:  /api/*, /docs → FastAPI   ·   everything else → frontend.
+{
+	admin off
+}
+
+:80 {
+	encode zstd gzip
+
+	@api path /api/* /docs /docs/*
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		# Vite dev server in development (HMR websockets pass through).
+		reverse_proxy {$FRONTEND_UPSTREAM:frontend:5173}
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
