@@ -1,0 +1,152 @@
+{
+  "creditPage": {
+    "title": "Credit",
+    "subtitle": "Turn the bills you already pay into a Canadian credit history.",
+    "loading": "Loading your credit builder",
+    "error": "We couldn't load your credit builder.",
+    "retry": "Try again",
+    "bureau": {
+      "label": "How reporting works"
+    },
+    "preview": {
+      "badge": "Preview",
+      "sample": "Sample data",
+      "title": "You're viewing sample data",
+      "body": "This is an example of a phone-bill credit file after three on-time months. It is not your credit.",
+      "cta": "Upgrade to Landed Plus",
+      "campus": "Have a Campus Pass code from orientation? Redeem it in Settings to unlock Plus for free.",
+      "lockedTitle": "Credit-building tools",
+      "locked": "Adding an account and logging payments is included with Landed Plus or a Campus Pass."
+    },
+    "readiness": {
+      "title": "Readiness",
+      "trackLabel": "Credit readiness stages",
+      "current": "Current stage",
+      "tier": {
+        "NO_FILE": "No file",
+        "THIN_FILE": "Thin file",
+        "BUILDING": "Building",
+        "CREDIT_READY": "Credit ready"
+      },
+      "hint": {
+        "NO_FILE": "Nothing is on record yet. Log your first on-time payment to start a file.",
+        "THIN_FILE": "A file has started. Keep paying on time; three reported months moves you to Building.",
+        "BUILDING": "Your history is growing. Six on-time months across two kinds of accounts gets you to Credit ready.",
+        "CREDIT_READY": "Your logged history looks strong. A landlord report can show it."
+      },
+      "range": "Estimated range",
+      "rangeNone": "Not enough history yet",
+      "rangeNote": "An estimate on the 300 to 900 Canadian scale, based only on payments logged here. It is not a real credit score.",
+      "streak": "On-time streak (months)",
+      "months": "Months reported",
+      "rate": "On-time rate"
+    },
+    "trajectory": {
+      "title": "Where you're heading",
+      "caption": "Months since your first logged payment",
+      "yAxis": "Estimated score",
+      "legendActual": "Your logged history",
+      "legendProjected": "Projection if you pay on time every month",
+      "legendBand": "Estimated range",
+      "empty": "The chart appears once you have logged a payment.",
+      "summary": "Estimated score range by month. Latest logged month: {{tier}}. Projected: {{projected}} after 12 months.",
+      "tableCaption": "Credit trajectory by month",
+      "colMonth": "Month",
+      "colTier": "Stage",
+      "colRange": "Estimated range",
+      "colKind": "Type",
+      "kindActual": "Logged",
+      "kindProjected": "Projected",
+      "noRange": "None",
+      "tooltipMonth": "Month {{index}}"
+    },
+    "factors": {
+      "title": "What shapes your readiness",
+      "on_time_streak": "On-time streak (months)",
+      "reported_tradelines": "Kinds of accounts reported",
+      "utilization_health": "Credit line health",
+      "file_age": "File age (months)",
+      "impact": {
+        "positive": "Helping",
+        "neutral": "Neutral",
+        "negative": "Hurting"
+      },
+      "value": {
+        "recentLate": "Recent late payment",
+        "securedGood": "Secured line in good standing",
+        "noRevolving": "No revolving credit line"
+      }
+    },
+    "accounts": {
+      "title": "Your accounts",
+      "emptyTitle": "No accounts yet",
+      "emptyBody": "Add your phone bill or a secured credit-builder plan. Each on-time month you log builds your history.",
+      "addPhone": "Add phone bill",
+      "addSecured": "Add secured credit line",
+      "type": {
+        "PHONE_BILL": "Phone bill",
+        "SECURED_LINE": "Secured credit line"
+      },
+      "securedProvider": "Landed Secured Line",
+      "perMonth": "{{amount}} per month",
+      "billingDay": "Billed on day {{day}}",
+      "active": "Active",
+      "paused": "Paused",
+      "pause": "Pause",
+      "resume": "Resume",
+      "edit": "Edit",
+      "pausedNote": "Paused accounts can't log payments. Resume to continue.",
+      "form": {
+        "titlePhone": "Add your phone bill",
+        "titleSecured": "Add a secured credit-builder line",
+        "titleEdit": "Edit {{name}}",
+        "carrier": "Carrier",
+        "carrierPlaceholder": "Choose your carrier",
+        "monthlyPhone": "Monthly bill (CAD)",
+        "monthlySecured": "Monthly plan",
+        "securedHelp": "Choose between $25 and $100 a month, in $25 steps.",
+        "billingDay": "Billing day (1 to 28)",
+        "save": "Save account",
+        "saveEdit": "Save changes",
+        "cancel": "Cancel",
+        "saving": "Saving"
+      },
+      "saved": "Account saved.",
+      "updated": "Account updated.",
+      "paused_done": "Account paused.",
+      "resumed_done": "Account resumed."
+    },
+    "checkin": {
+      "title": "Monthly check-in",
+      "forMonth": "For {{month}}",
+      "paid": "I paid this month's bill",
+      "late": "I paid it late",
+      "lateHelp": "Late payments count against you. Logging them honestly keeps your estimate accurate.",
+      "logged": "Logged for this month",
+      "statusON_TIME": "On time",
+      "statusLATE": "Late",
+      "statusPENDING": "Pending",
+      "reported": "Reported in simulation",
+      "success": "Payment logged. Your streak and chart are updated.",
+      "successLate": "Late payment logged. Your estimate has been adjusted.",
+      "none": "Add an active account to start your monthly check-ins."
+    },
+    "history": {
+      "title": "Recent payments",
+      "empty": "No payments logged yet."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "PLUS_REQUIRED": "This needs Landed Plus or a Campus Pass.",
+      "UNSUPPORTED_CARRIER": "Choose one of the listed Canadian carriers.",
+      "INVALID_SECURED_AMOUNT": "A secured line must be between $25 and $100 a month.",
+      "PAYMENT_ALREADY_LOGGED": "This month is already logged for that account.",
+      "CREDIT_ACCOUNT_INACTIVE": "This account is paused. Resume it to log payments.",
+      "CREDIT_ACCOUNT_NOT_FOUND": "We couldn't find that account.",
+      "INVALID_PERIOD": "You can't log a payment for a future month.",
+      "VALIDATION_ERROR": "Check the details and try again.",
+      "amount": "Enter a monthly amount greater than zero.",
+      "carrier": "Choose your carrier."
+    }
+  }
+}

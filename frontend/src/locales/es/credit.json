@@ -1,0 +1,152 @@
+{
+  "creditPage": {
+    "title": "Constructor de crédito",
+    "subtitle": "Convierte las facturas que ya pagas en historial de crédito canadiense.",
+    "loading": "Cargando tu constructor de crédito",
+    "error": "No pudimos cargar tu constructor de crédito.",
+    "retry": "Reintentar",
+    "bureau": {
+      "label": "Cómo funciona el reporte"
+    },
+    "preview": {
+      "badge": "Vista previa",
+      "sample": "Datos de ejemplo",
+      "title": "Estás viendo datos de ejemplo",
+      "body": "Este es un ejemplo de un historial con una factura de teléfono tras tres meses pagados a tiempo. No es tu crédito.",
+      "cta": "Mejorar a Landed Plus",
+      "campus": "¿Tienes un código de Campus Pass de la orientación? Canjéalo en Configuración para desbloquear Plus gratis.",
+      "lockedTitle": "Herramientas para crear crédito",
+      "locked": "Añadir una cuenta y registrar pagos está incluido con Landed Plus o un Campus Pass."
+    },
+    "readiness": {
+      "title": "Preparación",
+      "trackLabel": "Etapas de preparación crediticia",
+      "current": "Etapa actual",
+      "tier": {
+        "NO_FILE": "Sin historial",
+        "THIN_FILE": "Historial escaso",
+        "BUILDING": "En construcción",
+        "CREDIT_READY": "Listo para crédito"
+      },
+      "hint": {
+        "NO_FILE": "Aún no hay nada registrado. Registra tu primer pago a tiempo para abrir un historial.",
+        "THIN_FILE": "Ya tienes un historial. Sigue pagando a tiempo; tres meses reportados te llevan a En construcción.",
+        "BUILDING": "Tu historial crece. Seis meses a tiempo con dos tipos de cuentas te llevan a Listo para crédito.",
+        "CREDIT_READY": "Tu historial registrado se ve sólido. Un informe para arrendadores puede mostrarlo."
+      },
+      "range": "Rango estimado",
+      "rangeNone": "Aún no hay suficiente historial",
+      "rangeNote": "Una estimación en la escala canadiense de 300 a 900, basada solo en los pagos registrados aquí. No es una puntuación de crédito real.",
+      "streak": "Racha a tiempo (meses)",
+      "months": "Meses reportados",
+      "rate": "Tasa de pagos a tiempo"
+    },
+    "trajectory": {
+      "title": "Hacia dónde vas",
+      "caption": "Meses desde tu primer pago registrado",
+      "yAxis": "Puntuación estimada",
+      "legendActual": "Tu historial registrado",
+      "legendProjected": "Proyección si pagas a tiempo cada mes",
+      "legendBand": "Rango estimado",
+      "empty": "El gráfico aparece cuando registres un pago.",
+      "summary": "Rango de puntuación estimado por mes. Último mes registrado: {{tier}}. Proyección: {{projected}} a los 12 meses.",
+      "tableCaption": "Trayectoria de crédito por mes",
+      "colMonth": "Mes",
+      "colTier": "Etapa",
+      "colRange": "Rango estimado",
+      "colKind": "Tipo",
+      "kindActual": "Registrado",
+      "kindProjected": "Proyectado",
+      "noRange": "Ninguno",
+      "tooltipMonth": "Mes {{index}}"
+    },
+    "factors": {
+      "title": "Qué influye en tu preparación",
+      "on_time_streak": "Racha a tiempo (meses)",
+      "reported_tradelines": "Tipos de cuentas reportadas",
+      "utilization_health": "Salud de la línea de crédito",
+      "file_age": "Antigüedad del historial (meses)",
+      "impact": {
+        "positive": "Ayuda",
+        "neutral": "Neutral",
+        "negative": "Perjudica"
+      },
+      "value": {
+        "recentLate": "Pago atrasado reciente",
+        "securedGood": "Línea garantizada al día",
+        "noRevolving": "Sin línea de crédito rotativa"
+      }
+    },
+    "accounts": {
+      "title": "Tus cuentas",
+      "emptyTitle": "Aún no hay cuentas",
+      "emptyBody": "Añade tu factura de teléfono o un plan de crédito garantizado. Cada mes a tiempo que registres fortalece tu historial.",
+      "addPhone": "Añadir factura de teléfono",
+      "addSecured": "Añadir línea de crédito garantizada",
+      "type": {
+        "PHONE_BILL": "Factura de teléfono",
+        "SECURED_LINE": "Línea de crédito garantizada"
+      },
+      "securedProvider": "Línea garantizada de Landed",
+      "perMonth": "{{amount}} al mes",
+      "billingDay": "Se factura el día {{day}}",
+      "active": "Activa",
+      "paused": "En pausa",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "edit": "Editar",
+      "pausedNote": "Una cuenta en pausa no puede registrar pagos. Reanúdala para continuar.",
+      "form": {
+        "titlePhone": "Añade tu factura de teléfono",
+        "titleSecured": "Añade una línea garantizada para crear crédito",
+        "titleEdit": "Editar {{name}}",
+        "carrier": "Operador",
+        "carrierPlaceholder": "Elige tu operador",
+        "monthlyPhone": "Factura mensual (CAD)",
+        "monthlySecured": "Plan mensual",
+        "securedHelp": "Elige entre $25 y $100 al mes, en pasos de $25.",
+        "billingDay": "Día de facturación (1 a 28)",
+        "save": "Guardar cuenta",
+        "saveEdit": "Guardar cambios",
+        "cancel": "Cancelar",
+        "saving": "Guardando"
+      },
+      "saved": "Cuenta guardada.",
+      "updated": "Cuenta actualizada.",
+      "paused_done": "Cuenta en pausa.",
+      "resumed_done": "Cuenta reanudada."
+    },
+    "checkin": {
+      "title": "Registro mensual",
+      "forMonth": "Para {{month}}",
+      "paid": "Pagué la factura de este mes",
+      "late": "La pagué con retraso",
+      "lateHelp": "Los pagos atrasados cuentan en tu contra. Registrarlos con honestidad mantiene tu estimación precisa.",
+      "logged": "Registrado este mes",
+      "statusON_TIME": "A tiempo",
+      "statusLATE": "Con retraso",
+      "statusPENDING": "Pendiente",
+      "reported": "Reportado en simulación",
+      "success": "Pago registrado. Tu racha y tu gráfico se actualizaron.",
+      "successLate": "Pago atrasado registrado. Tu estimación se ajustó.",
+      "none": "Añade una cuenta activa para empezar tus registros mensuales."
+    },
+    "history": {
+      "title": "Pagos recientes",
+      "empty": "Aún no hay pagos registrados."
+    },
+    "errors": {
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "PLUS_REQUIRED": "Esto requiere Landed Plus o un Campus Pass.",
+      "UNSUPPORTED_CARRIER": "Elige uno de los operadores canadienses de la lista.",
+      "INVALID_SECURED_AMOUNT": "Una línea garantizada debe costar entre $25 y $100 al mes.",
+      "PAYMENT_ALREADY_LOGGED": "Este mes ya está registrado para esa cuenta.",
+      "CREDIT_ACCOUNT_INACTIVE": "Esta cuenta está en pausa. Reanúdala para registrar pagos.",
+      "CREDIT_ACCOUNT_NOT_FOUND": "No encontramos esa cuenta.",
+      "INVALID_PERIOD": "No puedes registrar un pago de un mes futuro.",
+      "VALIDATION_ERROR": "Revisa los datos e inténtalo de nuevo.",
+      "amount": "Introduce un importe mensual mayor que cero.",
+      "carrier": "Elige tu operador."
+    }
+  }
+}
