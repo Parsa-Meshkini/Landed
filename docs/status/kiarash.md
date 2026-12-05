@@ -11,10 +11,10 @@
 
 | Task ID | Stage | Title | Status | Agent / Sub-Agent | Branch | Updated | Notes / Handoff for Parsa |
 |---------|-------|-------|--------|-------------------|--------|---------|---------------------------|
-| **K-0.1** | 0 | FastAPI scaffold, Pydantic Settings, CORS, Ruff, Pytest, `/api/v1/health`, CI | `TODO` | — | — | — | Ready to start immediately |
-| **K-0.2** | 0 | SQLAlchemy 2.0 async models (15 tables), Alembic migration, DB session | `TODO` | — | — | — | — |
-| **K-0.3** | 0 | Pydantic v2 schemas (`app/schemas/*`) & `export_openapi.py` → `contracts/openapi.json` | `TODO` | — | — | — | Unblocks `P-0.3` TS typegen |
-| **K-0.4** | 0 | Seed script (`app/db/seed.py`): checklist, lessons, campus codes, partners, admin | `TODO` | — | — | — | — |
+| **K-0.1** | 0 | FastAPI scaffold, Pydantic Settings, CORS, Ruff, Pytest, `/api/v1/health`, CI | `IN_PROGRESS` | Kiarash agent (Claude Opus 5.5) | `kiarash/stage-0-foundation` | 2026-12-04 | Ready to start immediately |
+| **K-0.2** | 0 | SQLAlchemy 2.0 async models (15 tables), Alembic migration, DB session | `IN_PROGRESS` | Kiarash agent (Claude Opus 5.5) | `kiarash/stage-0-foundation` | 2026-12-04 | — |
+| **K-0.3** | 0 | Pydantic v2 schemas (`app/schemas/*`) & `export_openapi.py` → `contracts/openapi.json` | `IN_PROGRESS` | Kiarash agent (Claude Opus 5.5) | `kiarash/stage-0-foundation` | 2026-12-04 | Unblocks `P-0.3` TS typegen |
+| **K-0.4** | 0 | Seed script (`app/db/seed.py`): checklist, lessons, campus codes, partners, admin | `IN_PROGRESS` | Kiarash agent (Claude Opus 5.5) | `kiarash/stage-0-foundation` | 2026-12-04 | — |
 | **K-1.1** | 1 | Auth router (JWT + refresh cookie, Argon2, referral code gen, rate limit) | `TODO` | — | — | — | — |
 | **K-1.2** | 1 | Profile & Onboarding API (`GET/PATCH /api/v1/profile`) | `TODO` | — | — | — | — |
 | **K-2.1** | 2 | Checklist API (`GET /api/v1/checklist`, `PATCH /checklist/{item_id}`) | `TODO` | — | — | — | — |
