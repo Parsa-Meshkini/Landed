@@ -1,0 +1,41 @@
+{
+  "referralsPage": {
+    "title": "Referidos",
+    "subtitle": "Invita a tus amigos y gana meses gratis de Plus.",
+    "how": {
+      "title": "Regala un mes, recibe un mes",
+      "body": "Cuando un amigo que invitas se hace miembro Plus o canjea un Campus Pass, los dos recibís 1 mes gratis de Plus."
+    },
+    "loading": "Cargando referidos",
+    "error": "No pudimos cargar tus referidos. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "share": {
+      "codeLabel": "Tu código de referido",
+      "linkLabel": "Tu enlace para compartir",
+      "copyCode": "Copiar código",
+      "copyLink": "Copiar enlace",
+      "copied": "Copiado",
+      "whatsapp": "Compartir por WhatsApp",
+      "newTab": "(se abre en una pestaña nueva)",
+      "message": "Uso Landed para instalarme y construir crédito en Canadá. Regístrate con mi enlace y los dos ganamos un mes gratis de Plus."
+    },
+    "stats": {
+      "label": "Tus totales de referidos",
+      "referred": "Amigos invitados",
+      "qualified": "Se unieron a Plus o Campus",
+      "months": "Meses gratis ganados"
+    },
+    "list": {
+      "title": "Tus referidos",
+      "emptyTitle": "Aún no tienes referidos",
+      "emptyBody": "Comparte tu enlace por WhatsApp. Los amigos que invites aparecerán aquí.",
+      "joined": "Se unió el {{date}}",
+      "reward": "Meses gratis: +{{months}}",
+      "status": {
+        "PENDING": "Pendiente",
+        "QUALIFIED": "Cumplido",
+        "REWARDED": "Premiado"
+      }
+    }
+  }
+}
