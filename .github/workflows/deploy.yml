@@ -1,0 +1,77 @@
+# Deploys to the home server (landed.parsameshkini.com) after CI passes on main.
+# The runner joins Tailscale and SSHes in; port 22 is not exposed to the internet.
+# Same model as the parsa-portfolio deploy workflow, plus: CI gate, exact-SHA deploy, smoke test.
+#
+# Required repo secrets:
+#   TS_AUTHKEY       Tailscale auth key (reusable + ephemeral). Expires after at most 90 days; replace before then.
+#   DEPLOY_USER      SSH user on the server (parsa)
+#   SSH_PRIVATE_KEY  private key whose public half is in that user's ~/.ssh/authorized_keys
+#
+# Server prerequisites (one-time, see deploy/README.md Option C):
+#   ~/Landed cloned, .env.prod filled in, nginx vhost + certbot cert installed,
+#   NOPASSWD sudo for docker, `nginx -t` and `systemctl reload nginx` (/etc/sudoers.d/github-deploy).
+
+name: Deploy Landed
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two deploys at once, and never cancel one halfway through a migration.
+concurrency:
+  group: deploy-landed
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to server
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    env:
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+          hostname: github-deploy-landed
+
+      - name: Deploy over SSH (via Tailscale)
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 100.91.89.6
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: DEPLOY_SHA
+          command_timeout: 25m
+          script_stop: true
+          script: |
+            set -euo pipefail
+            cd /home/parsa/Landed
+            git fetch origin main
+            git checkout -f -B main "$DEPLOY_SHA"
+            echo "Deploying $(git rev-parse --short HEAD): $(git log -1 --format=%s)"
+
+            COMPOSE="sudo docker compose -f docker-compose.prod.yml -f docker-compose.server.yml --env-file .env.prod"
+            $COMPOSE up -d --build --remove-orphans
+
+            sudo nginx -t
+            sudo systemctl reload nginx
+
+            # Smoke test through nginx -> Caddy -> API (checks TLS, routing, Postgres and Redis).
+            for i in $(seq 1 30); do
+              if curl -fsS --resolve landed.parsameshkini.com:443:127.0.0.1 https://landed.parsameshkini.com/api/v1/health; then
+                echo; echo "Healthy."; sudo docker image prune -f >/dev/null; exit 0
+              fi
+              sleep 2
+            done
+            echo "Health check failed; recent logs:"
+            $COMPOSE ps
+            $COMPOSE logs --tail=60 api web migrate
+            exit 1

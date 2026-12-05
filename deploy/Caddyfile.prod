@@ -2,6 +2,12 @@
 {
 	email {$ACME_EMAIL}
 	admin off
+	# Behind a reverse proxy on the same host (Option C): trust its X-Forwarded-* so the API sees
+	# the real client IP (rate limits). Public clients are never in these ranges, so this is a
+	# no-op when Caddy is exposed directly (Option A).
+	servers {
+		trusted_proxies static private_ranges
+	}
 }
 
 {$DOMAIN} {

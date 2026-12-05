@@ -25,6 +25,33 @@ Both options keep **one public origin**: the SPA and `/api/*` are served from th
 Update / redeploy: `git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build`
 (the migrations run again automatically and are idempotent).
 
+## Option C: shared home server behind nginx, auto-deployed from GitHub Actions
+
+Used for `https://landed.parsameshkini.com`. The host already runs nginx on :80/:443 (other sites),
+so Caddy does not get public ports: `docker-compose.server.yml` binds the `web` container to
+`127.0.0.1:3101` over plain HTTP, and host nginx terminates TLS (certbot) and proxies to it.
+
+```
+browser ─TLS─▶ host nginx :443 ─▶ 127.0.0.1:3101 (Caddy: SPA + /api/* proxy) ─▶ api:8000 ─▶ db, redis
+```
+
+**One-time server setup** (done once; the workflow handles every later deploy):
+
+1. DNS: `A landed.parsameshkini.com → <server public IP>`.
+2. `git clone https://github.com/Parsa-Meshkini/Landed.git ~/Landed && cd ~/Landed`
+3. `cp deploy/env.prod.example .env.prod && chmod 600 .env.prod`, then fill it in
+   (`DOMAIN=landed.parsameshkini.com`; generate secrets with `openssl rand -base64 48`).
+4. Install the nginx vhost and certificate: see the header of `deploy/nginx/landed.parsameshkini.com.conf`.
+5. First start: `sudo docker compose -f docker-compose.prod.yml -f docker-compose.server.yml --env-file .env.prod up -d --build`
+6. Sudoers: the deploy user needs NOPASSWD for docker, `nginx -t` and `systemctl reload nginx`.
+
+**CI/CD** (`.github/workflows/deploy.yml`): when the **CI** workflow succeeds on a push to `main`
+(or on manual *Run workflow*), the runner joins Tailscale, SSHes to the server, checks out the exact
+commit CI tested, runs `docker compose ... up -d --build` (migrations run automatically), reloads nginx
+and fails the job unless `https://landed.parsameshkini.com/api/v1/health` returns 200.
+Secrets: `TS_AUTHKEY`, `DEPLOY_USER`, `SSH_PRIVATE_KEY`. Rollback: revert on `main` (CI then redeploys),
+or run the workflow manually, or `git checkout <sha>` and re-run the compose command on the server.
+
 ## Option B: Render
 
 1. Render dashboard → **New → Blueprint** → select the repo. `render.yaml` creates `landed-db`,

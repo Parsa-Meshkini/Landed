@@ -1,0 +1,13 @@
+# Server override for the shared-host deployment (landed.parsameshkini.com).
+# Host nginx already owns :80/:443 and terminates TLS (certbot), so Caddy serves plain HTTP
+# on a loopback-only port and nginx proxies to it. Use together with the prod file:
+#   docker compose -f docker-compose.prod.yml -f docker-compose.server.yml --env-file .env.prod up -d --build
+# See deploy/README.md (Option C) and .github/workflows/deploy.yml.
+
+services:
+  web:
+    environment:
+      # An explicit http:// address makes Caddy skip automatic HTTPS.
+      DOMAIN: http://${DOMAIN:?set DOMAIN}
+    ports: !override
+      - "127.0.0.1:${WEB_HOST_PORT:-3101}:80"
