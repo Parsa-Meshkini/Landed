@@ -4,6 +4,7 @@
 #
 # Required repo secrets:
 #   TS_AUTHKEY       Tailscale auth key (reusable + ephemeral). Expires after at most 90 days; replace before then.
+#   DEPLOY_HOST      The server's Tailscale address (kept out of the repo on purpose)
 #   DEPLOY_USER      SSH user on the server (parsa)
 #   SSH_PRIVATE_KEY  private key whose public half is in that user's ~/.ssh/authorized_keys
 #
@@ -45,7 +46,7 @@ jobs:
       - name: Deploy over SSH (via Tailscale)
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: 100.91.89.6
+          host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           envs: DEPLOY_SHA
