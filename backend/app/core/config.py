@@ -17,9 +17,21 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+asyncpg://landed:landed@localhost:5432/landed"
 
-    jwt_secret: str = "dev-insecure-change-me"
+    jwt_secret: str = "dev-insecure-change-me-0123456789abcdef"
     jwt_access_expire_minutes: int = 15
     jwt_refresh_expire_days: int = 30
+
+    # Redis (rate limiting + refresh-token revocation). Empty = in-process memory (dev/tests only).
+    redis_url: str = ""
+
+    # Refresh-token cookie (D1: same-origin proxy, so SameSite=Lax works).
+    refresh_cookie_name: str = "landed_refresh"
+    refresh_cookie_path: str = "/api/v1/auth"
+    refresh_cookie_secure: bool | None = None  # default: True in production
+
+    # Rate limits (requests per window, per client IP).
+    rate_limit_auth_per_minute: int = 10
+    rate_limit_campus_pass_per_hour: int = 10
 
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     frontend_url: str = "http://localhost:5173"
@@ -44,7 +56,7 @@ class Settings(BaseSettings):
             insecure = [
                 name
                 for name, default in (
-                    ("JWT_SECRET", "dev-insecure-change-me"),
+                    ("JWT_SECRET", "dev-insecure-change-me-0123456789abcdef"),
                     ("SEED_ADMIN_PASSWORD", "change-me-admin"),
                 )
                 if getattr(self, name.lower()) == default
@@ -58,6 +70,12 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def cookie_secure(self) -> bool:
+        if self.refresh_cookie_secure is not None:
+            return self.refresh_cookie_secure
+        return self.app_env in ("production", "staging")
 
 
 @lru_cache

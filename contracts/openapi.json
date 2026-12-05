@@ -33,6 +33,7 @@
           "auth"
         ],
         "summary": "Register",
+        "description": "Create an account. Errors: `EMAIL_TAKEN` (409), `REFERRAL_CODE_INVALID` /\n`CAMPUS_CODE_INVALID` (404), `CAMPUS_CODE_UNAVAILABLE` (409). Sets the refresh cookie.",
         "operationId": "auth_register",
         "requestBody": {
           "content": {
@@ -55,6 +56,26 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Conflict",
             "content": {
@@ -67,16 +88,6 @@
           },
           "429": {
             "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -104,6 +115,7 @@
           "auth"
         ],
         "summary": "Login",
+        "description": "Errors: `INVALID_CREDENTIALS` (401). Sets the refresh cookie.",
         "operationId": "auth_login",
         "requestBody": {
           "content": {
@@ -146,16 +158,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not Implemented",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -175,7 +177,7 @@
           "auth"
         ],
         "summary": "Refresh",
-        "description": "Uses the HttpOnly `refresh_token` cookie; rotates it.",
+        "description": "Uses the HttpOnly refresh cookie (no body) and rotates it.\nErrors: `INVALID_REFRESH_TOKEN` (401).",
         "operationId": "auth_refresh",
         "responses": {
           "200": {
@@ -198,8 +200,8 @@
               }
             }
           },
-          "501": {
-            "description": "Not Implemented",
+          "429": {
+            "description": "Too Many Requests",
             "content": {
               "application/json": {
                 "schema": {
@@ -217,20 +219,11 @@
           "auth"
         ],
         "summary": "Logout",
+        "description": "Revokes the refresh token and clears the cookie. Works with or without a session.",
         "operationId": "auth_logout",
         "responses": {
           "204": {
             "description": "Successful Response"
-          },
-          "501": {
-            "description": "Not Implemented",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       }
@@ -248,23 +241,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserPublic"
+                  "$ref": "#/components/schemas/User"
                 }
               }
             }
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -294,23 +277,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProfileResponse"
+                  "$ref": "#/components/schemas/User"
                 }
               }
             }
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -331,6 +304,7 @@
           "profile"
         ],
         "summary": "Update Profile",
+        "description": "Partial update for the onboarding wizard. Optional `campus_code` / `referral_code`\nerrors: `CAMPUS_CODE_INVALID`/`REFERRAL_CODE_INVALID` (404), `CAMPUS_CODE_UNAVAILABLE`/\n`CAMPUS_PASS_ALREADY_USED`/`ALREADY_REFERRED` (409), `REFERRAL_SELF` (400).",
         "operationId": "profile_update_profile",
         "requestBody": {
           "content": {
@@ -348,7 +322,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProfileResponse"
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -375,16 +359,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -431,16 +405,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -522,16 +486,6 @@
             },
             "description": "Unauthorized"
           },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -565,16 +519,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -644,16 +588,6 @@
               }
             },
             "description": "Unauthorized"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           },
           "422": {
             "description": "Validation Error",
@@ -732,16 +666,6 @@
             },
             "description": "Unauthorized"
           },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -776,16 +700,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -842,16 +756,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -953,16 +857,6 @@
             },
             "description": "Unauthorized"
           },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1044,16 +938,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not Implemented",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1109,16 +993,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not Implemented",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         },
         "security": [
@@ -1166,16 +1040,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -1263,16 +1127,6 @@
             },
             "description": "Unauthorized"
           },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1345,16 +1199,6 @@
             },
             "description": "Unauthorized"
           },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1407,16 +1251,6 @@
               }
             },
             "description": "Not Found"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           },
           "422": {
             "description": "Validation Error",
@@ -1488,16 +1322,6 @@
             },
             "description": "Unauthorized"
           },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1551,16 +1375,6 @@
               }
             },
             "description": "Unauthorized"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
           },
           "422": {
             "description": "Validation Error",
@@ -1623,16 +1437,6 @@
             },
             "description": "Unauthorized"
           },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1676,16 +1480,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -1739,16 +1533,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not Implemented",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         },
         "security": [
@@ -1779,16 +1563,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -1868,16 +1642,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not Implemented",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1923,16 +1687,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not Implemented",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         },
         "security": [
@@ -1962,16 +1716,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -2043,16 +1787,6 @@
             },
             "description": "Unauthorized"
           },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not Implemented"
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2086,16 +1820,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -2140,16 +1864,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -2203,16 +1917,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not Implemented",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         },
         "security": [
@@ -2236,16 +1940,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -2292,16 +1986,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Not Implemented",
             "content": {
               "application/json": {
                 "schema": {
@@ -3067,36 +2751,35 @@
           "readiness_tier": {
             "$ref": "#/components/schemas/ReadinessTier"
           },
-          "score_low": {
+          "score_range": {
             "anyOf": [
               {
-                "type": "integer"
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Score Low",
-            "description": "Estimated score range on the 300–900 scale"
+            "title": "Score Range",
+            "description": "Estimated [low, high] score on the 300–900 scale; null with no file"
           },
-          "score_high": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Score High"
-          },
-          "on_time_streak": {
+          "on_time_streak_months": {
             "type": "integer",
-            "title": "On Time Streak"
+            "title": "On Time Streak Months"
           },
-          "months_reported": {
+          "reported_months": {
             "type": "integer",
-            "title": "Months Reported"
+            "title": "Reported Months"
           },
           "on_time_rate": {
             "type": "number",
@@ -3143,10 +2826,9 @@
           "is_plus",
           "preview",
           "readiness_tier",
-          "score_low",
-          "score_high",
-          "on_time_streak",
-          "months_reported",
+          "score_range",
+          "on_time_streak_months",
+          "reported_months",
           "on_time_rate",
           "accounts",
           "recent_payments",
@@ -3974,6 +3656,7 @@
         "properties": {
           "tier": {
             "$ref": "#/components/schemas/SubscriptionTier",
+            "description": "Effective tier (an expired trial reads as FREE)",
             "default": "FREE"
           },
           "status": {
@@ -3996,6 +3679,11 @@
             "type": "boolean",
             "title": "Is Plus",
             "description": "True for an active PLUS or CAMPUS_PASS plan",
+            "default": false
+          },
+          "cancel_at_period_end": {
+            "type": "boolean",
+            "title": "Cancel At Period End",
             "default": false
           }
         },
@@ -4024,7 +3712,7 @@
             "title": "Exported At"
           },
           "profile": {
-            "$ref": "#/components/schemas/ProfileResponse"
+            "$ref": "#/components/schemas/User"
           },
           "plan": {
             "$ref": "#/components/schemas/PlanSummary"
@@ -4107,83 +3795,6 @@
         "title": "PrivacyExport",
         "description": "PIPEDA right-of-access archive of everything Landed stores about the user."
       },
-      "ProfileResponse": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "email": {
-            "type": "string",
-            "format": "email",
-            "title": "Email"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "locale": {
-            "$ref": "#/components/schemas/Locale"
-          },
-          "newcomer_status": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/NewcomerStatus"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "arrival_stage": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ArrivalStage"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "city": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "City"
-          },
-          "onboarding_done": {
-            "type": "boolean",
-            "title": "Onboarding Done"
-          },
-          "referral_code": {
-            "type": "string",
-            "title": "Referral Code"
-          },
-          "plan": {
-            "$ref": "#/components/schemas/PlanSummary"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "email",
-          "name",
-          "locale",
-          "newcomer_status",
-          "arrival_stage",
-          "city",
-          "onboarding_done",
-          "referral_code",
-          "plan"
-        ],
-        "title": "ProfileResponse"
-      },
       "ProfileUpdate": {
         "properties": {
           "name": {
@@ -4263,12 +3874,25 @@
               }
             ],
             "title": "Campus Code",
-            "description": "Optional Campus Pass code"
+            "description": "Redeem a Campus Pass code"
+          },
+          "referral_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referral Code",
+            "description": "Attach a friend's referral code (once)"
           }
         },
         "type": "object",
         "title": "ProfileUpdate",
-        "description": "Partial update used by the 4-step onboarding wizard and settings page."
+        "description": "Partial update used by the 4-step onboarding wizard and the settings page."
       },
       "QuizOption": {
         "properties": {
@@ -4799,7 +4423,7 @@
             "description": "Access token lifetime in seconds"
           },
           "user": {
-            "$ref": "#/components/schemas/UserPublic"
+            "$ref": "#/components/schemas/User"
           }
         },
         "type": "object",
@@ -4809,7 +4433,7 @@
           "user"
         ],
         "title": "TokenResponse",
-        "description": "Access token in the body; refresh token is set as an HttpOnly cookie."
+        "description": "Access token in the body; the refresh token is set as an HttpOnly cookie."
       },
       "TrajectoryPoint": {
         "properties": {
@@ -4826,27 +4450,26 @@
           "tier": {
             "$ref": "#/components/schemas/ReadinessTier"
           },
-          "score_low": {
+          "score_range": {
             "anyOf": [
               {
-                "type": "integer"
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Score Low"
-          },
-          "score_high": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Score High"
+            "title": "Score Range"
           },
           "projected": {
             "type": "boolean",
@@ -4859,13 +4482,12 @@
           "month_index",
           "period_month",
           "tier",
-          "score_low",
-          "score_high",
+          "score_range",
           "projected"
         ],
         "title": "TrajectoryPoint"
       },
-      "UserPublic": {
+      "User": {
         "properties": {
           "id": {
             "type": "string",
@@ -4887,6 +4509,37 @@
           "locale": {
             "$ref": "#/components/schemas/Locale"
           },
+          "newcomer_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NewcomerStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "arrival_stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArrivalStage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
           "onboarding_done": {
             "type": "boolean",
             "title": "Onboarding Done"
@@ -4895,8 +4548,17 @@
             "type": "string",
             "title": "Referral Code"
           },
+          "tier": {
+            "$ref": "#/components/schemas/SubscriptionTier",
+            "description": "Shortcut for plan.tier, for UI gating"
+          },
           "plan": {
             "$ref": "#/components/schemas/PlanSummary"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
           }
         },
         "type": "object",
@@ -4906,11 +4568,17 @@
           "name",
           "role",
           "locale",
+          "newcomer_status",
+          "arrival_stage",
+          "city",
           "onboarding_done",
           "referral_code",
-          "plan"
+          "tier",
+          "plan",
+          "created_at"
         ],
-        "title": "UserPublic"
+        "title": "User",
+        "description": "Returned by /auth/me, /profile, register, login and refresh."
       },
       "ValidationError": {
         "title": "ValidationError",

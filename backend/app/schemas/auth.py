@@ -4,26 +4,43 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
-from app.models.enums import Locale, Role, SubscriptionStatus, SubscriptionTier
+from app.models.enums import (
+    ArrivalStage,
+    Locale,
+    NewcomerStatus,
+    Role,
+    SubscriptionStatus,
+    SubscriptionTier,
+)
 from app.schemas.common import APIModel
 
 
 class PlanSummary(APIModel):
-    tier: SubscriptionTier = SubscriptionTier.FREE
+    tier: SubscriptionTier = Field(
+        SubscriptionTier.FREE, description="Effective tier (an expired trial reads as FREE)"
+    )
     status: SubscriptionStatus = SubscriptionStatus.ACTIVE
     current_period_end: datetime | None = None
     is_plus: bool = Field(False, description="True for an active PLUS or CAMPUS_PASS plan")
+    cancel_at_period_end: bool = False
 
 
-class UserPublic(APIModel):
+class User(APIModel):
+    """Returned by /auth/me, /profile, register, login and refresh."""
+
     id: uuid.UUID
     email: EmailStr
     name: str
     role: Role
     locale: Locale
+    newcomer_status: NewcomerStatus | None
+    arrival_stage: ArrivalStage | None
+    city: str | None
     onboarding_done: bool
     referral_code: str
+    tier: SubscriptionTier = Field(description="Shortcut for plan.tier, for UI gating")
     plan: PlanSummary
+    created_at: datetime
 
 
 class RegisterRequest(BaseModel):
@@ -41,9 +58,9 @@ class LoginRequest(BaseModel):
 
 
 class TokenResponse(BaseModel):
-    """Access token in the body; refresh token is set as an HttpOnly cookie."""
+    """Access token in the body; the refresh token is set as an HttpOnly cookie."""
 
     access_token: str
     token_type: Literal["bearer"] = "bearer"
     expires_in: int = Field(description="Access token lifetime in seconds")
-    user: UserPublic
+    user: User

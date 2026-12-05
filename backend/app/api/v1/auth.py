@@ -1,0 +1,62 @@
+"""Auth (K-1.1): register, login, refresh (rotating HttpOnly cookie), logout, me."""
+
+from fastapi import APIRouter, Depends, Request, Response, status
+
+from app.api.deps import DB, CurrentUser
+from app.api.responses import AUTHED, ERR
+from app.core.config import get_settings
+from app.core.rate_limit import rate_limit
+from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, User
+from app.services import auth_service, plans
+
+router = APIRouter(prefix="/auth", tags=["auth"])
+
+_auth_limit = rate_limit("auth", lambda: get_settings().rate_limit_auth_per_minute, 60)
+_refresh_limit = rate_limit("refresh", lambda: get_settings().rate_limit_auth_per_minute * 3, 60)
+
+
+def _cookie(request: Request) -> str | None:
+    return request.cookies.get(get_settings().refresh_cookie_name)
+
+
+@router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED,
+             dependencies=[Depends(_auth_limit)],
+             responses={400: ERR, 404: ERR, 409: ERR, 429: ERR})
+async def register(body: RegisterRequest, response: Response, db: DB) -> TokenResponse:
+    """Create an account. Errors: `EMAIL_TAKEN` (409), `REFERRAL_CODE_INVALID` /
+    `CAMPUS_CODE_INVALID` (404), `CAMPUS_CODE_UNAVAILABLE` (409). Sets the refresh cookie."""
+    user = await auth_service.register(db, body)
+    return await auth_service.issue_session(db, user, response)
+
+
+@router.post("/login", response_model=TokenResponse, dependencies=[Depends(_auth_limit)],
+             responses={401: ERR, 429: ERR})
+async def login(body: LoginRequest, response: Response, db: DB) -> TokenResponse:
+    """Errors: `INVALID_CREDENTIALS` (401). Sets the refresh cookie."""
+    user = await auth_service.authenticate(db, body.email, body.password)
+    return await auth_service.issue_session(db, user, response)
+
+
+@router.post("/refresh", response_model=TokenResponse, dependencies=[Depends(_refresh_limit)],
+             responses={401: ERR, 429: ERR})
+async def refresh(request: Request, response: Response, db: DB) -> TokenResponse:
+    """Uses the HttpOnly refresh cookie (no body) and rotates it.
+    Errors: `INVALID_REFRESH_TOKEN` (401)."""
+    user = await auth_service.rotate_refresh(db, _cookie(request))
+    result = await auth_service.issue_session(db, user, response)
+    await db.commit()
+    return result
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout(request: Request) -> Response:
+    """Revokes the refresh token and clears the cookie. Works with or without a session."""
+    await auth_service.logout(_cookie(request))
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    auth_service.clear_refresh_cookie(response)
+    return response
+
+
+@router.get("/me", response_model=User, responses=AUTHED)
+async def me(user: CurrentUser, db: DB) -> User:
+    return await plans.user_out(db, user)

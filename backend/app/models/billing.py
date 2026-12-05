@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, CreatedAtMixin, UUIDPkMixin
@@ -39,6 +39,9 @@ class Subscription(UUIDPkMixin, CreatedAtMixin, Base):
         ForeignKey("campus_codes.id", ondelete="SET NULL")
     )
     current_period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cancel_at_period_end: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false()
+    )
 
     user: Mapped["User"] = relationship(back_populates="subscription")  # noqa: F821
     campus_code: Mapped[CampusCode | None] = relationship()

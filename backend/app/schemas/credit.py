@@ -56,8 +56,7 @@ class TrajectoryPoint(BaseModel):
     month_index: int = Field(ge=0, description="Months since the first tracked payment")
     period_month: str
     tier: ReadinessTier
-    score_low: int | None
-    score_high: int | None
+    score_range: tuple[int, int] | None
     projected: bool = Field(description="True for future months (projection)")
 
 
@@ -72,10 +71,11 @@ class CreditOverview(BaseModel):
     is_plus: bool
     preview: bool = Field(description="True when a Free user sees sample data (read-only)")
     readiness_tier: ReadinessTier
-    score_low: int | None = Field(description="Estimated score range on the 300–900 scale")
-    score_high: int | None
-    on_time_streak: int
-    months_reported: int
+    score_range: tuple[int, int] | None = Field(
+        description="Estimated [low, high] score on the 300–900 scale; null with no file"
+    )
+    on_time_streak_months: int
+    reported_months: int
     on_time_rate: float = Field(ge=0, le=1)
     accounts: list[CreditAccountOut]
     recent_payments: list[CreditPaymentOut]
