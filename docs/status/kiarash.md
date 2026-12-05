@@ -47,3 +47,15 @@
 - **Demo admin:** `admin@landed.local`, password set by `SEED_ADMIN_PASSWORD` in `.env`.
 - **Partner offers are fictional demo brands** (e.g. "Northstar Bank (Demo)") with `example.com` URLs until real partner contracts exist.
 - **Health response:** `{status: "ok"|"degraded", version, environment, database: "ok"|"unavailable"}` (always HTTP 200).
+
+---
+
+## Open Decisions (need owner sign-off before the listed task starts)
+
+| # | Blocks | Question | Kiarash-agent recommendation |
+|---|--------|----------|------------------------------|
+| D1 | `K-1.1` | Frontend (Vercel) and API (Render) are different sites, so a `SameSite=Lax` refresh cookie will not be sent on cross-site `fetch`. | Vercel rewrite `/api/*` → backend (same-origin, no CORS, Lax cookie works). Alternatives: shared custom domain, or `SameSite=None` + CSRF token. |
+| D2 | `K-3.2` | Spec mentions "receipt upload" for payment check-ins; no upload endpoint is planned. | Defer; check-in stays a button. |
+| D3 | `K-4.3` | When does a referral "activate" (earn the free month)? | When the referee becomes a paying Plus user (or redeems Campus Pass). |
+| D4 | `K-4.3` | Campus Pass "converts to Plus after 90 days" but no card is on file. | Revert to `FREE` at trial end and prompt upgrade. |
+| D5 | `K-6.2` | `/health` returns 200 with `status: "degraded"` when the DB is down, so platform health checks won't catch an outage. | Return 503 when the DB is unavailable. |
