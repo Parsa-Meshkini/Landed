@@ -1,0 +1,25 @@
+{
+  "checklistPage": {
+    "subtitle": "Vos 90 premiers jours au Canada, dans l'ordre qui vous évite le plus de problèmes.",
+    "overall": "Progression globale",
+    "overallCount": "{{completed}} sur {{total}} terminées",
+    "count": "{{completed}}/{{total}}",
+    "stepperLabel": "Étapes",
+    "loading": "Chargement de votre liste",
+    "error": "Impossible de charger votre liste. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "empty": "Votre liste est vide pour le moment.",
+    "milestoneEmpty": "Rien dans cette étape ne correspond à votre situation.",
+    "allDone": "Tout est terminé sur votre liste.",
+    "saveError": "Nous n'avons pas pu enregistrer ce changement; il a été annulé. Veuillez réessayer.",
+    "dismiss": "Fermer",
+    "minutes": "{{count}} min",
+    "whyTitle": "Pourquoi cet ordre compte",
+    "openLesson": "Lire la leçon",
+    "partner": {
+      "BANK": "Comparer les banques",
+      "TELECOM": "Comparer les forfaits mobiles",
+      "LANDLORD": "Trouver de l'aide pour se loger"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "checklistPage": {
+    "subtitle": "Your first 90 days in Canada, in the order that saves you the most trouble.",
+    "overall": "Overall progress",
+    "overallCount": "{{completed}} of {{total}} done",
+    "count": "{{completed}}/{{total}}",
+    "stepperLabel": "Milestones",
+    "loading": "Loading your checklist",
+    "error": "We could not load your checklist. Check your connection and try again.",
+    "retry": "Retry",
+    "empty": "Your checklist is empty for now.",
+    "milestoneEmpty": "Nothing in this step applies to your situation.",
+    "allDone": "Everything on your list is done.",
+    "saveError": "We could not save that change, so it was undone. Please try again.",
+    "dismiss": "Dismiss",
+    "minutes": "{{count}} min",
+    "whyTitle": "Why this order matters",
+    "openLesson": "Read the lesson",
+    "partner": {
+      "BANK": "Compare banks",
+      "TELECOM": "Compare phone plans",
+      "LANDLORD": "Find rental help"
+    }
+  }
+}
