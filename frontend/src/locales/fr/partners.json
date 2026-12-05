@@ -1,0 +1,35 @@
+{
+  "partnersPage": {
+    "title": "Partenaires",
+    "subtitle": "Banques, opérateurs mobiles et fournisseurs de logement adaptés aux nouveaux arrivants au Canada.",
+    "disclosure": {
+      "title": "Landed est indépendant des banques",
+      "body": "Nous affichons ces offres parce qu'elles conviennent aux nouveaux arrivants. Les partenaires sponsorisés versent des frais de recommandation à Landed lorsque vous vous inscrivez. Cela ne change ni votre crédit ni votre liste de tâches, et vous restez libre de choisir n'importe quel fournisseur.",
+      "demo": "Les noms affichés ici sont des marques de démonstration fictives avec des liens example.com."
+    },
+    "privacy": {
+      "note": "Les clics sont comptés de façon anonyme, sauf si vous autorisez les statistiques ou les offres de partenaires.",
+      "link": "Gérer la confidentialité"
+    },
+    "tabs": {
+      "label": "Filtrer par catégorie",
+      "ALL": "Tout",
+      "BANK": "Banques",
+      "TELECOM": "Télécoms",
+      "LANDLORD": "Propriétaires et logement"
+    },
+    "offer": {
+      "sponsored": "Partenaire sponsorisé",
+      "featured": "À la une",
+      "visit": "Voir l'offre",
+      "visitFor": "Voir l'offre de {{name}}",
+      "opening": "Ouverture",
+      "newTab": "s'ouvre dans un nouvel onglet",
+      "clickError": "Nous n'avons pas pu enregistrer cette visite, mais l'offre s'est bien ouverte."
+    },
+    "loading": "Chargement des partenaires",
+    "error": "Impossible de charger les partenaires. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "empty": "Aucune offre dans cette catégorie pour le moment. Revenez bientôt."
+  }
+}
