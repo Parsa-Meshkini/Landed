@@ -111,14 +111,26 @@ let loading: Promise<GoogleMapsLib> | null = null
 export function loadGoogleMaps(): Promise<GoogleMapsLib> {
   const key = getMapsKey()
   if (!key) return Promise.reject(new Error('NO_KEY'))
-  if (window.google?.maps) return Promise.resolve(window.google)
+  if (window.google?.maps?.importLibrary) return Promise.resolve(window.google)
   if (loading) return loading
   loading = new Promise<GoogleMapsLib>((resolve, reject) => {
+    const cbName = `__landedMapsInit_${Date.now()}`
+    const w = window as unknown as Record<string, unknown>
+    const cleanup = () => {
+      delete w[cbName]
+    }
+    w[cbName] = () => {
+      cleanup()
+      if (window.google?.maps?.importLibrary) resolve(window.google)
+      else reject(new Error('MAPS_LOAD'))
+    }
     const s = document.createElement('script')
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&loading=async&v=weekly`
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&loading=async&v=weekly&callback=${cbName}`
     s.async = true
-    s.onload = () => (window.google?.maps ? resolve(window.google) : reject(new Error('MAPS_LOAD')))
-    s.onerror = () => reject(new Error('MAPS_LOAD'))
+    s.onerror = () => {
+      cleanup()
+      reject(new Error('MAPS_LOAD'))
+    }
     document.head.appendChild(s)
   }).catch((e: unknown) => {
     loading = null
@@ -163,7 +175,11 @@ export async function searchNearby(query: string, center: LatLng): Promise<Place
 export async function geocodeAddress(text: string): Promise<LatLng | null> {
   const g = await loadGoogleMaps()
   const { Geocoder } = await g.maps.importLibrary('geocoding')
-  const { results } = await new Geocoder().geocode({ address: text, region: 'ca' })
+  const trimmed = text.trim()
+  // Normalize space-free Canadian postal codes (e.g. "M3J1P3" -> "M3J 1P3, Canada").
+  const caPostal = /^([A-Za-z]\d[A-Za-z])\s?(\d[A-Za-z]\d)$/.exec(trimmed)
+  const address = caPostal ? `${caPostal[1].toUpperCase()} ${caPostal[2].toUpperCase()}, Canada` : trimmed
+  const { results } = await new Geocoder().geocode({ address, region: 'ca' })
   const loc = results[0]?.geometry.location
   return loc ? { lat: loc.lat(), lng: loc.lng() } : null
 }
