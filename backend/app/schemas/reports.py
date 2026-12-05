@@ -32,6 +32,7 @@ class ReportSnapshot(BaseModel):
     total_payments: int
     on_time_rate: float
     accounts: list[ReportAccountLine]
+    on_time_streak_months: int = 0
 
 
 class LandlordReportOut(APIModel):
