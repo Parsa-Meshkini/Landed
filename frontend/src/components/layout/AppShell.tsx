@@ -1,14 +1,39 @@
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Suspense } from 'react'
 import { Outlet } from 'react-router'
+import { cn } from '@/lib/utils'
 import { Footer } from './Footer'
 import { MobileNav } from './MobileNav'
 import { RouteFallback } from './RouteFallback'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 
+const STORAGE_KEY = 'landed:sidebar-collapsed'
+
+function readInitialCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
 export function AppShell() {
   const { t } = useTranslation()
+  const [collapsed, setCollapsed] = useState(readInitialCollapsed)
+
+  function toggleSidebar() {
+    setCollapsed((prev) => {
+      const next = !prev
+      try {
+        window.localStorage.setItem(STORAGE_KEY, String(next))
+      } catch {
+        // Ignore storage errors in private browsing.
+      }
+      return next
+    })
+  }
+
   return (
     <div className="min-h-dvh bg-background">
       <a
@@ -17,13 +42,18 @@ export function AppShell() {
       >
         {t('shell.skipToContent')}
       </a>
-      <Sidebar />
-      <div className="flex min-h-dvh flex-col md:ps-60">
+      <Sidebar collapsed={collapsed} onToggle={toggleSidebar} />
+      <div
+        className={cn(
+          'flex min-h-dvh flex-col transition-[padding] duration-200',
+          collapsed ? 'md:ps-[4.5rem]' : 'md:ps-60',
+        )}
+      >
         <Topbar />
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-4xl flex-1 px-4 pb-12 pt-8 md:px-8 md:pb-16 md:pt-10"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-8 md:px-8 md:pb-16 md:pt-10"
         >
           <Suspense fallback={<RouteFallback />}>
             <Outlet />
