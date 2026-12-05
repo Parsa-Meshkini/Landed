@@ -15,6 +15,7 @@ import { SignupPage } from '@/pages/auth/SignupPage'
 const ChecklistPage = lazy(() => import('@/pages/app/ChecklistPage').then((m) => ({ default: m.ChecklistPage })))
 const LearnPage = lazy(() => import('@/pages/app/LearnPage').then((m) => ({ default: m.LearnPage })))
 const LessonDetailPage = lazy(() => import('@/pages/app/LessonDetailPage').then((m) => ({ default: m.LessonDetailPage })))
+const RichLessonPage = lazy(() => import('@/pages/app/RichLessonPage').then((m) => ({ default: m.RichLessonPage })))
 const CreditPage = lazy(() => import('@/pages/app/CreditPage').then((m) => ({ default: m.CreditPage })))
 const ReportsPage = lazy(() => import('@/pages/app/ReportsPage').then((m) => ({ default: m.ReportsPage })))
 const BudgetPage = lazy(() => import('@/pages/app/BudgetPage').then((m) => ({ default: m.BudgetPage })))
@@ -56,6 +57,7 @@ export default function App() {
                   <Route path="/dashboard" element={<DashboardPage />} />
                   <Route path="/checklist" element={<ChecklistPage />} />
                   <Route path="/learn" element={<LearnPage />} />
+                  <Route path="/learn/guide/:slug" element={<RichLessonPage />} />
                   <Route path="/learn/:slug" element={<LessonDetailPage />} />
                   <Route path="/credit" element={<CreditPage />} />
                   <Route path="/reports" element={<ReportsPage />} />

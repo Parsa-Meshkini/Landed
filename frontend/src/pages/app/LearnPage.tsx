@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { ModuleSection } from '@/components/learn/ModuleSection'
 import { ErrorPanel, HubSkeleton } from '@/components/learn/Skeletons'
 import { Button } from '@/components/ui/button'
+import { GuidedLessons } from '@/components/rich-lessons/GuidedLessons'
 import { lessonCount, nextLesson, useLessons } from '@/hooks/useLessons'
 
 export function LearnPage() {
@@ -73,6 +74,8 @@ export function LearnPage() {
           ))}
         </>
       )}
+
+      <GuidedLessons />
     </div>
   )
 }
