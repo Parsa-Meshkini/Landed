@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { MOBILE_PRIMARY_COUNT, visibleNavItems } from './nav-items'
 
 const TAB_CLASS =
-  'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 px-1 text-xs leading-tight'
+  'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 px-1 text-xs leading-tight [@media(max-height:500px)]:min-h-11 [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:gap-1.5'
 
 export function MobileNav() {
   const { t } = useTranslation()

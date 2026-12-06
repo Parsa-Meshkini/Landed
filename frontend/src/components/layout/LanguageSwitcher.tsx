@@ -21,7 +21,7 @@ export function LanguageSwitcher({ className, compact = false }: LanguageSwitche
         aria-hidden
         className={cn(
           'pointer-events-none absolute text-muted-foreground',
-          compact ? 'start-2 size-3.5' : 'start-3 size-4',
+          compact ? 'start-2 size-3.5 max-sm:start-3.5 max-sm:size-4' : 'start-3 size-4',
         )}
       />
       <select
@@ -30,8 +30,9 @@ export function LanguageSwitcher({ className, compact = false }: LanguageSwitche
         className={cn(
           'appearance-none rounded-md transition-colors',
           compact
-            ? 'h-8 border border-transparent bg-transparent pe-6 ps-7 text-xs text-muted-foreground hover:bg-muted/60 hover:text-foreground'
-            : 'h-11 border border-input bg-card pe-9 ps-9 text-sm',
+            ? // Phones: a 44px globe button (the native picker still lists every language). Touch: 16px text so iOS Safari does not zoom in on tap.
+              'h-8 border border-transparent bg-transparent pe-6 ps-7 text-xs text-muted-foreground hover:bg-muted/60 hover:text-foreground pointer-coarse:h-11 pointer-coarse:text-base max-sm:h-11 max-sm:w-11 max-sm:px-0 max-sm:text-base max-sm:text-transparent [&>option]:text-foreground'
+            : 'h-11 border border-input bg-card pe-9 ps-9 text-sm pointer-coarse:text-base',
         )}
       >
         {SUPPORTED_LOCALES.map((locale) => (
@@ -44,7 +45,7 @@ export function LanguageSwitcher({ className, compact = false }: LanguageSwitche
         aria-hidden
         className={cn(
           'pointer-events-none absolute text-muted-foreground',
-          compact ? 'end-1.5 size-3.5' : 'end-3 size-4',
+          compact ? 'end-1.5 size-3.5 max-sm:hidden' : 'end-3 size-4',
         )}
       />
     </label>

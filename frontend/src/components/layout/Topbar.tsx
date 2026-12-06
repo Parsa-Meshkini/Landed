@@ -50,7 +50,7 @@ export function Topbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex min-h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-border/50 bg-card/85 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md sm:gap-3 md:px-8">
+    <header className="sticky top-0 z-20 [@media(max-height:500px)]:static flex min-h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-border/50 bg-card/85 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md sm:gap-3 md:px-8">
       {/* Left zone: sole ownership for page title (desktop) or brand (mobile) */}
       <div className="flex shrink-0 items-center">
         <Wordmark className="lg:hidden" />
@@ -68,7 +68,7 @@ export function Topbar() {
             <Link
               to="/settings"
               title={t('settings.plan.title', { defaultValue: 'Manage plan or redeem Campus Pass' })}
-              className="rounded-md transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative rounded-md transition-opacity after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <PlanBadge tier={user.tier} />
             </Link>
@@ -80,7 +80,7 @@ export function Topbar() {
                 aria-expanded={menuOpen}
                 aria-label={user.name}
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2 rounded-full border border-border/60 bg-background/80 py-1 pe-2.5 ps-1 transition-colors hover:bg-muted/60"
+                className="relative flex items-center gap-2 rounded-full border border-border/60 after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] bg-background/80 py-1 pe-2.5 ps-1 transition-colors hover:bg-muted/60"
               >
                 <span
                   aria-hidden

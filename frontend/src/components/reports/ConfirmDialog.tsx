@@ -46,14 +46,14 @@ export function ConfirmDialog({ title, body, confirmLabel, cancelLabel, busy, er
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-4" onKeyDown={onKeyDown}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-navy/50 p-4" onKeyDown={onKeyDown}>
       <div
         ref={panel}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={bodyId}
-        className="w-full max-w-md rounded-lg border bg-card p-6"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-lg border bg-card p-6"
       >
         <h2 id={titleId} className="text-xl font-semibold">{title}</h2>
         <p id={bodyId} className="mt-2 text-sm text-muted-foreground">{body}</p>
