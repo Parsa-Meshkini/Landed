@@ -57,7 +57,8 @@ describe('BudgetPage', () => {
     expect(screen.getByTestId('chart-empty')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Rent' }))
     expect(screen.getByLabelText(/Note/)).toHaveValue('Monthly rent')
-    await user.type(screen.getByLabelText('Amount (CAD)'), '1100')
+    // The quick-add button fills in the typical amount (#31): no typing needed.
+    expect(screen.getByLabelText('Amount (CAD)')).toHaveValue('1100')
     await user.click(screen.getByRole('button', { name: 'Add entry' }))
     await waitFor(() => expect(screen.getByTestId('summary-expenses')).toHaveTextContent('$1,100.00'))
     expect(screen.getByTestId('chart-total')).toHaveTextContent('$1,100.00')

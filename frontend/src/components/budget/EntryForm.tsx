@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,10 +20,17 @@ export function EntryForm({ month }: { month: string }) {
   const [category, setCategory] = useState<BudgetCategory>('RENT')
   const [amount, setAmount] = useState('')
   const [label, setLabel] = useState('')
-  const [placeholder, setPlaceholder] = useState('0.00')
+  // Bumped by a quick-add button so the prefilled amount is selected and can be overwritten by typing.
+  const [presetTick, setPresetTick] = useState(0)
   const [amountError, setAmountError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+
+  useEffect(() => {
+    if (presetTick === 0) return
+    amountRef.current?.focus()
+    amountRef.current?.select()
+  }, [presetTick])
 
   const categories = type === 'INCOME' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES
 
@@ -38,9 +45,10 @@ export function EntryForm({ month }: { month: string }) {
     setType('EXPENSE')
     setCategory(preset.category)
     setLabel(t(`budgetPage.presets.${id}.label`))
-    setPlaceholder(String(preset.typical))
+    setAmount(String(preset.typical))
+    setAmountError(null)
     setDone(false)
-    amountRef.current?.focus()
+    setPresetTick((n) => n + 1)
   }
 
   function submit(event: FormEvent) {
@@ -59,7 +67,6 @@ export function EntryForm({ month }: { month: string }) {
         onSuccess: () => {
           setAmount('')
           setLabel('')
-          setPlaceholder('0.00')
           setDone(true)
           amountRef.current?.focus()
         },
@@ -137,7 +144,7 @@ export function EntryForm({ month }: { month: string }) {
             autoComplete="off"
             dir="ltr"
             className="tabular text-start"
-            placeholder={placeholder}
+            placeholder="0.00"
             value={amount}
             aria-invalid={amountError ? true : undefined}
             aria-describedby={amountError ? 'budget-amount-error' : undefined}
