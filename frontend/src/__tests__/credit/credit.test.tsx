@@ -88,9 +88,23 @@ describe('chart data', () => {
 describe('/credit page', () => {
   it('shows a skeleton while loading', async () => {
     await signIn(true)
-    renderAppAt('/credit')
-    expect(await screen.findByText('Loading your credit builder')).toBeInTheDocument()
-    await screen.findByTestId('credit-tier')
+    // Hold the overview request open until the skeleton has been seen. Otherwise the test races the
+    // mock's 120ms latency, and on a slow CI runner the lazy route alone can outlast findBy's 1s default.
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const real = api.get.bind(api) as (path: string, ...rest: unknown[]) => Promise<unknown>
+    const spy = vi.spyOn(api, 'get').mockImplementation(((path: string, ...rest: unknown[]) =>
+      path === '/credit/overview' ? gate.then(() => real(path, ...rest)) : real(path, ...rest)) as never)
+    try {
+      renderAppAt('/credit')
+      expect(await screen.findByText('Loading your credit builder', {}, { timeout: 5000 })).toBeInTheDocument()
+      release()
+      await screen.findByTestId('credit-tier', {}, { timeout: 5000 })
+    } finally {
+      spy.mockRestore()
+    }
   })
 
   it('shows the labelled preview with upgrade CTA and locked tools to Free users', async () => {
