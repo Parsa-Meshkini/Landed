@@ -58,7 +58,8 @@ export function CityCombobox({ id, label, value, onChange, error }: CityCombobox
     if (options.length === 0) return
     const next = (active + delta + options.length) % options.length
     setActive(next)
-    listRef.current?.querySelector(`#${CSS.escape(optionId(next))}`)?.scrollIntoView({ block: 'nearest' })
+    const el = listRef.current?.querySelector<HTMLElement>(`#${CSS.escape(optionId(next))}`)
+    el?.scrollIntoView?.({ block: 'nearest' }) // not implemented everywhere (e.g. jsdom)
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {

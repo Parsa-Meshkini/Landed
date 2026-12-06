@@ -1579,11 +1579,7 @@ export interface components {
             email: string;
             /** Password */
             password: string;
-            /**
-             * Name
-             * @description Optional; empty when not given
-             * @default
-             */
+            /** Name */
             name: string;
             /** @default en */
             locale: components["schemas"]["Locale"];

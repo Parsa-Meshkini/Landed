@@ -9,7 +9,7 @@ vi.hoisted(() => vi.stubEnv('VITE_USE_MOCKS', 'true'))
 beforeEach(resetWorld)
 
 async function fillSignup(user: ReturnType<typeof userEvent.setup>, email = 'aisha@york.ca', password = 'correct-horse') {
-  await user.type(screen.getByLabelText('Full name (optional)'), 'Aisha')
+  await user.type(screen.getByLabelText('Full name'), 'Aisha')
   await user.type(screen.getByLabelText('Email'), email)
   await user.type(screen.getByLabelText('Password'), password)
   await user.type(screen.getByLabelText('Confirm password'), password)
@@ -44,20 +44,10 @@ describe('signup', () => {
     expect(screen.getByLabelText('Friend referral code')).toBeChecked()
   })
 
-  it('creates an account without a name', async () => {
-    const user = userEvent.setup()
-    renderAppAt('/signup')
-    await user.type(screen.getByLabelText('Email'), 'noname@york.ca')
-    await user.type(screen.getByLabelText('Password'), 'correct-horse')
-    await user.type(screen.getByLabelText('Confirm password'), 'correct-horse')
-    await user.click(screen.getByRole('button', { name: 'Create account' }))
-    expect(await screen.findByText('Step 1 of 4')).toBeInTheDocument()
-    expect((await api.get<{ name: string }>('/auth/me')).name).toBe('')
-  })
-
   it('requires the password to be typed twice, identically', async () => {
     const user = userEvent.setup()
     renderAppAt('/signup')
+    await user.type(screen.getByLabelText('Full name'), 'Aisha')
     await user.type(screen.getByLabelText('Email'), 'aisha@york.ca')
     await user.type(screen.getByLabelText('Password'), 'correct-horse')
     await user.type(screen.getByLabelText('Confirm password'), 'correct-hors')
@@ -84,12 +74,13 @@ describe('signup', () => {
     const user = userEvent.setup()
     renderAppAt('/signup')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
-    expect(screen.queryByText('Enter your name.')).not.toBeInTheDocument()
+    expect(screen.getAllByText('Enter your name.').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Retype your password.').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Enter your email address.').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Enter your password.').length).toBeGreaterThan(0)
     expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
 
+    await user.type(screen.getByLabelText('Full name'), 'Aisha')
     await user.type(screen.getByLabelText('Email'), 'not-an-email')
     await user.type(screen.getByLabelText('Password'), 'short')
     await user.click(screen.getByRole('button', { name: 'Create account' }))

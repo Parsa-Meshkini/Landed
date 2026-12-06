@@ -4301,9 +4301,8 @@
           "name": {
             "type": "string",
             "maxLength": 120,
-            "title": "Name",
-            "description": "Optional; empty when not given",
-            "default": ""
+            "minLength": 1,
+            "title": "Name"
           },
           "locale": {
             "$ref": "#/components/schemas/Locale",
@@ -4339,7 +4338,8 @@
         "type": "object",
         "required": [
           "email",
-          "password"
+          "password",
+          "name"
         ],
         "title": "RegisterRequest"
       },

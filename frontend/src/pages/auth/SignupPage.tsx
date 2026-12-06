@@ -13,7 +13,7 @@ import { ApiError } from '@/lib/api-client'
 import type { Locale } from '@/lib/i18n'
 import { savePendingCode } from '@/lib/pending-code'
 
-type Errors = Partial<Record<'email' | 'password' | 'confirm', string>>
+type Errors = Partial<Record<'name' | 'email' | 'password' | 'confirm', string>>
 
 export function SignupPage() {
   const { t, i18n } = useTranslation()
@@ -37,6 +37,7 @@ export function SignupPage() {
     setFormError(null)
     setEmailTaken(false)
     const next: Errors = {}
+    if (!name.trim()) next.name = t('auth.validation.nameRequired')
     if (!email.trim()) next.email = t('auth.validation.emailRequired')
     else if (!isEmail(email)) next.email = t('auth.validation.emailInvalid')
     if (!password) next.password = t('auth.validation.passwordRequired')
@@ -51,7 +52,7 @@ export function SignupPage() {
     setBusy(true)
     try {
       await register({
-        name: name.trim(), // optional: the API accepts an empty name
+        name: name.trim(),
         email: email.trim(),
         password,
         locale: (i18n.resolvedLanguage ?? 'en') as Locale,
@@ -84,6 +85,7 @@ export function SignupPage() {
           autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
+          error={errors.name}
         />
         <TextField
           id="signup-email"

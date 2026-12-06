@@ -55,8 +55,7 @@
         "start": "Start lesson",
         "empty": "No lessons are available yet.",
         "done": "You have finished every lesson."
-      },
-      "greetingNoName": "Welcome"
+      }
     }
   }
 }

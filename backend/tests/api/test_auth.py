@@ -28,14 +28,13 @@ async def test_register_returns_token_user_and_refresh_cookie(client: AsyncClien
     assert "HttpOnly" in cookie and "SameSite=lax" in cookie and "Path=/api/v1/auth" in cookie
 
 
-async def test_register_without_name(client: AsyncClient) -> None:
+async def test_register_requires_a_name(client: AsyncClient) -> None:
     r = await client.post("/api/v1/auth/register",
                           json={"email": "noname@example.com", "password": "correct-horse-1"})
-    assert r.status_code == 201, r.text
-    assert r.json()["user"]["name"] == ""
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "VALIDATION_ERROR"
     blank = await client.post("/api/v1/auth/register", json={
-        "email": "blank@example.com", "password": "correct-horse-1", "name": "   "})
-    assert blank.status_code == 201 and blank.json()["user"]["name"] == ""
+        "email": "blank@example.com", "password": "correct-horse-1", "name": ""})
+    assert blank.status_code == 422
 
 
 async def test_register_duplicate_email_is_409_email_taken(client: AsyncClient) -> None:

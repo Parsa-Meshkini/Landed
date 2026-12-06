@@ -30,7 +30,7 @@
 | **K-5.3** | 5 | PIPEDA Privacy APIs (`consents`, `export`, `account` delete) | `DONE` | Kiarash agent (Claude Opus 5.5) + sub-agents | merged in PR #1 | 2026-12-05 | Consents, JSON export (attachment), account deletion (cascade, Stripe cancel, cookie cleared) |
 | **J-6.1** | 6 | Joint Playwright E2E suite (backend test runner & CI workflow) | `BLOCKED` | Kiarash agent (Claude Opus 5.5) | — | 2026-12-05 | Backend half merged in PR #1 (E2E workflow + 10 API journeys). Playwright specs blocked on Parsa's UI merging (P-1.x onward) | Backend side ready for review: `.github/workflows/e2e.yml` boots docker compose and runs 10 API journeys (`backend/tests/e2e`); runs Playwright when `e2e/package.json` exists. Playwright specs are the joint part still to write |
 | **K-6.2** | 6 | Security & PIPEDA audit + Render/Railway & Postgres Prod Deploy | `DONE` | Kiarash agent (Claude Opus 5.5) | merged in PR #3 | 2026-12-05 | Deploy-ready: hashed `requirements.lock`, request IDs + JSON logs, coverage gate (97%), pip-audit, Dependabot, `docker-compose.prod.yml` + Caddy auto-HTTPS (verified locally over HTTPS with the frontend build), `render.yaml`, runbook `deploy/README.md`. Live deploy only when we need one (local or lab demo is fine for the presentation) |
-| **K-7.1** | post | Signup & Campus Pass changes requested by Kiarash: optional name, confirm password, codes only at onboarding, city autosuggest, Campus Pass as a CA$100 organization plan, non-guessable codes | `IN_REVIEW` | Kiarash agent (Claude Opus 5.5) | `kiarash/signup-campus-pass` | 2026-12-05 | **Touches `frontend/` at the owner's request** (see handoff note). Backend: `RegisterRequest.name` optional; new codes `YORKU-K7QM-P4XD`, `TMU-9RHT-B3WN`, `SENECA-5JZC-V8EK`; seed deactivates `YORK2026`/`TMU2026`/`SENECA2026` |
+| **K-7.1** | post | Signup & Campus Pass changes requested by Kiarash: confirm password, codes only at onboarding, city autosuggest, Campus Pass as a CA$100 organization plan, non-guessable codes | `IN_REVIEW` | Kiarash agent (Claude Opus 5.5) | `kiarash/signup-campus-pass` | 2026-12-05 | **Touches `frontend/` at the owner's request** (see handoff note). Backend: new codes `YORKU-K7QM-P4XD`, `TMU-9RHT-B3WN`, `SENECA-5JZC-V8EK`; seed deactivates `YORK2026`/`TMU2026`/`SENECA2026` |
 
 ---
 
@@ -78,10 +78,10 @@
 ### 2026-12-05 — Signup & Campus Pass (branch `kiarash/signup-campus-pass`)
 
 Requested directly by Kiarash, so this branch edits `frontend/` (normally Parsa's folder). Parsa, please skim the frontend part:
-- **Signup** (`SignupPage.tsx`): name is optional, a "Confirm password" field was added, and the code section is gone. Codes are entered in one place: the onboarding code step. `?ref=` / `?campus=` links still work: the code is saved (`lib/pending-code.ts`, sessionStorage) and prefilled on that step.
+- **Signup** (`SignupPage.tsx`): a "Confirm password" field was added (name stays required), and the code section is gone. Codes are entered in one place: the onboarding code step. `?ref=` / `?campus=` links still work: the code is saved (`lib/pending-code.ts`, sessionStorage) and prefilled on that step.
 - **City autosuggest**: `components/auth/onboarding/CityCombobox.tsx` (ARIA combobox, offline list in `lib/canadian-cities.ts`, accent-insensitive). Used in onboarding and Settings → Profile. Free text is still allowed.
 - **Campus Pass**: shown as a CA$100/month plan paid by a school or organization (pricing + settings cards); no "free" wording; copy updated in all 6 locales.
-- **API**: `RegisterRequest.name` now defaults to `""` (contract re-exported, `api.d.ts` regenerated). Users without a name see "Welcome" and their email in the top bar.
+- **Onboarding**: if Continue is pressed with no status/arrival chosen, the options get a red border (`ChoiceGroup` `invalid` prop).
 - **Codes**: demo campus codes are now `YORKU-K7QM-P4XD`, `TMU-9RHT-B3WN`, `SENECA-5JZC-V8EK`. Run `python -m app.db.seed` on existing databases; it adds the new codes and deactivates the old guessable ones.
 
 ## Decisions (approved by Kiarash 2026-12-05)

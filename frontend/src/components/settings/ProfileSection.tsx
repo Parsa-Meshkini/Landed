@@ -18,14 +18,19 @@ export function ProfileSection() {
   const [status, setStatus] = useState<NewcomerStatus | ''>(user?.newcomer_status ?? '')
   const [arrival, setArrival] = useState<ArrivalStage | ''>(user?.arrival_stage ?? '')
   const [city, setCity] = useState(user?.city ?? '')
+  const [nameError, setNameError] = useState<string | null>(null)
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const locale = (i18n.resolvedLanguage ?? 'en') as Locale
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
+    if (!name.trim()) {
+      setNameError(t('settingsPage.profile.nameRequired'))
+      return
+    }
+    setNameError(null)
     setState('saving')
-    const changes: ProfileUpdate = { locale }
-    if (name.trim()) changes.name = name.trim() // optional, like at signup
+    const changes: ProfileUpdate = { name: name.trim(), locale }
     if (status) changes.newcomer_status = status
     if (arrival) changes.arrival_stage = arrival
     if (city.trim()) changes.city = city.trim()
@@ -39,7 +44,7 @@ export function ProfileSection() {
 
   return (
     <form onSubmit={(e) => void onSubmit(e)} noValidate className="grid max-w-xl gap-4">
-      <TextField id="profile-name" label={t('settingsPage.profile.name')} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+      <TextField id="profile-name" label={t('settingsPage.profile.name')} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" error={nameError ?? undefined} />
       <SelectField id="profile-language" label={t('settingsPage.profile.language')} value={locale} onChange={(e) => void i18n.changeLanguage(e.target.value)}>
         {SUPPORTED_LOCALES.map((l) => (
           <option key={l} value={l} lang={l}>
