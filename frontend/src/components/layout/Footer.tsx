@@ -19,17 +19,17 @@ export function Footer() {
           <span>{t('app.tagline')}</span>
         </div>
 
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Link to="/checklist" className="transition-colors hover:text-foreground">
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5">
+          <Link to="/checklist" className="inline-flex min-h-11 items-center transition-colors hover:text-foreground">
             {t('nav.checklist')}
           </Link>
-          <Link to="/learn" className="transition-colors hover:text-foreground">
+          <Link to="/learn" className="inline-flex min-h-11 items-center transition-colors hover:text-foreground">
             {t('nav.learn')}
           </Link>
-          <Link to="/settings/privacy" className="transition-colors hover:text-foreground">
+          <Link to="/settings/privacy" className="inline-flex min-h-11 items-center transition-colors hover:text-foreground">
             {t('shell.nav.privacy')}
           </Link>
-          <Link to="/settings" className="transition-colors hover:text-foreground">
+          <Link to="/settings" className="inline-flex min-h-11 items-center transition-colors hover:text-foreground">
             {t('nav.settings')}
           </Link>
           <span className="text-muted-foreground/80">© {CURRENT_YEAR} Landed</span>

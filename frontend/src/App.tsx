@@ -7,6 +7,7 @@ import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { RequireAdmin } from '@/components/auth/RequireAdmin'
 import { AppShell } from '@/components/layout/AppShell'
 import { RouteFallback } from '@/components/layout/RouteFallback'
+import { ScrollToTop } from '@/components/layout/ScrollToTop'
 import { DashboardPage } from '@/pages/app/DashboardPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { OnboardingPage } from '@/pages/auth/OnboardingPage'
@@ -41,6 +42,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
+          <ScrollToTop />
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<HomeRedirect />} />
