@@ -128,6 +128,7 @@ export function OnboardingPage() {
             hint={t('auth.onboarding.status.hint')}
             value={status}
             onChange={(v) => setStatus(v as NewcomerStatus)}
+            invalid={Boolean(error) && !status}
             choices={STATUSES.map((s) => ({ value: s, label: t(`auth.onboarding.status.options.${s}`) }))}
           />
         )}
@@ -139,6 +140,7 @@ export function OnboardingPage() {
               hint={t('auth.onboarding.arrival.hint')}
               value={arrival}
               onChange={(v) => setArrival(v as ArrivalStage)}
+              invalid={Boolean(error) && !arrival}
               choices={ARRIVALS.map((a) => ({ value: a, label: t(`auth.onboarding.arrival.options.${a}`) }))}
               />
             <CityCombobox

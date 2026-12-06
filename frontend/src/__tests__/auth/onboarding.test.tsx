@@ -35,7 +35,16 @@ describe('onboarding wizard', () => {
     expect(screen.getByText('Étape 2 sur 4')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Continuer' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Choisissez une option')
+    // Every option is outlined in the error colour until one is picked
+    for (const radio of screen.getAllByRole('radio')) {
+      expect(radio).toHaveAttribute('aria-invalid', 'true')
+      expect(radio.closest('label')).toHaveClass('border-destructive')
+    }
     await user.click(screen.getByRole('radio', { name: 'Étudiant international' }))
+    for (const radio of screen.getAllByRole('radio')) {
+      expect(radio).not.toHaveAttribute('aria-invalid')
+      expect(radio.closest('label')).not.toHaveClass('border-destructive')
+    }
     await user.click(screen.getByRole('button', { name: 'Continuer' }))
 
     // Step 3: city defaults to Toronto
