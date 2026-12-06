@@ -1,5 +1,7 @@
 # Landed
 
+[![CI](https://github.com/Parsa-Meshkini/Landed/actions/workflows/ci.yml/badge.svg)](https://github.com/Parsa-Meshkini/Landed/actions/workflows/ci.yml) [![E2E](https://github.com/Parsa-Meshkini/Landed/actions/workflows/e2e.yml/badge.svg)](https://github.com/Parsa-Meshkini/Landed/actions/workflows/e2e.yml) ![License: Proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)
+
 > **"Land, then build credit."**  
 > The money and credit starter web application for newcomers to Canada — taking users from zero credit to credit-ready.
 
@@ -89,3 +91,11 @@ This project is developed in parallel by **Kiarash** and **Parsa**, each working
 - [`docs/status/kiarash.md`](./docs/status/kiarash.md) — Kiarash's live backend task board
 - [`docs/status/parsa.md`](./docs/status/parsa.md) — Parsa's live frontend task board
 - [`docs/06-TESTING-AND-DEPLOYMENT.md`](./docs/06-TESTING-AND-DEPLOYMENT.md) — Testing strategy, QA & deployment playbook
+
+---
+
+## Contributing, Security & License
+
+- Contributions: see [`CONTRIBUTING.md`](./CONTRIBUTING.md) and the [Code of Conduct](./CODE_OF_CONDUCT.md).
+- Security issues: report privately per [`SECURITY.md`](./SECURITY.md).
+- License: proprietary, all rights reserved. See [`LICENSE`](./LICENSE).
