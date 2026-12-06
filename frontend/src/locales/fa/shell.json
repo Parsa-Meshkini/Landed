@@ -10,7 +10,11 @@
       "admin": "مدیریت",
       "more": "بیشتر",
       "moreLabel": "مقصدهای بیشتر",
-      "close": "بستن"
+      "close": "بستن",
+      "tab": {
+        "dashboard": "داشبورد",
+        "checklist": "چک‌لیست"
+      }
     },
     "plan": {
       "label": "طرح: {{plan}}",

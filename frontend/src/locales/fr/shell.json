@@ -10,7 +10,11 @@
       "admin": "Admin",
       "more": "Plus",
       "moreLabel": "Autres destinations",
-      "close": "Fermer"
+      "close": "Fermer",
+      "tab": {
+        "dashboard": "Accueil",
+        "checklist": "Tâches"
+      }
     },
     "plan": {
       "label": "Forfait : {{plan}}",

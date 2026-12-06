@@ -10,7 +10,11 @@
       "admin": "Admin",
       "more": "Más",
       "moreLabel": "Más destinos",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "tab": {
+        "dashboard": "Panel",
+        "checklist": "Tareas"
+      }
     },
     "plan": {
       "label": "Plan: {{plan}}",

@@ -10,7 +10,11 @@
       "admin": "管理",
       "more": "更多",
       "moreLabel": "更多页面",
-      "close": "关闭"
+      "close": "关闭",
+      "tab": {
+        "dashboard": "仪表盘",
+        "checklist": "清单"
+      }
     },
     "plan": {
       "label": "套餐：{{plan}}",
