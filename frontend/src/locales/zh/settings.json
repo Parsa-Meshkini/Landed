@@ -29,8 +29,8 @@
         "plusUntil": "Plus 权益有效期至 {{date}}。",
         "renews": "将于 {{date}} 续费。",
         "plusActive": "Landed Plus 已生效。",
-        "campusUntil": "通过学校免费使用至 {{date}}。之后将回到免费套餐，除非你选择 Plus。",
-        "campusActive": "通过学校免费使用。"
+        "campusUntil": "由你的机构承担至 {{date}}。之后除非选择 Plus，否则将恢复为免费版。",
+        "campusActive": "由你的机构承担。"
       },
       "cards": {
         "free": {
@@ -49,10 +49,10 @@
         },
         "campus": {
           "name": "校园通行证",
-          "period": "3 个月，需学校代码",
-          "f1": "免费 3 个月 Plus",
-          "f2": "兑换迎新代码，如 YORK2026",
-          "f3": "90 天后回到免费套餐，除非你选择 Plus"
+          "period": "每月，由学校或机构支付",
+          "f1": "一个方案覆盖整个学校或机构",
+          "f2": "成员兑换机构分享的私有代码",
+          "f3": "每位成员获得 90 天 Plus，之后除非选择 Plus，否则恢复为免费版"
         }
       }
     },
@@ -63,15 +63,16 @@
     },
     "campus": {
       "title": "兑换校园通行证",
-      "description": "输入学校迎新活动提供的代码，免费获得 90 天 Plus。",
-      "label": "学校代码",
+      "description": "输入学校或机构提供的私有代码，即可获得 90 天 Plus。",
+      "label": "机构代码",
       "invalidLength": "请输入学校代码（3 至 32 个字符）。",
       "submit": "兑换",
       "submitting": "正在验证…",
       "cancel": "取消",
       "successTitle": "校园通行证已生效",
       "successBody": "{{school}} 为你开通 Plus，有效期至 {{date}}。",
-      "done": "完成"
+      "done": "完成",
+      "placeholder": "例如 ABCD-1234-WXYZ"
     },
     "profile": {
       "title": "个人资料",

@@ -67,7 +67,7 @@ describe('referrals page', () => {
     const other = await api.post<{ user: AppUser; access_token: string }>('/auth/register', { email: 'b@x.ca', password: 'correct-horse', name: 'Bilal Rahman' }, { auth: false })
     addMockReferral(me.id, 'Bilal R.', 'PENDING', other.user.id)
     setAccessToken(other.access_token)
-    await api.post('/billing/campus-pass', { code: 'SENECA2026' })
+    await api.post('/billing/campus-pass', { code: 'SENECA-5JZC-V8EK' })
     expect(db.users[me.id].user.plan.tier).toBe('PLUS')
     await api.post('/auth/login', { email: 'aisha@york.ca', password: 'correct-horse' }, { auth: false })
     setAccessToken(null)

@@ -37,7 +37,7 @@
       "credit": {
         "title": "Preparación crediticia",
         "previewTitle": "Mira cómo va tu historial de crédito",
-        "previewBody": "Plus y Campus Pass muestran tu etapa, tu racha de pagos puntuales y qué hacer después. Campus Pass es gratis en las escuelas asociadas.",
+        "previewBody": "Plus y Campus Pass muestran tu etapa de preparación, tu racha de pagos puntuales y qué hacer después. Campus Pass lo ofrecen escuelas y organizaciones asociadas.",
         "cta": "Ver planes",
         "trackLabel": "Etapas de preparación crediticia",
         "tier": {
@@ -55,7 +55,8 @@
         "start": "Empezar lección",
         "empty": "Aún no hay lecciones disponibles.",
         "done": "Terminaste todas las lecciones."
-      }
+      },
+      "greetingNoName": "Bienvenido"
     }
   }
 }

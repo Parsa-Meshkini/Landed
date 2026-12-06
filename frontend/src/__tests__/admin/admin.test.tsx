@@ -47,7 +47,7 @@ describe('/admin', () => {
     await loginAdmin()
     renderAppAt('/admin')
     const campus = await screen.findByRole('table', { name: 'Campus Pass redemptions' })
-    expect(within(campus).getByText('YORK2026')).toBeInTheDocument()
+    expect(within(campus).getByText('YORKU-K7QM-P4XD')).toBeInTheDocument()
     expect(within(campus).getByText('Seneca Polytechnic')).toBeInTheDocument()
     expect(screen.getByText('No referrals yet.')).toBeInTheDocument()
     expect(screen.getByRole('table', { name: 'Partner clicks' })).toBeInTheDocument()

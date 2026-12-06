@@ -20,8 +20,10 @@ export function Topbar() {
     (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
   )
 
-  const initials = user?.name
-    ?.split(/\s+/)
+  // Name is optional at signup: fall back to the email for labels and initials.
+  const displayName = user?.name.trim() || user?.email || ''
+  const initials = (user?.name.trim() || user?.email.slice(0, 1) || '')
+    .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? '')
@@ -78,7 +80,7 @@ export function Topbar() {
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                aria-label={user.name}
+                aria-label={displayName}
                 onClick={() => setMenuOpen((prev) => !prev)}
                 className="flex items-center gap-2 rounded-full border border-border/60 bg-background/80 py-1 pe-2.5 ps-1 transition-colors hover:bg-muted/60"
               >
@@ -89,7 +91,7 @@ export function Topbar() {
                   {initials || 'L'}
                 </span>
                 <span className="hidden max-w-32 truncate text-xs font-medium text-foreground lg:inline">
-                  {user.name}
+                  {displayName}
                 </span>
                 <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
               </button>
@@ -100,7 +102,7 @@ export function Topbar() {
                   className="absolute end-0 mt-1.5 w-52 rounded-lg border border-border/80 bg-card p-1.5 shadow-md"
                 >
                   <div className="border-b border-border/60 px-2.5 py-2">
-                    <p className="truncate text-xs font-semibold text-foreground">{user.name}</p>
+                    <p className="truncate text-xs font-semibold text-foreground">{displayName}</p>
                     <p className="truncate text-[11px] text-muted-foreground">{user.email}</p>
                   </div>
 

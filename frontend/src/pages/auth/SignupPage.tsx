@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 import { AuthLayout } from '@/components/auth/AuthLayout'
@@ -11,8 +11,9 @@ import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
 import { ApiError } from '@/lib/api-client'
 import type { Locale } from '@/lib/i18n'
+import { savePendingCode } from '@/lib/pending-code'
 
-type Errors = Partial<Record<'name' | 'email' | 'password', string>>
+type Errors = Partial<Record<'email' | 'password' | 'confirm', string>>
 
 export function SignupPage() {
   const { t, i18n } = useTranslation()
@@ -21,24 +22,27 @@ export function SignupPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [referral, setReferral] = useState(params.get('ref') ?? '')
-  const [campus, setCampus] = useState(params.get('campus') ?? '')
+  const [confirm, setConfirm] = useState('')
   const [errors, setErrors] = useState<Errors>({})
   const [emailTaken, setEmailTaken] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
 
+  // Invite links still work: the code is applied on the onboarding code step.
+  useEffect(() => savePendingCode(params), [params])
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
     setFormError(null)
     setEmailTaken(false)
     const next: Errors = {}
-    if (!name.trim()) next.name = t('auth.validation.nameRequired')
     if (!email.trim()) next.email = t('auth.validation.emailRequired')
     else if (!isEmail(email)) next.email = t('auth.validation.emailInvalid')
     if (!password) next.password = t('auth.validation.passwordRequired')
     else if (password.length < MIN_PASSWORD_LENGTH) next.password = t('auth.validation.passwordShort')
+    if (!confirm) next.confirm = t('auth.validation.confirmRequired')
+    else if (password && confirm !== password) next.confirm = t('auth.validation.passwordMismatch')
     setErrors(next)
     if (Object.keys(next).length > 0) {
       formRef.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus()
@@ -47,12 +51,10 @@ export function SignupPage() {
     setBusy(true)
     try {
       await register({
-        name: name.trim(),
+        name: name.trim(), // optional: the API accepts an empty name
         email: email.trim(),
         password,
         locale: (i18n.resolvedLanguage ?? 'en') as Locale,
-        ...(referral.trim() ? { referral_code: referral.trim() } : {}),
-        ...(campus.trim() ? { campus_code: campus.trim() } : {}),
       })
     } catch (error) {
       if (error instanceof ApiError && error.code === 'EMAIL_TAKEN') setEmailTaken(true)
@@ -82,7 +84,6 @@ export function SignupPage() {
           autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          error={errors.name}
         />
         <TextField
           id="signup-email"
@@ -102,29 +103,14 @@ export function SignupPage() {
           onChange={(e) => setPassword(e.target.value)}
           error={errors.password}
         />
-        <details open={Boolean(referral || campus)} className="rounded-md border border-border bg-card px-4 py-3">
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
-            {t('auth.signup.codes.summary')}
-          </summary>
-          <div className="mt-2 space-y-4 pb-2">
-            <TextField
-              id="signup-campus"
-              label={t('auth.signup.codes.campus')}
-              value={campus}
-              onChange={(e) => setCampus(e.target.value)}
-              autoCapitalize="characters"
-              autoComplete="off"
-            />
-            <TextField
-              id="signup-referral"
-              label={t('auth.signup.codes.referral')}
-              value={referral}
-              onChange={(e) => setReferral(e.target.value)}
-              autoCapitalize="characters"
-              autoComplete="off"
-            />
-          </div>
-        </details>
+        <PasswordField
+          id="signup-password-confirm"
+          label={t('auth.signup.confirmPassword')}
+          autoComplete="new-password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          error={errors.confirm}
+        />
         <Button type="submit" size="lg" className="w-full" disabled={busy}>
           {busy ? t('auth.signup.submitting') : t('auth.signup.submit')}
         </Button>

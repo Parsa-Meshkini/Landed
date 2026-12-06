@@ -170,15 +170,15 @@
       },
       "campus": {
         "name": "Campus Pass",
-        "price": "Gratuit",
-        "period": "pendant 3 mois de Plus",
-        "blurb": "Utilisez le code d'accueil de votre école, par exemple YORK2026.",
+        "price": "CA$100",
+        "period": "par mois, pour tout votre organisme",
+        "blurb": "Pour les universités, collèges et organismes d'établissement. Un seul forfait couvre vos membres, au lieu que chacun achète Plus seul.",
         "features": [
-          "Tout Landed Plus pendant 90 jours",
-          "Activé avec le code de votre école",
-          "Passe à Plus après 90 jours"
+          "Landed Plus pour chaque membre invité",
+          "Un code privé pour votre organisme",
+          "Chaque membre obtient 90 jours de Plus"
         ],
-        "cta": "Utiliser un code campus"
+        "cta": "S'inscrire avec un code d'organisme"
       },
       "faq": {
         "title": "Questions",
@@ -188,8 +188,8 @@
         "a2": "Oui, à tout moment. Vous gardez l'offre gratuite après l'annulation.",
         "q3": "Conservez-vous mon NAS ?",
         "a3": "Non. Nous ne conservons jamais votre NAS et nous respectons la LPRPDE (PIPEDA).",
-        "q4": "Que se passe-t-il après le Campus Pass ?",
-        "a4": "Après 90 jours, il passe à Landed Plus à 5,99 $ par mois. Vous pouvez annuler avant."
+        "q4": "Comment fonctionne le Campus Pass ?",
+        "a4": "Votre école ou organisme achète un forfait et partage son code privé. Chaque membre qui l'utilise obtient Landed Plus pendant 90 jours, puis revient au forfait gratuit sauf s'il choisit Plus."
       }
     }
   }

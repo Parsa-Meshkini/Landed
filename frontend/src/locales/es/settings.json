@@ -29,8 +29,8 @@
         "plusUntil": "Acceso a Plus hasta el {{date}}.",
         "renews": "Se renueva el {{date}}.",
         "plusActive": "Landed Plus está activo.",
-        "campusUntil": "Gratis con tu escuela hasta el {{date}}. Después vuelves a Gratis, salvo que elijas Plus.",
-        "campusActive": "Gratis con tu escuela."
+        "campusUntil": "Cubierto por tu organización hasta el {{date}}. Después vuelves al plan gratuito, salvo que elijas Plus.",
+        "campusActive": "Cubierto por tu organización."
       },
       "cards": {
         "free": {
@@ -49,10 +49,10 @@
         },
         "campus": {
           "name": "Campus Pass",
-          "period": "durante 3 meses, con un código escolar",
-          "f1": "3 meses de Plus, gratis",
-          "f2": "Canjea tu código de orientación, como YORK2026",
-          "f3": "Tras 90 días vuelves a Gratis, salvo que elijas Plus"
+          "period": "al mes, pagado por tu escuela u organización",
+          "f1": "Un plan para toda una escuela u organización",
+          "f2": "Los miembros canjean el código privado que comparte su organización",
+          "f3": "Cada miembro recibe 90 días de Plus y luego vuelve al plan gratuito, salvo que elija Plus"
         }
       }
     },
@@ -63,15 +63,16 @@
     },
     "campus": {
       "title": "Canjear un Campus Pass",
-      "description": "Introduce el código de la orientación de tu escuela para obtener 90 días de Plus gratis.",
-      "label": "Código de la escuela",
+      "description": "Introduce el código privado que te dio tu escuela u organización para obtener 90 días de Plus.",
+      "label": "Código de la organización",
       "invalidLength": "Introduce el código de tu escuela (de 3 a 32 caracteres).",
       "submit": "Canjear",
       "submitting": "Comprobando…",
       "cancel": "Cancelar",
       "successTitle": "Campus Pass activado",
       "successBody": "{{school}} te da Plus hasta el {{date}}.",
-      "done": "Listo"
+      "done": "Listo",
+      "placeholder": "p. ej. ABCD-1234-WXYZ"
     },
     "profile": {
       "title": "Perfil",

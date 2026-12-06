@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { ChoiceGroup } from '@/components/auth/onboarding/ChoiceGroup'
+import { CityCombobox } from '@/components/auth/onboarding/CityCombobox'
 import { TextField } from '@/components/auth/TextField'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
 import { LOCALE_NAMES, SUPPORTED_LOCALES, type Locale } from '@/lib/i18n'
+import { clearPendingCode, readPendingCode } from '@/lib/pending-code'
 import type { ArrivalStage, NewcomerStatus, ProfileUpdate } from '@/types/models'
 
 const STATUSES: NewcomerStatus[] = [
@@ -27,8 +29,10 @@ export function OnboardingPage() {
   const [status, setStatus] = useState<NewcomerStatus | null>(user?.newcomer_status ?? null)
   const [arrival, setArrival] = useState<ArrivalStage | null>(user?.arrival_stage ?? null)
   const [city, setCity] = useState(user?.city ?? 'Toronto')
-  const [codeKind, setCodeKind] = useState<'campus_code' | 'referral_code'>('campus_code')
-  const [code, setCode] = useState('')
+  // A code from an invite link (/signup?ref=… or ?campus=…) is prefilled here.
+  const [pending] = useState(readPendingCode)
+  const [codeKind, setCodeKind] = useState<'campus_code' | 'referral_code'>(pending?.kind ?? 'campus_code')
+  const [code, setCode] = useState(pending?.code ?? '')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -75,7 +79,10 @@ export function OnboardingPage() {
   function finish(value: string) {
     const changes: ProfileUpdate = { onboarding_done: true }
     if (value) changes[codeKind] = value
-    void save(changes, () => navigate('/dashboard', { replace: true }))
+    void save(changes, () => {
+      clearPendingCode()
+      navigate('/dashboard', { replace: true })
+    })
   }
 
   function back() {
@@ -134,12 +141,11 @@ export function OnboardingPage() {
               onChange={(v) => setArrival(v as ArrivalStage)}
               choices={ARRIVALS.map((a) => ({ value: a, label: t(`auth.onboarding.arrival.options.${a}`) }))}
               />
-            <TextField
+            <CityCombobox
               id="onboarding-city"
               label={t('auth.onboarding.arrival.city')}
-              autoComplete="address-level2"
               value={city}
-              onChange={(e) => setCity(e.target.value)}
+              onChange={setCity}
             />
           </>
         )}

@@ -67,9 +67,9 @@ function initialState(): BillingState {
   })
   return {
     campus: {
-      YORK2026: code('York University'),
-      TMU2026: code('Toronto Metropolitan University'),
-      SENECA2026: code('Seneca Polytechnic'),
+      'YORKU-K7QM-P4XD': code('York University'),
+      'TMU-9RHT-B3WN': code('Toronto Metropolitan University'),
+      'SENECA-5JZC-V8EK': code('Seneca Polytechnic'),
     },
     redeemed: {},
     customers: {},

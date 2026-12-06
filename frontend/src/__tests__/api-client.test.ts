@@ -51,7 +51,7 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
     const { api } = await loadClient(true)
     const { user } = await api.post<TokenResponse>(
       '/auth/register',
-      { email: 'a@b.ca', password: 'password1', name: 'A', campus_code: 'york2026' },
+      { email: 'a@b.ca', password: 'password1', name: 'A', campus_code: 'yorku-k7qm-p4xd' },
       { auth: false },
     )
     expect(user.tier).toBe('CAMPUS_PASS')
@@ -177,7 +177,7 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
 
     const pass = await api.post<TokenResponse>(
       '/auth/register',
-      { email: 'pass@b.ca', password: 'password1', name: 'P', campus_code: 'TMU2026' },
+      { email: 'pass@b.ca', password: 'password1', name: 'P', campus_code: 'TMU-9RHT-B3WN' },
       { auth: false },
     )
     setAccessToken(pass.access_token)

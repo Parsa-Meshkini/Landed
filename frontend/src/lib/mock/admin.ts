@@ -15,9 +15,9 @@ const ACTIVE_PARTNERS_TARGET = 5
 
 /** Seeded campus codes (same codes the real seed and the core mock accept), with demo redemptions. */
 const CAMPUS_SEED: CampusPassBreakdown[] = [
-  { code: 'YORK2026', school_name: 'York University', used_count: 128 },
-  { code: 'TMU2026', school_name: 'Toronto Metropolitan University', used_count: 64 },
-  { code: 'SENECA2026', school_name: 'Seneca Polytechnic', used_count: 31 },
+  { code: 'YORKU-K7QM-P4XD', school_name: 'York University', used_count: 128 },
+  { code: 'TMU-9RHT-B3WN', school_name: 'Toronto Metropolitan University', used_count: 64 },
+  { code: 'SENECA-5JZC-V8EK', school_name: 'Seneca Polytechnic', used_count: 31 },
 ]
 
 /** Demo partner offers (fictional, like the real seed). Used when the partners mock keeps none. */

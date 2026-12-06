@@ -15,7 +15,7 @@ import {
   type MockUserRecord,
 } from './db'
 
-const CAMPUS_CODES = new Set(['YORK2026', 'TMU2026', 'SENECA2026'])
+const CAMPUS_CODES = new Set(['YORKU-K7QM-P4XD', 'TMU-9RHT-B3WN', 'SENECA-5JZC-V8EK'])
 const EXPIRES_IN_SECONDS = 900
 
 function isCampusCode(code: string | null | undefined) {

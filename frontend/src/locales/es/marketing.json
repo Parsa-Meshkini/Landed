@@ -170,15 +170,15 @@
       },
       "campus": {
         "name": "Campus Pass",
-        "price": "Gratis",
-        "period": "por 3 meses de Plus",
-        "blurb": "Usa el código de orientación de tu escuela, por ejemplo YORK2026.",
+        "price": "CA$100",
+        "period": "al mes, para toda tu organización",
+        "blurb": "Para universidades, colleges y organizaciones de asentamiento. Un solo plan cubre a tus miembros, en lugar de que cada persona compre Plus por su cuenta.",
         "features": [
-          "Todo Landed Plus por 90 días",
-          "Se activa con el código de tu escuela",
-          "Pasa a Plus después de 90 días"
+          "Landed Plus para cada miembro que invites",
+          "Un código privado para tu organización",
+          "Cada miembro recibe 90 días de Plus"
         ],
-        "cta": "Usar un código del campus"
+        "cta": "Únete con un código de organización"
       },
       "faq": {
         "title": "Preguntas",
@@ -188,8 +188,8 @@
         "a2": "Sí, cuando quieras. Conservas el plan Gratis después de cancelar.",
         "q3": "¿Guardan mi SIN?",
         "a3": "No. Nunca guardamos tu SIN y cumplimos con PIPEDA.",
-        "q4": "¿Qué pasa después del Campus Pass?",
-        "a4": "A los 90 días pasa a Landed Plus a $5.99 al mes. Puedes cancelar antes."
+        "q4": "¿Cómo funciona el Campus Pass?",
+        "a4": "Tu escuela u organización compra un plan y comparte su código privado. Cada miembro que lo canjea obtiene Landed Plus durante 90 días y luego vuelve al plan gratuito, salvo que elija Plus."
       }
     }
   }

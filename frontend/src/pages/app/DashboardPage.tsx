@@ -11,7 +11,7 @@ export function DashboardPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold md:text-4xl">{t('shell.dashboard.greeting', { name: firstName })}</h1>
+      <h1 className="text-3xl font-semibold md:text-4xl">{firstName ? t('shell.dashboard.greeting', { name: firstName }) : t('shell.dashboard.greetingNoName')}</h1>
       <p className="mb-8 mt-2 text-muted-foreground">{t('shell.dashboard.subtitle')}</p>
       <ProgressBlock />
       <CreditBlock />
