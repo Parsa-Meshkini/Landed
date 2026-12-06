@@ -36,11 +36,11 @@ export function CopyRow({ label, value, copyLabel }: { label: string; value: str
   return (
     <div className="space-y-1.5">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        <code dir="ltr" className="min-w-0 flex-1 break-all rounded-md border bg-card px-3 py-2.5 text-start font-medium tabular">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <code dir="ltr" className="min-w-0 [overflow-wrap:anywhere] sm:flex-1 rounded-md border bg-card px-3 py-2.5 text-start font-medium tabular">
           {value}
         </code>
-        <Button variant="outline" onClick={() => void onCopy()}>
+        <Button variant="outline" className="self-start" onClick={() => void onCopy()}>
           {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
           {copyLabel}
         </Button>
