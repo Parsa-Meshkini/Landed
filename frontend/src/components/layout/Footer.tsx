@@ -27,7 +27,7 @@ export function Footer() {
             {t('nav.learn')}
           </Link>
           <Link to="/settings/privacy" className="transition-colors hover:text-foreground">
-            {t('shell.nav.privacy', { defaultValue: 'Privacy' })}
+            {t('shell.nav.privacy')}
           </Link>
           <Link to="/settings" className="transition-colors hover:text-foreground">
             {t('nav.settings')}

@@ -121,7 +121,7 @@ export function Topbar() {
                       className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs pointer-coarse:min-h-11 pointer-coarse:text-sm text-foreground transition-colors hover:bg-muted/70"
                     >
                       <Shield aria-hidden className="size-3.5 text-muted-foreground" />
-                      {t('shell.nav.privacy', { defaultValue: 'Privacy' })}
+                      {t('shell.nav.privacy')}
                     </Link>
                   </div>
 
