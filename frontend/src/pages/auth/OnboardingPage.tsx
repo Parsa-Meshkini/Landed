@@ -8,6 +8,12 @@ import { TextField } from '@/components/auth/TextField'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
 import { LOCALE_NAMES, SUPPORTED_LOCALES, type Locale } from '@/lib/i18n'
+import {
+  clearOnboardingStep,
+  ONBOARDING_STEPS,
+  readOnboardingStep,
+  saveOnboardingStep,
+} from '@/lib/onboarding-progress'
 import { clearPendingCode, readPendingCode } from '@/lib/pending-code'
 import type { ArrivalStage, NewcomerStatus, ProfileUpdate } from '@/types/models'
 
@@ -19,13 +25,14 @@ const STATUSES: NewcomerStatus[] = [
   'pre_arrival',
 ]
 const ARRIVALS: ArrivalStage[] = ['before_arrival', 'week_1', 'month_1_3', 'month_3_12', 'year_1_plus']
-const TOTAL = 4
+const TOTAL = ONBOARDING_STEPS
 
 export function OnboardingPage() {
   const { t, i18n } = useTranslation()
   const { user, updateProfile } = useAuth()
   const navigate = useNavigate()
-  const [step, setStep] = useState(0)
+  // Resume where the user left off: a reload must not restart at step 1 with saved answers prefilled.
+  const [step, setStep] = useState(() => (user ? readOnboardingStep(user) : 0))
   const [status, setStatus] = useState<NewcomerStatus | null>(user?.newcomer_status ?? null)
   const [arrival, setArrival] = useState<ArrivalStage | null>(user?.arrival_stage ?? null)
   const [city, setCity] = useState(user?.city ?? 'Toronto')
@@ -41,6 +48,11 @@ export function OnboardingPage() {
   useEffect(() => {
     if (moved.current) headingRef.current?.focus()
   }, [step])
+
+  const userId = user?.id
+  useEffect(() => {
+    if (userId !== undefined) saveOnboardingStep(userId, step)
+  }, [userId, step])
 
   const locale = (i18n.resolvedLanguage ?? 'en') as Locale
 
@@ -81,6 +93,7 @@ export function OnboardingPage() {
     if (value) changes[codeKind] = value
     void save(changes, () => {
       clearPendingCode()
+      if (userId !== undefined) clearOnboardingStep(userId)
       navigate('/dashboard', { replace: true })
     })
   }
