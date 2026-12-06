@@ -85,7 +85,7 @@ export function CampusPassDialog({ onClose }: { onClose: () => void }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 grid place-items-end bg-foreground/50 sm:place-items-center sm:p-4"
+      className="fixed inset-0 z-[60] grid place-items-end bg-foreground/50 sm:place-items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
@@ -97,7 +97,7 @@ export function CampusPassDialog({ onClose }: { onClose: () => void }) {
         aria-labelledby={titleId}
         aria-describedby={descId}
         onKeyDown={onKeyDown}
-        className="w-full max-w-md rounded-t-lg border bg-card p-6 sm:rounded-lg"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-lg border bg-card p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-lg sm:pb-6"
       >
         {result ? (
           <div className="space-y-5">

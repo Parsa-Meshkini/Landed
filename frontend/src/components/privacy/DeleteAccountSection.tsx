@@ -60,14 +60,14 @@ function DeleteDialog({ email, onClose }: { email: string; onClose: () => void }
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4" onKeyDown={onKeyDown}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-navy/60 p-4" onKeyDown={onKeyDown}>
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="delete-dialog-title"
         aria-describedby="delete-dialog-body"
-        className="w-full max-w-md rounded-lg border bg-card p-6"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-lg border bg-card p-6"
       >
         <h2 id="delete-dialog-title" className="text-xl font-semibold">
           {t('privacyPage.delete.dialog.title')}
