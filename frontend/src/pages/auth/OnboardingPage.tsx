@@ -43,6 +43,8 @@ export function OnboardingPage() {
   const [code, setCode] = useState(pending?.code ?? '')
   const [error, setError] = useState<string | null>(null)
   const [codeError, setCodeError] = useState<string | null>(null)
+  // Bumped on every rejected code so the field is re-focused even when the message is identical.
+  const [codeErrorTick, setCodeErrorTick] = useState(0)
   const [busy, setBusy] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const codeRef = useRef<HTMLInputElement>(null)
@@ -51,6 +53,12 @@ export function OnboardingPage() {
   useEffect(() => {
     if (moved.current) headingRef.current?.focus()
   }, [step])
+
+  // Focus the field only after the error has rendered, so a screen reader reads it with its
+  // invalid state and message (focusing in the catch would run before that render).
+  useEffect(() => {
+    if (codeErrorTick > 0) codeRef.current?.focus()
+  }, [codeErrorTick])
 
   const userId = user?.id
   useEffect(() => {
@@ -71,8 +79,7 @@ export function OnboardingPage() {
       const key = err instanceof ApiError ? `auth.onboarding.codeErrors.${err.code}` : null
       if (key && i18n.exists(key)) {
         setCodeError(t(key))
-        // Move focus to the field so screen readers announce the error (its message is its description).
-        codeRef.current?.focus()
+        setCodeErrorTick((n) => n + 1)
       } else {
         setError(t('auth.onboarding.saveError'))
       }

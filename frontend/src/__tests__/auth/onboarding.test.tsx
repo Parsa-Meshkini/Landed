@@ -171,13 +171,30 @@ describe('onboarding wizard', () => {
     await screen.findByText('Step 4 of 4')
     const field = screen.getByLabelText('Code')
     await user.type(field, 'BADCODE99')
+    // What a screen reader reads is the field's state at the moment it receives focus.
+    let atFocus: { invalid: string | null; description: string } | null = null
+    field.addEventListener(
+      'focus',
+      () => {
+        atFocus = {
+          invalid: field.getAttribute('aria-invalid'),
+          description: (field.getAttribute('aria-describedby') ?? '')
+            .split(' ')
+            .map((id) => document.getElementById(id)?.textContent ?? '')
+            .join(' ')
+            .trim(),
+        }
+      },
+      { once: true },
+    )
     await user.click(screen.getByRole('button', { name: 'Finish' }))
 
     expect(await screen.findByText(/That Campus Pass code is not valid/)).toBeInTheDocument()
     expect(screen.queryByText(/could not save that/i)).not.toBeInTheDocument()
     expect(field).toHaveAttribute('aria-invalid', 'true')
     // Focus moves to the field so screen readers announce the error (it is the field's description).
-    expect(field).toHaveFocus()
+    await waitFor(() => expect(field).toHaveFocus())
+    expect(atFocus).toMatchObject({ invalid: 'true', description: expect.stringMatching(/That Campus Pass code is not valid/) })
     expect(field).toHaveAccessibleDescription(/That Campus Pass code is not valid/)
     expect(window.location.pathname).toBe('/onboarding')
 
