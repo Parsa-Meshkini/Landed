@@ -19,7 +19,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   return (
     <aside
       className={cn(
-        'fixed inset-y-0 start-0 z-30 hidden flex-col bg-secondary text-secondary-foreground transition-[width] duration-200 md:flex',
+        'fixed inset-y-0 start-0 z-30 hidden flex-col bg-secondary text-secondary-foreground transition-[width] duration-200 lg:flex',
         collapsed ? 'w-[4.5rem]' : 'w-60',
       )}
     >

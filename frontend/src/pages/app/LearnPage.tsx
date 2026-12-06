@@ -43,7 +43,7 @@ export function LearnPage() {
                   <p className="text-sm text-muted-foreground">
                     {completed > 0 ? t('learnPage.continue.resume') : t('learnPage.continue.start')}
                   </p>
-                  <Button asChild>
+                  <Button asChild className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-start">
                     <Link to={`/learn/${next.slug}`}>
                       <span>
                         <span className="sr-only">{t('learnPage.continue.action')}: </span>

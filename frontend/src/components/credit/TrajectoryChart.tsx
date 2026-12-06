@@ -134,27 +134,30 @@ export function TrajectoryChart({ points }: { points: TrajectoryPoint[] }) {
         </ul>
       </figcaption>
 
-      <table className="sr-only">
-        <caption>{t('creditPage.trajectory.tableCaption')}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t('creditPage.trajectory.colMonth')}</th>
-            <th scope="col">{t('creditPage.trajectory.colKind')}</th>
-            <th scope="col">{t('creditPage.trajectory.colTier')}</th>
-            <th scope="col">{t('creditPage.trajectory.colRange')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.index}>
-              <td>{formatNumber(r.index, locale)}</td>
-              <td>{r.projected ? t('creditPage.trajectory.kindProjected') : t('creditPage.trajectory.kindActual')}</td>
-              <td>{tierName(r.tier)}</td>
-              <td>{formatRange(r.range, locale) ?? t('creditPage.trajectory.noRange')}</td>
+      {/* A table ignores width:1px, so a bare sr-only table can widen the page on small phones. */}
+      <div className="sr-only">
+        <table>
+          <caption>{t('creditPage.trajectory.tableCaption')}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('creditPage.trajectory.colMonth')}</th>
+              <th scope="col">{t('creditPage.trajectory.colKind')}</th>
+              <th scope="col">{t('creditPage.trajectory.colTier')}</th>
+              <th scope="col">{t('creditPage.trajectory.colRange')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.index}>
+                <td>{formatNumber(r.index, locale)}</td>
+                <td>{r.projected ? t('creditPage.trajectory.kindProjected') : t('creditPage.trajectory.kindActual')}</td>
+                <td>{tierName(r.tier)}</td>
+                <td>{formatRange(r.range, locale) ?? t('creditPage.trajectory.noRange')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   )
 }

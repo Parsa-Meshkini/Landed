@@ -78,7 +78,7 @@ export function ChecklistPage() {
         ) : null}
 
         {desktop ? (
-          <div className="grid grid-cols-[18rem_1fr] gap-10">
+          <div className="grid grid-cols-[15rem_1fr] gap-8 xl:grid-cols-[18rem_1fr] xl:gap-10">
             <MilestoneNav groups={data.milestones} selected={selected} onSelect={select} />
             <section aria-labelledby="cl-heading">
               <h2 id="cl-heading" className="mb-1 font-display text-xl font-semibold">

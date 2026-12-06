@@ -76,9 +76,9 @@ export function AccountsPanel({ accounts }: { accounts: CreditAccountOut[] }) {
             <p className="font-display text-base font-semibold">{t('creditPage.accounts.emptyTitle')}</p>
             <p className="mt-1 max-w-prose text-sm text-muted-foreground">{t('creditPage.accounts.emptyBody')}</p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Button onClick={() => setEditing({ kind: 'add', type: 'PHONE_BILL' })}>{t('creditPage.accounts.addPhone')}</Button>
-            <Button variant="outline" onClick={() => setEditing({ kind: 'add', type: 'SECURED_LINE' })}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Button className="h-auto min-h-11 whitespace-normal py-2" onClick={() => setEditing({ kind: 'add', type: 'PHONE_BILL' })}>{t('creditPage.accounts.addPhone')}</Button>
+            <Button variant="outline" className="h-auto min-h-11 whitespace-normal py-2" onClick={() => setEditing({ kind: 'add', type: 'SECURED_LINE' })}>
               {t('creditPage.accounts.addSecured')}
             </Button>
           </div>
@@ -141,14 +141,14 @@ export function AccountsPanel({ accounts }: { accounts: CreditAccountOut[] }) {
       ) : null}
 
       {accounts.length > 0 && !editing && (!has('PHONE_BILL') || !has('SECURED_LINE')) ? (
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           {!has('PHONE_BILL') ? (
-            <Button variant="outline" onClick={() => { setNotice(null); setEditing({ kind: 'add', type: 'PHONE_BILL' }) }}>
+            <Button variant="outline" className="h-auto min-h-11 whitespace-normal py-2" onClick={() => { setNotice(null); setEditing({ kind: 'add', type: 'PHONE_BILL' }) }}>
               {t('creditPage.accounts.addPhone')}
             </Button>
           ) : null}
           {!has('SECURED_LINE') ? (
-            <Button variant="outline" onClick={() => { setNotice(null); setEditing({ kind: 'add', type: 'SECURED_LINE' }) }}>
+            <Button variant="outline" className="h-auto min-h-11 whitespace-normal py-2" onClick={() => { setNotice(null); setEditing({ kind: 'add', type: 'SECURED_LINE' }) }}>
               {t('creditPage.accounts.addSecured')}
             </Button>
           ) : null}
