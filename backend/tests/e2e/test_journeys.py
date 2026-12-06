@@ -72,7 +72,7 @@ def test_journey_1_signup_onboarding_campus_pass_and_session_restore() -> None:
     assert user["tier"] == "FREE"
     r = s.patch("/profile", {"locale": "fa", "newcomer_status": "international_student",
                              "arrival_stage": "week_1", "city": "Toronto",
-                             "campus_code": "YORK2026", "onboarding_done": True})
+                             "campus_code": "YORKU-K7QM-P4XD", "onboarding_done": True})
     assert r.status_code == 200, r.text
     assert r.json()["tier"] == "CAMPUS_PASS" and r.json()["locale"] == "fa"
 
@@ -106,7 +106,7 @@ def test_journey_3_lesson_quiz() -> None:
 
 def test_journey_4_credit_builder_and_landlord_report() -> None:
     s = Session()
-    _signup(s, campus_code="TMU2026")
+    _signup(s, campus_code="TMU-9RHT-B3WN")
     acct = s.post("/credit/accounts", {"type": "PHONE_BILL", "provider_name": "Fido",
                                        "monthly_amount_cents": 4500, "billing_day": 15})
     assert acct.status_code == 201, acct.text

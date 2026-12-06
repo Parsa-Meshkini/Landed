@@ -28,6 +28,15 @@ async def test_register_returns_token_user_and_refresh_cookie(client: AsyncClien
     assert "HttpOnly" in cookie and "SameSite=lax" in cookie and "Path=/api/v1/auth" in cookie
 
 
+async def test_register_requires_a_name(client: AsyncClient) -> None:
+    r = await client.post("/api/v1/auth/register",
+                          json={"email": "noname@example.com", "password": "correct-horse-1"})
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "VALIDATION_ERROR"
+    blank = await client.post("/api/v1/auth/register", json={
+        "email": "blank@example.com", "password": "correct-horse-1", "name": ""})
+    assert blank.status_code == 422
+
+
 async def test_register_duplicate_email_is_409_email_taken(client: AsyncClient) -> None:
     await _register(client)
     r = await _register(client, email="aisha@yorku.ca")
@@ -36,7 +45,7 @@ async def test_register_duplicate_email_is_409_email_taken(client: AsyncClient) 
 
 
 async def test_register_with_campus_code_grants_campus_pass(client: AsyncClient, seeded) -> None:
-    r = await _register(client, campus_code="york2026")
+    r = await _register(client, campus_code=" yorku-k7qm-p4xd ")
     assert r.status_code == 201, r.text
     plan = r.json()["user"]["plan"]
     assert plan["tier"] == "CAMPUS_PASS" and plan["is_plus"] and plan["status"] == "TRIALING"

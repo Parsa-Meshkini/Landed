@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -83,6 +83,9 @@ async def seed_campus_codes(session: AsyncSession) -> int:
                                    max_uses=max_uses, used_count=0, active=True))
         else:
             obj.school_name, obj.trial_days, obj.max_uses = school, days, max_uses
+    await session.execute(update(CampusCode)
+                          .where(CampusCode.code.in_(D.RETIRED_CAMPUS_CODES))
+                          .values(active=False))
     return len(D.CAMPUS_CODES)
 
 

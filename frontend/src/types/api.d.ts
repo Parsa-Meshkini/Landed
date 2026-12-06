@@ -791,7 +791,7 @@ export interface components {
         CampusPassRedeemRequest: {
             /**
              * Code
-             * @example YORK2026
+             * @example YORKU-K7QM-P4XD
              */
             code: string;
         };

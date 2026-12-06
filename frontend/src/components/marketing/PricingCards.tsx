@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 const plans = [
   { id: 'free', to: '/signup', variant: 'outline' },
   { id: 'plus', to: '/signup', variant: 'primary', featured: true },
-  { id: 'campus', to: '/signup?campus=', variant: 'outline' },
+  { id: 'campus', to: '/signup', variant: 'outline' },
 ] as const
 
 export function PricingCards() {

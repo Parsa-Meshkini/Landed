@@ -29,8 +29,8 @@
         "plusUntil": "Accès Plus jusqu'au {{date}}.",
         "renews": "Se renouvelle le {{date}}.",
         "plusActive": "Landed Plus est actif.",
-        "campusUntil": "Gratuit grâce à votre école jusqu'au {{date}}. Ensuite, vous repassez à Gratuit sauf si vous choisissez Plus.",
-        "campusActive": "Gratuit grâce à votre école."
+        "campusUntil": "Couvert par votre organisme jusqu'au {{date}}. Ensuite, vous revenez au forfait gratuit sauf si vous choisissez Plus.",
+        "campusActive": "Couvert par votre organisme."
       },
       "cards": {
         "free": {
@@ -49,10 +49,10 @@
         },
         "campus": {
           "name": "Campus Pass",
-          "period": "pendant 3 mois, avec un code scolaire",
-          "f1": "3 mois de Plus, gratuits",
-          "f2": "Utilisez votre code d'orientation, par exemple YORK2026",
-          "f3": "Après 90 jours, vous repassez à Gratuit sauf si vous choisissez Plus"
+          "period": "par mois, payé par votre école ou organisme",
+          "f1": "Un forfait pour toute une école ou un organisme",
+          "f2": "Les membres utilisent le code privé fourni par leur organisme",
+          "f3": "Chaque membre obtient 90 jours de Plus, puis revient au forfait gratuit sauf s'il choisit Plus"
         }
       }
     },
@@ -63,15 +63,16 @@
     },
     "campus": {
       "title": "Utiliser un Campus Pass",
-      "description": "Saisissez le code de l'orientation de votre école pour obtenir 90 jours de Plus, gratuits.",
-      "label": "Code de l'école",
+      "description": "Saisissez le code privé fourni par votre école ou organisme pour obtenir 90 jours de Plus.",
+      "label": "Code de l'organisme",
       "invalidLength": "Saisissez le code de votre école (3 à 32 caractères).",
       "submit": "Utiliser",
       "submitting": "Vérification…",
       "cancel": "Annuler",
       "successTitle": "Campus Pass activé",
       "successBody": "{{school}} vous offre Plus jusqu'au {{date}}.",
-      "done": "Terminé"
+      "done": "Terminé",
+      "placeholder": "ex. ABCD-1234-WXYZ"
     },
     "profile": {
       "title": "Profil",

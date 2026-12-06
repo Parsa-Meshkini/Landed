@@ -17,7 +17,7 @@ interface PlanCardsProps {
 const PLANS = [
   { id: 'free', tier: 'FREE', cents: 0, features: ['f1', 'f2', 'f3'] },
   { id: 'plus', tier: 'PLUS', cents: 599, features: ['f1', 'f2', 'f3'] },
-  { id: 'campus', tier: 'CAMPUS_PASS', cents: 0, features: ['f1', 'f2', 'f3'] },
+  { id: 'campus', tier: 'CAMPUS_PASS', cents: 10000, features: ['f1', 'f2', 'f3'] },
 ] as const
 
 export function PlanCards({ current, canUpgrade, upgrading, onUpgrade, onRedeem }: PlanCardsProps) {

@@ -12,6 +12,7 @@ async function fillSignup(user: ReturnType<typeof userEvent.setup>, email = 'ais
   await user.type(screen.getByLabelText('Full name'), 'Aisha')
   await user.type(screen.getByLabelText('Email'), email)
   await user.type(screen.getByLabelText('Password'), password)
+  await user.type(screen.getByLabelText('Confirm password'), password)
 }
 
 describe('signup', () => {
@@ -23,18 +24,37 @@ describe('signup', () => {
     expect(await screen.findByText('Step 1 of 4')).toBeInTheDocument()
   })
 
-  it('prefills ?ref= and ?campus= and sends them to register', async () => {
+  it('has no code fields; an invite link code is carried to the onboarding code step', async () => {
     const user = userEvent.setup()
-    renderAppAt('/signup?ref=FRND1234&campus=york2026')
-    expect(screen.getByLabelText('Friend referral code')).toHaveValue('FRND1234')
-    expect(screen.getByLabelText('Campus Pass code')).toHaveValue('york2026')
+    renderAppAt('/signup?ref=FRND1234')
+    expect(screen.queryByLabelText(/referral code/i)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/campus pass code/i)).not.toBeInTheDocument()
     await fillSignup(user)
     await user.click(screen.getByRole('button', { name: 'Create account' }))
     await screen.findByText('Step 1 of 4')
-    const me = await api.get<{ tier: string; plan: { is_plus: boolean }; locale: string }>('/auth/me')
-    expect(me.tier).toBe('CAMPUS_PASS')
-    expect(me.plan.is_plus).toBe(true)
+    const me = await api.get<{ tier: string; locale: string }>('/auth/me')
+    expect(me.tier).toBe('FREE') // nothing redeemed until the code step
     expect(me.locale).toBe('en')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('radio', { name: 'International student' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('radio', { name: 'In my first week' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByLabelText('Code')).toHaveValue('FRND1234')
+    expect(screen.getByLabelText('Friend referral code')).toBeChecked()
+  })
+
+  it('requires the password to be typed twice, identically', async () => {
+    const user = userEvent.setup()
+    renderAppAt('/signup')
+    await user.type(screen.getByLabelText('Full name'), 'Aisha')
+    await user.type(screen.getByLabelText('Email'), 'aisha@york.ca')
+    await user.type(screen.getByLabelText('Password'), 'correct-horse')
+    await user.type(screen.getByLabelText('Confirm password'), 'correct-hors')
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
+    expect(screen.getAllByText('The passwords do not match.').length).toBeGreaterThan(0)
+    expect(screen.getByLabelText('Confirm password')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByText('Step 1 of 4')).not.toBeInTheDocument()
   })
 
   it('shows a login link when the email is taken', async () => {
@@ -55,6 +75,7 @@ describe('signup', () => {
     renderAppAt('/signup')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
     expect(screen.getAllByText('Enter your name.').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Retype your password.').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Enter your email address.').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Enter your password.').length).toBeGreaterThan(0)
     expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
@@ -71,7 +92,7 @@ describe('signup', () => {
     const user = userEvent.setup()
     renderAppAt('/signup')
     expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
-    await user.click(screen.getByRole('button', { name: 'Show' }))
+    await user.click(screen.getAllByRole('button', { name: 'Show' })[0]!)
     expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text')
   })
 })

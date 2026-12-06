@@ -35,7 +35,16 @@ describe('onboarding wizard', () => {
     expect(screen.getByText('Étape 2 sur 4')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Continuer' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Choisissez une option')
+    // Every option is outlined in the error colour until one is picked
+    for (const radio of screen.getAllByRole('radio')) {
+      expect(radio).toHaveAttribute('aria-invalid', 'true')
+      expect(radio.closest('label')).toHaveClass('border-destructive')
+    }
     await user.click(screen.getByRole('radio', { name: 'Étudiant international' }))
+    for (const radio of screen.getAllByRole('radio')) {
+      expect(radio).not.toHaveAttribute('aria-invalid')
+      expect(radio.closest('label')).not.toHaveClass('border-destructive')
+    }
     await user.click(screen.getByRole('button', { name: 'Continuer' }))
 
     // Step 3: city defaults to Toronto
@@ -73,9 +82,49 @@ describe('onboarding wizard', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     await user.click(await screen.findByRole('radio', { name: 'Before I arrive' }))
     await user.click(screen.getByRole('button', { name: 'Continue' }))
-    await user.type(await screen.findByLabelText('Code'), 'TMU2026')
+    await user.type(await screen.findByLabelText('Code'), 'TMU-9RHT-B3WN')
     await user.click(screen.getByRole('button', { name: 'Finish' }))
     await waitFor(() => expect(window.location.pathname).toBe('/dashboard'))
     expect((await api.get<User>('/profile')).tier).toBe('CAMPUS_PASS')
+  })
+
+  it('suggests cities as you type and picks one with the keyboard or mouse', async () => {
+    await signedUp()
+    const user = userEvent.setup()
+    renderAppAt('/onboarding')
+    await screen.findByText('Step 1 of 4')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('radio', { name: 'Work permit holder' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('radio', { name: 'In my first week' }))
+
+    const city = screen.getByRole('combobox', { name: 'City' })
+    expect(city).toHaveAttribute('aria-expanded', 'false') // prefilled Toronto: no popup
+    await user.clear(city)
+    await user.type(city, 'montr')
+    expect(city).toHaveAttribute('aria-expanded', 'true')
+    const list = screen.getByRole('listbox', { name: 'City: suggestions' })
+    expect(list).toBeVisible()
+    expect(screen.getByRole('option', { name: /Montréal/ })).toBeInTheDocument()
+
+    await user.keyboard('{ArrowDown}')
+    expect(city.getAttribute('aria-activedescendant')).toBeTruthy()
+    await user.keyboard('{Enter}') // picks the city, does not submit the step
+    expect(city).toHaveValue('Montréal')
+    expect(screen.getByText('Step 3 of 4')).toBeInTheDocument()
+
+    await user.clear(city)
+    await user.type(city, 'van')
+    await user.click(screen.getByRole('option', { name: /Vancouver/ }))
+    expect(city).toHaveValue('Vancouver')
+    expect(city).toHaveAttribute('aria-expanded', 'false')
+
+    await user.clear(city)
+    await user.type(city, 'Smallville')
+    expect(screen.getByText(/No city in our list matches/)).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await screen.findByText('Step 4 of 4')
+    expect((await api.get<User>('/profile')).city).toBe('Smallville') // free text allowed
   })
 })

@@ -46,9 +46,14 @@ describe('PricingPage', () => {
     expect(screen.getByText('Campus Pass')).toBeInTheDocument()
   })
 
-  it('sends the Campus Pass CTA to signup with ?campus=', () => {
+  it('presents Campus Pass as a CA$100 organization plan, never as free', () => {
     renderAt(<PricingPage />)
-    expect(screen.getByRole('link', { name: /campus code/i })).toHaveAttribute('href', '/signup?campus=')
+    const card = screen.getByText('Campus Pass').closest('li')!
+    expect(card).toHaveTextContent('CA$100')
+    expect(card).toHaveTextContent(/organization/i)
+    expect(card).not.toHaveTextContent(/free/i)
+    expect(card).not.toHaveTextContent(/YORK2026/)
+    expect(screen.getByRole('link', { name: /organization code/i })).toHaveAttribute('href', '/signup')
     expect(screen.getByRole('link', { name: /get plus/i })).toHaveAttribute('href', '/signup')
   })
 

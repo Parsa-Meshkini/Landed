@@ -95,7 +95,7 @@ describe('settings page', () => {
     const opener = await screen.findByRole('button', { name: 'Redeem a code' })
     await user.click(opener)
     const dialog = await screen.findByRole('dialog', { name: 'Redeem a Campus Pass' })
-    const input = within(dialog).getByLabelText('School code')
+    const input = within(dialog).getByLabelText('Organization code')
     expect(input).toHaveFocus()
 
     await user.click(within(dialog).getByRole('button', { name: 'Redeem' }))
@@ -106,20 +106,20 @@ describe('settings page', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('not valid')
 
     await user.clear(input)
-    await user.type(input, 'york2026')
+    await user.type(input, 'yorku-k7qm-p4xd')
     await user.click(within(dialog).getByRole('button', { name: 'Redeem' }))
     expect(await within(dialog).findByText(/York University gave you Plus until/)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Done' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    await waitFor(() => expect(screen.getByTestId('plan-status')).toHaveTextContent('Free through your school'))
+    await waitFor(() => expect(screen.getByTestId('plan-status')).toHaveTextContent('Covered by your organization'))
     expect(screen.getByTestId('plan-badge')).toHaveTextContent('Campus Pass')
     expect(document.body).toContainElement(document.activeElement as HTMLElement)
   })
 
   it('hides the redeem button while a Campus Pass is active', async () => {
-    await signedIn(() => api.post('/billing/campus-pass', { code: 'TMU2026' }))
+    await signedIn(() => api.post('/billing/campus-pass', { code: 'TMU-9RHT-B3WN' }))
     renderAppAt('/settings')
-    expect(await screen.findByTestId('plan-status')).toHaveTextContent('school')
+    expect(await screen.findByTestId('plan-status')).toHaveTextContent('organization')
     expect(screen.queryByRole('button', { name: 'Redeem a code' })).not.toBeInTheDocument()
   })
 
@@ -140,11 +140,11 @@ describe('settings page', () => {
     expect(opener).toHaveFocus()
 
     // Redeemed elsewhere (another tab): the server answers CAMPUS_PASS_ALREADY_USED.
-    await api.post('/billing/campus-pass', { code: 'YORK2026' })
+    await api.post('/billing/campus-pass', { code: 'YORKU-K7QM-P4XD' })
     void id
     await user.click(opener)
     const again = await screen.findByRole('dialog')
-    await user.type(within(again).getByLabelText('School code'), 'TMU2026')
+    await user.type(within(again).getByLabelText('Organization code'), 'TMU-9RHT-B3WN')
     await user.click(within(again).getByRole('button', { name: 'Redeem' }))
     expect(await within(again).findByRole('alert')).toHaveTextContent('already redeemed')
   })

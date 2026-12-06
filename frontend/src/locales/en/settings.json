@@ -29,8 +29,8 @@
         "plusUntil": "Plus access until {{date}}.",
         "renews": "Renews on {{date}}.",
         "plusActive": "Landed Plus is active.",
-        "campusUntil": "Free through your school until {{date}}. Then you move back to Free unless you choose Plus.",
-        "campusActive": "Free through your school."
+        "campusUntil": "Covered by your organization until {{date}}. Then you move back to Free unless you choose Plus.",
+        "campusActive": "Covered by your organization."
       },
       "cards": {
         "free": {
@@ -49,10 +49,10 @@
         },
         "campus": {
           "name": "Campus Pass",
-          "period": "for 3 months, with a school code",
-          "f1": "3 months of Plus, free",
-          "f2": "Redeem your orientation code, like YORK2026",
-          "f3": "After 90 days you move back to Free unless you choose Plus"
+          "period": "per month, paid by your school or organization",
+          "f1": "One plan for a whole school or organization",
+          "f2": "Members redeem the private code their organization shares",
+          "f3": "Each member gets 90 days of Plus, then moves back to Free unless they choose Plus"
         }
       }
     },
@@ -63,15 +63,16 @@
     },
     "campus": {
       "title": "Redeem a Campus Pass",
-      "description": "Enter the code from your school orientation to get 90 days of Plus, free.",
-      "label": "School code",
+      "description": "Enter the private code your school or organization gave you to get 90 days of Plus.",
+      "label": "Organization code",
       "invalidLength": "Enter the code from your school (3 to 32 characters).",
       "submit": "Redeem",
       "submitting": "Checking…",
       "cancel": "Cancel",
       "successTitle": "Campus Pass active",
       "successBody": "{{school}} gave you Plus until {{date}}.",
-      "done": "Done"
+      "done": "Done",
+      "placeholder": "e.g. ABCD-1234-WXYZ"
     },
     "profile": {
       "title": "Profile",

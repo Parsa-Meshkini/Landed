@@ -93,7 +93,7 @@ curl -fsSI $D/ | grep -i strict-transport  # HSTS present
 # Or run the full API journeys (temporarily raise RATE_LIMIT_AUTH_PER_MINUTE, or run from several IPs):
 cd backend && E2E_BASE_URL=$D E2E_ADMIN_PASSWORD=... pytest -q --noconftest tests/e2e
 ```
-Then by hand: sign up → redeem `YORK2026` → toggle a checklist item → generate a landlord PDF → open `/verify/<token>` in a private window.
+Then by hand: sign up → redeem `YORKU-K7QM-P4XD` → toggle a checklist item → generate a landlord PDF → open `/verify/<token>` in a private window.
 
 ## Operations
 

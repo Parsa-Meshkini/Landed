@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CityCombobox } from '@/components/auth/onboarding/CityCombobox'
 import { TextField } from '@/components/auth/TextField'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
@@ -67,7 +68,7 @@ export function ProfileSection() {
           </option>
         ))}
       </SelectField>
-      <TextField id="profile-city" label={t('settingsPage.profile.city')} value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" />
+      <CityCombobox id="profile-city" label={t('settingsPage.profile.city')} value={city} onChange={setCity} />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="secondary" disabled={state === 'saving'}>
           {state === 'saving' ? t('settingsPage.profile.saving') : t('settingsPage.profile.save')}
