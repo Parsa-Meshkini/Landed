@@ -156,4 +156,74 @@ describe('onboarding wizard', () => {
     renderAppAt('/onboarding')
     expect(await screen.findByText('Step 3 of 4')).toBeInTheDocument()
   })
+
+  it('explains a rejected code on the Code field instead of a generic save error (#30)', async () => {
+    await signedUp()
+    const user = userEvent.setup()
+    renderAppAt('/onboarding')
+
+    await screen.findByText('Step 1 of 4')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('radio', { name: 'Work permit holder' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('radio', { name: 'In my first week' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await screen.findByText('Step 4 of 4')
+    const field = screen.getByLabelText('Code')
+    await user.type(field, 'BADCODE99')
+    // What a screen reader reads is the field's state at the moment it receives focus.
+    let atFocus: { invalid: string | null; description: string } | null = null
+    field.addEventListener(
+      'focus',
+      () => {
+        atFocus = {
+          invalid: field.getAttribute('aria-invalid'),
+          description: (field.getAttribute('aria-describedby') ?? '')
+            .split(' ')
+            .map((id) => document.getElementById(id)?.textContent ?? '')
+            .join(' ')
+            .trim(),
+        }
+      },
+      { once: true },
+    )
+    await user.click(screen.getByRole('button', { name: 'Finish' }))
+
+    expect(await screen.findByText(/That Campus Pass code is not valid/)).toBeInTheDocument()
+    expect(screen.queryByText(/could not save that/i)).not.toBeInTheDocument()
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    // Focus moves to the field so screen readers announce the error (it is the field's description).
+    await waitFor(() => expect(field).toHaveFocus())
+    expect(atFocus).toMatchObject({ invalid: 'true', description: expect.stringMatching(/That Campus Pass code is not valid/) })
+    expect(field).toHaveAccessibleDescription(/That Campus Pass code is not valid/)
+    expect(window.location.pathname).toBe('/onboarding')
+
+    await user.type(field, 'x') // editing clears the error
+    expect(field).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('explains an unknown or own referral code, not a generic error (#30)', async () => {
+    const res = await registerAisha(false)
+    await api.patch('/profile', { newcomer_status: 'work_permit', arrival_stage: 'week_1' })
+    setAccessToken(null)
+    const user = userEvent.setup()
+    renderAppAt('/onboarding')
+
+    await screen.findByText('Step 4 of 4')
+    await user.click(screen.getByRole('radio', { name: 'Friend referral code' }))
+    const field = screen.getByLabelText('Code')
+
+    await user.type(field, 'NOSUCH99')
+    await user.click(screen.getByRole('button', { name: 'Finish' }))
+    expect(await screen.findByText(/That referral code doesn't exist/)).toBeInTheDocument()
+    expect(field).toHaveFocus()
+
+    const own = (await api.get<User>('/profile')).referral_code
+    expect(res.user.referral_code).toBe(own)
+    await user.clear(field)
+    await user.type(field, own)
+    await user.click(screen.getByRole('button', { name: 'Finish' }))
+    expect(await screen.findByText(/can't use your own referral code/)).toBeInTheDocument()
+    expect(screen.queryByText(/could not save that/i)).not.toBeInTheDocument()
+  })
 })
