@@ -127,4 +127,33 @@ describe('onboarding wizard', () => {
     await screen.findByText('Step 4 of 4')
     expect((await api.get<User>('/profile')).city).toBe('Smallville') // free text allowed
   })
+
+  it('resumes at the step the user reached after a reload instead of restarting at the language step (#45)', async () => {
+    await signedUp()
+    const user = userEvent.setup()
+    const first = renderAppAt('/onboarding')
+
+    await screen.findByText('Step 1 of 4')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await screen.findByText('Step 2 of 4')
+    await user.click(screen.getByRole('radio', { name: 'International student' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await screen.findByText('Step 3 of 4')
+
+    // Reload: unmount, drop the in-memory token, mount again.
+    first.unmount()
+    setAccessToken(null)
+    renderAppAt('/onboarding')
+    expect(await screen.findByText('Step 3 of 4')).toBeInTheDocument()
+    expect(screen.queryByText('Step 1 of 4')).not.toBeInTheDocument()
+  })
+
+  it('resumes from the saved profile when no step is stored (another browser or cleared storage)', async () => {
+    await registerAisha(false)
+    await api.patch('/profile', { newcomer_status: 'work_permit' })
+    setAccessToken(null)
+    localStorage.clear()
+    renderAppAt('/onboarding')
+    expect(await screen.findByText('Step 3 of 4')).toBeInTheDocument()
+  })
 })
