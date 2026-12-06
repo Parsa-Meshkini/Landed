@@ -17,6 +17,8 @@ export interface NavItem {
   key: string
   /** i18n key for the visible label. */
   labelKey: string
+  /** Shorter i18n key for the mobile bottom bar, where each tab is about 64px wide. */
+  tabLabelKey?: string
   icon: LucideIcon
   /** Shown only to users whose role is ADMIN. */
   adminOnly?: boolean
@@ -24,8 +26,8 @@ export interface NavItem {
 
 /** Desktop sidebar order. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/dashboard', key: 'dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
-  { to: '/checklist', key: 'checklist', labelKey: 'nav.checklist', icon: ListChecks },
+  { to: '/dashboard', key: 'dashboard', labelKey: 'nav.dashboard', tabLabelKey: 'shell.nav.tab.dashboard', icon: LayoutDashboard },
+  { to: '/checklist', key: 'checklist', labelKey: 'nav.checklist', tabLabelKey: 'shell.nav.tab.checklist', icon: ListChecks },
   { to: '/learn', key: 'learn', labelKey: 'nav.learn', icon: GraduationCap },
   { to: '/credit', key: 'credit', labelKey: 'nav.credit', icon: CreditCard },
   { to: '/reports', key: 'reports', labelKey: 'shell.nav.reports', icon: FileText },

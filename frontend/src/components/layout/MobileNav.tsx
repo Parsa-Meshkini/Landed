@@ -97,7 +97,7 @@ export function MobileNav() {
         className="fixed inset-x-0 bottom-0 z-50 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="grid grid-cols-5">
-          {primary.map(({ to, labelKey, icon: Icon }) => (
+          {primary.map(({ to, labelKey, tabLabelKey, icon: Icon }) => (
             <li key={to}>
               <NavLink
                 to={to}
@@ -109,7 +109,7 @@ export function MobileNav() {
                   <>
                     <Icon aria-hidden className={cn('size-5', isActive && 'text-foreground')} />
                     <span className={cn('border-b-2 pb-px', isActive ? 'border-primary' : 'border-transparent')}>
-                      {t(labelKey)}
+                      {t(tabLabelKey ?? labelKey)}
                     </span>
                   </>
                 )}

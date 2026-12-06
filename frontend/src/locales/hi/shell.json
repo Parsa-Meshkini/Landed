@@ -10,7 +10,11 @@
       "admin": "एडमिन",
       "more": "और",
       "moreLabel": "अन्य पेज",
-      "close": "बंद करें"
+      "close": "बंद करें",
+      "tab": {
+        "dashboard": "डैशबोर्ड",
+        "checklist": "चेकलिस्ट"
+      }
     },
     "plan": {
       "label": "प्लान: {{plan}}",
