@@ -1,12 +1,27 @@
 name: Feature request
-description: Suggest an improvement
-labels: [enhancement]
+description: Suggest a new capability or an improvement
+title: "<Area>: <what you want>"
+labels: [feature]
 body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - frontend
+        - backend
+        - ci/cd
+        - i18n (translations / right-to-left)
+        - responsive (phone / tablet)
+        - accessibility
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:
       label: Problem
-      description: What newcomer need or pain point does this address?
+      description: What newcomer need or pain point does this address? Who is affected?
     validations:
       required: true
   - type: textarea
@@ -15,3 +30,13 @@ body:
       label: Proposed solution
     validations:
       required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How will we know it's finished? (acceptance criteria)
+      placeholder: "- [ ] ...\n- [ ] ..."

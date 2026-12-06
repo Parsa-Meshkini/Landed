@@ -1,0 +1,29 @@
+name: CI/CD or infrastructure
+description: GitHub Actions, Docker / compose, deploy or tooling problem
+title: "CI/CD: <what is wrong or needed>"
+labels: [ci/cd]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Failing or flaky CI job
+        - Docker / docker compose
+        - Deploy
+        - Tooling / dev environment
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: run
+    attributes:
+      label: Link to the failing run or job (if any)
+      placeholder: https://github.com/Parsa-Meshkini/Landed/actions/runs/...
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened, and what did you expect?
+      description: Paste the relevant log lines. Remove any secrets or tokens first.
+    validations:
+      required: true

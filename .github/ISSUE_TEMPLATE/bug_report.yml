@@ -1,12 +1,37 @@
 name: Bug report
 description: Something isn't working as expected
+title: "<Area>: <what is wrong>"
 labels: [bug]
 body:
-  - type: textarea
-    id: what
+  - type: markdown
     attributes:
-      label: What happened?
-      description: What did you expect, and what happened instead?
+      value: |
+        Thanks for reporting! Please search [open issues](https://github.com/Parsa-Meshkini/Landed/issues) first.
+        Never include real personal data, passwords or tokens. For security problems see SECURITY.md instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where is the problem? (A maintainer adds the matching label.)
+      multiple: true
+      options:
+        - frontend
+        - backend
+        - ci/cd
+        - i18n (translations / right-to-left)
+        - responsive (phone / tablet)
+        - accessibility
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity (your best guess)
+      options:
+        - "critical: app unusable, data loss or security"
+        - "high: main feature broken or users blocked"
+        - "mid: works but wrong or confusing"
+        - "low: polish, minor UX or wording"
     validations:
       required: true
   - type: textarea
@@ -16,11 +41,21 @@ body:
       placeholder: "1. Go to ...\n2. Click ...\n3. See error"
     validations:
       required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include screenshots, console errors or API responses if you have them.
+    validations:
+      required: true
   - type: input
     id: env
     attributes:
-      label: Browser / device / language
-      placeholder: Safari on iPad, Farsi
-  - type: markdown
-    attributes:
-      value: Please don't include real personal data. For security problems see SECURITY.md instead.
+      label: Browser / device / screen width / language
+      placeholder: Chrome 131 on Android, 375px, Farsi
