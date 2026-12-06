@@ -4,6 +4,9 @@ import jwt
 from httpx import AsyncClient
 
 from app.core.config import get_settings
+from app.core.security import decode_token
+from app.core.store import get_store
+from app.services import auth_service
 from tests.conftest import TEST_PASSWORD, MakeUser
 
 COOKIE = "landed_refresh"
@@ -112,21 +115,67 @@ async def test_refresh_token_cannot_be_used_as_access(client: AsyncClient) -> No
     assert me.status_code == 401
 
 
-async def test_refresh_rotates_and_old_cookie_is_rejected(client: AsyncClient) -> None:
-    r = await _register(client)
-    old = r.cookies[COOKIE]
+def _with_cookie(token: str) -> dict[str, str]:
+    """Send one specific refresh cookie, independent of the client's cookie jar."""
+    return {"Cookie": f"{COOKIE}={token}"}
+
+
+async def _refresh(client: AsyncClient, token: str):
     client.cookies.clear()
-    client.cookies.set(COOKIE, old)
-    r1 = await client.post("/api/v1/auth/refresh")
+    return await client.post("/api/v1/auth/refresh", headers=_with_cookie(token))
+
+
+async def test_refresh_rotates_and_old_cookie_is_rejected_after_grace(
+    client: AsyncClient, monkeypatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "refresh_reuse_grace_seconds", 0)  # strict rotation
+    old = (await _register(client)).cookies[COOKIE]
+    r1 = await _refresh(client, old)
     assert r1.status_code == 200
     assert r1.json()["user"]["email"] == "aisha@yorku.ca"
     new = r1.cookies[COOKIE]
     assert new != old
-    client.cookies.clear()
-    client.cookies.set(COOKIE, old)
-    replay = await client.post("/api/v1/auth/refresh")
+    replay = await _refresh(client, old)
     assert replay.status_code == 401
     assert replay.json()["detail"]["code"] == "INVALID_REFRESH_TOKEN"
+    assert (await _refresh(client, new)).status_code == 200  # the successor still works
+
+
+async def test_second_refresh_with_the_same_cookie_succeeds(client: AsyncClient) -> None:
+    """Issue #29: two tabs (or React StrictMode) refresh with the same cookie. The second
+    request reaches the API after the first already rotated it; that must not log the user out."""
+    old = (await _register(client)).cookies[COOKIE]
+    first = await _refresh(client, old)
+    second = await _refresh(client, old)  # sent before the browser stored the rotated cookie
+    assert first.status_code == 200 and second.status_code == 200, second.text
+    assert second.json()["access_token"] and second.cookies[COOKIE] not in (old, "")
+    # Whichever cookie the browser kept, the session continues.
+    assert (await _refresh(client, first.cookies[COOKIE])).status_code == 200
+    assert (await _refresh(client, second.cookies[COOKIE])).status_code == 200
+
+
+async def test_grace_reuse_is_refused_once_the_successor_is_logged_out(client: AsyncClient) -> None:
+    old = (await _register(client)).cookies[COOKIE]
+    new = (await _refresh(client, old)).cookies[COOKIE]
+    client.cookies.clear()
+    out = await client.post("/api/v1/auth/logout", headers=_with_cookie(new))
+    assert out.status_code == 204
+    replay = await _refresh(client, old)  # still inside the grace window
+    assert replay.status_code == 401
+    assert replay.json()["detail"]["code"] == "INVALID_REFRESH_TOKEN"
+
+
+async def test_grace_window_is_not_extended_by_reuse(client: AsyncClient) -> None:
+    old = (await _register(client)).cookies[COOKIE]
+    await _refresh(client, old)  # first rotation starts the grace window
+    store = get_store()
+    key = auth_service._grace_key(decode_token(old, "refresh").jti)
+    successor = await store.get_value(key)
+    assert successor is not None
+    assert (await _refresh(client, old)).status_code == 200  # reuse inside the window
+    assert await store.get_value(key) == successor  # reuse didn't re-link or restart the window
+    await store.set_value(key, successor, 0)  # simulate the window running out
+    assert (await _refresh(client, old)).status_code == 401
 
 
 async def test_refresh_without_cookie_is_401(client: AsyncClient) -> None:

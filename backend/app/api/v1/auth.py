@@ -42,8 +42,8 @@ async def login(body: LoginRequest, response: Response, db: DB) -> TokenResponse
 async def refresh(request: Request, response: Response, db: DB) -> TokenResponse:
     """Uses the HttpOnly refresh cookie (no body) and rotates it.
     Errors: `INVALID_REFRESH_TOKEN` (401)."""
-    user = await auth_service.rotate_refresh(db, _cookie(request))
-    result = await auth_service.issue_session(db, user, response)
+    grant = await auth_service.rotate_refresh(db, _cookie(request))
+    result = await auth_service.issue_session(db, grant.user, response, rotated_from=grant.rotated)
     await db.commit()
     return result
 

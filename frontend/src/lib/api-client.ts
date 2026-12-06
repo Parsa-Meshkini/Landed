@@ -1,4 +1,4 @@
-import type { ApiErrorBody } from '@/types/models'
+import type { ApiErrorBody, TokenResponse } from '@/types/models'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api/v1'
 export const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true'
@@ -75,24 +75,51 @@ async function toApiError(response: Response) {
   return new ApiError(response.status, 'UNKNOWN_ERROR', response.statusText || 'Request failed')
 }
 
-/** One refresh at a time: parallel 401s share a single in-flight refresh. */
-let refreshing: Promise<boolean> | null = null
+/*
+ * Every refresh rotates the HttpOnly cookie and revokes the old one, so two refreshes must never
+ * race each other with the same cookie (issue #29):
+ * - in this tab, all callers (session restore on load, which React StrictMode runs twice in dev,
+ *   and parallel 401 retries) share one in-flight request;
+ * - across tabs, the Web Locks API makes refreshes take turns, so the next tab sends the cookie
+ *   the previous one just received. Without Web Locks, the API's short reuse grace still covers it.
+ */
+const REFRESH_LOCK = 'landed:auth-refresh'
+let refreshing: Promise<TokenResponse | null> | null = null
+
+async function postRefresh(): Promise<TokenResponse | null> {
+  try {
+    if (USE_MOCKS) {
+      const { mockRequest } = await import('./mock')
+      return await mockRequest<TokenResponse>('/auth/refresh', { method: 'POST', auth: false })
+    }
+    const response = await send('/auth/refresh', { method: 'POST', auth: false })
+    return response.ok ? ((await response.json()) as TokenResponse) : null
+  } catch {
+    return null // network error or no session: the caller treats both as "not signed in"
+  }
+}
+
+async function withRefreshLock(task: () => Promise<TokenResponse | null>): Promise<TokenResponse | null> {
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks
+  if (!locks?.request) return task() // older browsers and jsdom
+  return await locks.request(REFRESH_LOCK, task)
+}
+
+/** Exchange the refresh cookie for a new access token. Resolves `null` when there is no valid session. */
+export function refreshTokens(): Promise<TokenResponse | null> {
+  refreshing ??= withRefreshLock(postRefresh)
+    .then((tokens) => {
+      if (tokens) accessToken = tokens.access_token
+      return tokens
+    })
+    .finally(() => {
+      refreshing = null
+    })
+  return refreshing
+}
 
 async function refreshSession(): Promise<boolean> {
-  refreshing ??= (async () => {
-    try {
-      const response = await send('/auth/refresh', { method: 'POST', auth: false })
-      if (!response.ok) return false
-      const body = (await response.json()) as { access_token: string }
-      accessToken = body.access_token
-      return true
-    } catch {
-      return false
-    } finally {
-      refreshing = null
-    }
-  })()
-  return refreshing
+  return (await refreshTokens()) !== null
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {

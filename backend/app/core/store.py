@@ -1,4 +1,4 @@
-"""Tiny key-value store for counters and TTL flags.
+"""Tiny key-value store for counters, TTL flags and short-lived values.
 
 Backed by Redis when `REDIS_URL` is set (required in production so limits and revocations are
 shared across workers), otherwise by an in-process dict (dev/tests).
@@ -20,12 +20,17 @@ class Store(Protocol):
 
     async def has_flag(self, key: str) -> bool: ...
 
+    async def set_value(self, key: str, value: str, ttl_seconds: int) -> None: ...
+
+    async def get_value(self, key: str) -> str | None: ...
+
     async def ping(self) -> bool: ...
 
 
 class MemoryStore:
     def __init__(self) -> None:
         self._data: dict[str, tuple[int, float]] = {}
+        self._values: dict[str, tuple[str, float]] = {}
 
     def _get(self, key: str) -> tuple[int, float] | None:
         item = self._data.get(key)
@@ -48,11 +53,22 @@ class MemoryStore:
     async def has_flag(self, key: str) -> bool:
         return self._get(key) is not None
 
+    async def set_value(self, key: str, value: str, ttl_seconds: int) -> None:
+        self._values[key] = (value, time.monotonic() + ttl_seconds)
+
+    async def get_value(self, key: str) -> str | None:
+        item = self._values.get(key)
+        if item is None or item[1] <= time.monotonic():
+            self._values.pop(key, None)
+            return None
+        return item[0]
+
     async def ping(self) -> bool:
         return True
 
     def clear(self) -> None:
         self._data.clear()
+        self._values.clear()
 
 
 class RedisStore:
@@ -72,6 +88,13 @@ class RedisStore:
 
     async def has_flag(self, key: str) -> bool:
         return bool(await self._r.exists(key))
+
+    async def set_value(self, key: str, value: str, ttl_seconds: int) -> None:
+        await self._r.set(key, value, ex=max(1, ttl_seconds))
+
+    async def get_value(self, key: str) -> str | None:
+        value = await self._r.get(key)
+        return None if value is None else str(value)
 
     async def ping(self) -> bool:
         return bool(await self._r.ping())

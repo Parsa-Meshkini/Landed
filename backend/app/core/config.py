@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -33,6 +33,12 @@ class Settings(BaseSettings):
     refresh_cookie_name: str = "landed_refresh"
     refresh_cookie_path: str = "/api/v1/auth"
     refresh_cookie_secure: bool | None = None  # default: True in production
+    # Reuse grace for rotated refresh tokens. Two requests that present the same cookie at once
+    # (two tabs, React StrictMode, a flaky network retry) would otherwise log the user out:
+    # the first rotates the token, the second arrives with the now-revoked one. For this many
+    # seconds after its FIRST rotation, the old token may be exchanged again, unless its
+    # successor was revoked (logout). 0 = strict rotation, no grace.
+    refresh_reuse_grace_seconds: int = Field(10, ge=0, le=60)
 
     # Rate limits (requests per window, per client IP).
     rate_limit_auth_per_minute: int = 10
