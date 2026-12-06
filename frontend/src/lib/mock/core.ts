@@ -112,6 +112,14 @@ export const routes: MockRoute[] = [
       // The mock attaches a referral code silently; the referral ledger belongs to P-4.2.
       const { campus_code, referral_code: _referral, ...fields } = body as ProfileUpdate
       void _referral
+      if (_referral) {
+        const wanted = _referral.trim().toUpperCase()
+        if (wanted === user.referral_code.toUpperCase()) fail(400, 'REFERRAL_SELF', "You can't use your own referral code")
+        if (!Object.values(db.users).some((r) => r.user.referral_code.toUpperCase() === wanted)) {
+          fail(404, 'REFERRAL_CODE_INVALID', "That referral code doesn't exist")
+        }
+      }
+      if (campus_code && !isCampusCode(campus_code)) fail(404, 'CAMPUS_CODE_INVALID', "That Campus Pass code isn't valid")
       for (const [key, value] of Object.entries(fields)) {
         if (value !== null && value !== undefined) Object.assign(user, { [key]: value })
       }

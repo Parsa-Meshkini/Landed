@@ -7,6 +7,7 @@ import { CityCombobox } from '@/components/auth/onboarding/CityCombobox'
 import { TextField } from '@/components/auth/TextField'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
+import { ApiError } from '@/lib/api-client'
 import { LOCALE_NAMES, SUPPORTED_LOCALES, type Locale } from '@/lib/i18n'
 import {
   clearOnboardingStep,
@@ -41,8 +42,10 @@ export function OnboardingPage() {
   const [codeKind, setCodeKind] = useState<'campus_code' | 'referral_code'>(pending?.kind ?? 'campus_code')
   const [code, setCode] = useState(pending?.code ?? '')
   const [error, setError] = useState<string | null>(null)
+  const [codeError, setCodeError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const codeRef = useRef<HTMLInputElement>(null)
   const moved = useRef(false)
 
   useEffect(() => {
@@ -59,11 +62,20 @@ export function OnboardingPage() {
   async function save(changes: ProfileUpdate, next: () => void) {
     setBusy(true)
     setError(null)
+    setCodeError(null)
     try {
       await updateProfile(changes)
       next()
-    } catch {
-      setError(t('auth.onboarding.saveError'))
+    } catch (err) {
+      // A rejected Campus Pass or referral code is the user's to fix, so say so on the Code field.
+      const key = err instanceof ApiError ? `auth.onboarding.codeErrors.${err.code}` : null
+      if (key && i18n.exists(key)) {
+        setCodeError(t(key))
+        // Move focus to the field so screen readers announce the error (its message is its description).
+        codeRef.current?.focus()
+      } else {
+        setError(t('auth.onboarding.saveError'))
+      }
     } finally {
       setBusy(false)
     }
@@ -182,11 +194,16 @@ export function OnboardingPage() {
             />
             <TextField
               id="onboarding-code"
+              ref={codeRef}
               label={t('auth.onboarding.code.label')}
               autoCapitalize="characters"
               autoComplete="off"
               value={code}
-              onChange={(e) => setCode(e.target.value)}
+              error={codeError ?? undefined}
+              onChange={(e) => {
+                setCode(e.target.value)
+                setCodeError(null)
+              }}
             />
           </>
         )}
