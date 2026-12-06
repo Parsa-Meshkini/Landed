@@ -42,7 +42,7 @@ export function MobileNav() {
   return (
     <>
       {open && (
-        <div className="fixed inset-0 z-40 md:hidden">
+        <div className="fixed inset-0 z-40 lg:hidden">
           <button
             type="button"
             tabIndex={-1}
@@ -94,7 +94,7 @@ export function MobileNav() {
       )}
       <nav
         aria-label={t('shell.nav.primary')}
-        className="fixed inset-x-0 bottom-0 z-50 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="grid grid-cols-5">
           {primary.map(({ to, labelKey, icon: Icon }) => (

@@ -25,7 +25,7 @@ export function EntriesTable({ entries, pending, onDelete, onUndo, deleteFailed 
           <p className="mt-1 text-sm text-muted-foreground">{t('budgetPage.entries.emptyHint')}</p>
         </div>
       ) : (
-        <table role="table" className="w-full text-start text-sm">
+        <table role="table" className="block w-full text-start text-sm md:table">
           <caption className="sr-only">{t('budgetPage.entries.caption')}</caption>
           <thead role="rowgroup" className="sr-only md:table-header-group md:not-sr-only">
             <tr role="row" className="border-b text-xs uppercase tracking-wider text-muted-foreground">

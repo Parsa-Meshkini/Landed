@@ -18,9 +18,9 @@ export function SummaryStrip({ summary }: { summary: BudgetSummary }) {
   return (
     <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border lg:grid-cols-4" data-testid="summary-strip">
       {items.map((item) => (
-        <div key={item.key} className="bg-card p-4">
+        <div key={item.key} className="bg-card p-3 sm:p-4">
           <dt className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t(`budgetPage.summary.${item.key}`)}</dt>
-          <dd className={`tabular mt-1 font-display text-2xl font-semibold ${item.tone}`} data-testid={`summary-${item.key}`}>
+          <dd className={`tabular mt-1 font-display text-lg font-semibold [overflow-wrap:anywhere] sm:text-2xl ${item.tone}`} data-testid={`summary-${item.key}`}>
             {item.value}
           </dd>
         </div>

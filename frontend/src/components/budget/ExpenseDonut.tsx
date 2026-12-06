@@ -76,8 +76,8 @@ export function ExpenseDonut({ summary }: { summary: BudgetSummary }) {
         {rows.map((r) => (
           <li key={r.category} className="flex min-h-9 items-center gap-3 py-1.5" data-testid="legend-item">
             <span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ backgroundColor: CATEGORY_COLORS[r.category] }} />
-            <span className="flex-1">{t(`budgetPage.category.${r.category}`)}</span>
-            <span className="tabular">{formatCents(r.total_cents, locale)}</span>
+            <span className="min-w-0 flex-1 hyphens-auto break-words">{t(`budgetPage.category.${r.category}`)}</span>
+            <span className="tabular whitespace-nowrap">{formatCents(r.total_cents, locale)}</span>
             <span className="tabular w-12 text-end text-muted-foreground">{formatPercent(r.total_cents / total, locale)}</span>
           </li>
         ))}

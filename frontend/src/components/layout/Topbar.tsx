@@ -50,19 +50,19 @@ export function Topbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex min-h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between gap-3 border-b border-border/50 bg-card/85 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md md:px-8">
+    <header className="sticky top-0 z-20 flex min-h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-border/50 bg-card/85 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md sm:gap-3 md:px-8">
       {/* Left zone: sole ownership for page title (desktop) or brand (mobile) */}
-      <div className="flex min-w-0 items-center">
-        <Wordmark className="md:hidden" />
+      <div className="flex shrink-0 items-center">
+        <Wordmark className="lg:hidden" />
         {activeItem && (
-          <span className="hidden truncate font-display text-sm font-semibold tracking-tight text-foreground md:inline">
+          <span className="hidden truncate font-display text-sm font-semibold tracking-tight text-foreground lg:inline">
             {t(activeItem.labelKey)}
           </span>
         )}
       </div>
 
       {/* Right zone: Account cluster (plan badge + user menu) + far-right quiet language preference */}
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
         {user && (
           <div className="flex items-center gap-1.5">
             <Link
@@ -109,7 +109,7 @@ export function Topbar() {
                       to="/settings"
                       role="menuitem"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-foreground transition-colors hover:bg-muted/70"
+                      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs pointer-coarse:min-h-11 pointer-coarse:text-sm text-foreground transition-colors hover:bg-muted/70"
                     >
                       <Settings aria-hidden className="size-3.5 text-muted-foreground" />
                       {t('nav.settings')}
@@ -118,10 +118,10 @@ export function Topbar() {
                       to="/settings/privacy"
                       role="menuitem"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-foreground transition-colors hover:bg-muted/70"
+                      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs pointer-coarse:min-h-11 pointer-coarse:text-sm text-foreground transition-colors hover:bg-muted/70"
                     >
                       <Shield aria-hidden className="size-3.5 text-muted-foreground" />
-                      {t('shell.nav.privacy', { defaultValue: 'Privacy' })}
+                      {t('shell.nav.privacy')}
                     </Link>
                   </div>
 
@@ -130,7 +130,7 @@ export function Topbar() {
                       type="button"
                       role="menuitem"
                       onClick={() => void handleLogout()}
-                      className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-destructive transition-colors hover:bg-muted/70"
+                      className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs pointer-coarse:min-h-11 pointer-coarse:text-sm text-destructive transition-colors hover:bg-muted/70"
                     >
                       <LogOut aria-hidden className="size-3.5 rtl:rotate-180" />
                       {t('shell.account.logout')}
@@ -142,7 +142,7 @@ export function Topbar() {
           </div>
         )}
 
-        <div aria-hidden className="h-4 w-px bg-border/60" />
+        <div aria-hidden className="hidden h-4 w-px bg-border/60 sm:block" />
 
         <LanguageSwitcher compact />
       </div>

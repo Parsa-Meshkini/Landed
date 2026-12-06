@@ -46,7 +46,7 @@ export function AppShell() {
       <div
         className={cn(
           'flex min-h-dvh flex-col transition-[padding] duration-200',
-          collapsed ? 'md:ps-[4.5rem]' : 'md:ps-60',
+          collapsed ? 'lg:ps-[4.5rem]' : 'lg:ps-60',
         )}
       >
         <Topbar />

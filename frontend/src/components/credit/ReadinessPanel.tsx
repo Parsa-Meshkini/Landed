@@ -32,7 +32,7 @@ export function ReadinessPanel({ data }: { data: CreditOverview }) {
         ))}
       </ol>
 
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
         <div className="col-span-2 sm:col-span-1">
           <dt className="text-xs text-muted-foreground">{t('creditPage.readiness.range')}</dt>
           <dd className="tabular font-display text-2xl font-semibold" data-testid="credit-range">
