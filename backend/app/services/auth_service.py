@@ -1,6 +1,7 @@
 """Registration, login and refresh-token rotation."""
 
 import contextlib
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from fastapi import Response, status
@@ -29,6 +30,19 @@ from app.services.codes import random_code
 
 def _revoked_key(jti: str) -> str:
     return f"revoked-refresh:{jti}"
+
+
+def _grace_key(jti: str) -> str:
+    """Rotated token jti -> its successor's jti, kept for `refresh_reuse_grace_seconds`."""
+    return f"refresh-grace:{jti}"
+
+
+@dataclass(frozen=True)
+class RefreshGrant:
+    user: User
+    # Set only on a token's first rotation: the caller links it to the successor so the
+    # grace window starts once and can't be extended by reusing the old token again.
+    rotated: TokenClaims | None
 
 
 async def unique_referral_code(db: AsyncSession) -> str:
@@ -88,9 +102,13 @@ def clear_refresh_cookie(response: Response) -> None:
                            httponly=True, secure=s.cookie_secure, samesite="lax")
 
 
-async def issue_session(db: AsyncSession, user: User, response: Response) -> TokenResponse:
+async def issue_session(db: AsyncSession, user: User, response: Response,
+                        rotated_from: TokenClaims | None = None) -> TokenResponse:
     access, _ = create_access_token(user.id, user.role.value)
     refresh, refresh_claims = create_refresh_token(user.id)
+    grace = get_settings().refresh_reuse_grace_seconds
+    if rotated_from is not None and grace > 0:
+        await get_store().set_value(_grace_key(rotated_from.jti), refresh_claims.jti, grace)
     set_refresh_cookie(response, refresh, refresh_claims)
     return TokenResponse(
         access_token=access,
@@ -105,8 +123,13 @@ async def revoke(claims: TokenClaims) -> None:
         await get_store().set_flag(_revoked_key(claims.jti), ttl)
 
 
-async def rotate_refresh(db: AsyncSession, token: str | None) -> User:
-    """Validate the refresh cookie, revoke it (rotation), and return its user."""
+async def rotate_refresh(db: AsyncSession, token: str | None) -> RefreshGrant:
+    """Validate the refresh cookie and revoke it (rotation).
+
+    A token that was already rotated is accepted again only inside its reuse grace window
+    and only while its successor is still valid. That covers concurrent refreshes with the
+    same cookie (several tabs, React StrictMode) without letting a logged-out session back in.
+    """
     invalid = AppError(status.HTTP_401_UNAUTHORIZED, "INVALID_REFRESH_TOKEN",
                        "Session expired, please log in again")
     if not token:
@@ -115,13 +138,18 @@ async def rotate_refresh(db: AsyncSession, token: str | None) -> User:
         claims = decode_token(token, "refresh")
     except InvalidToken as exc:
         raise invalid from exc
-    if await get_store().has_flag(_revoked_key(claims.jti)):
-        raise invalid
+    store = get_store()
+    first_use = not await store.has_flag(_revoked_key(claims.jti))
+    if not first_use:
+        successor = await store.get_value(_grace_key(claims.jti))
+        if successor is None or await store.has_flag(_revoked_key(successor)):
+            raise invalid
     user = await db.get(User, claims.user_id)
     if user is None:
         raise invalid
-    await revoke(claims)
-    return user
+    if first_use:
+        await revoke(claims)
+    return RefreshGrant(user=user, rotated=claims if first_use else None)
 
 
 async def logout(token: str | None) -> None:

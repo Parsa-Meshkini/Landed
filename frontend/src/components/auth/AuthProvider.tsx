@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, setAccessToken, setSessionExpiredHandler } from '@/lib/api-client'
+import { api, refreshTokens, setAccessToken, setSessionExpiredHandler } from '@/lib/api-client'
 import { AuthContext, type AuthContextValue, type AuthStatus } from '@/lib/auth-context'
 import type { AppUser, LoginRequest, ProfileUpdate, RegisterRequest, TokenResponse } from '@/types/models'
 
@@ -27,16 +27,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient])
 
   // Restore the session on first load: the refresh cookie survives reloads, the access token does not.
+  // refreshTokens() is single-flight, so StrictMode's second effect run joins the same request
+  // instead of racing it with the same (about to be rotated) cookie (issue #29).
   useEffect(() => {
     let cancelled = false
-    ;(async () => {
-      try {
-        const refreshed = await api.post<TokenResponse>('/auth/refresh', undefined, { auth: false })
-        if (!cancelled) startSession(refreshed)
-      } catch {
-        if (!cancelled) endSession()
-      }
-    })()
+    void refreshTokens().then((refreshed) => {
+      if (cancelled) return
+      if (refreshed) startSession(refreshed)
+      else endSession()
+    })
     return () => {
       cancelled = true
     }

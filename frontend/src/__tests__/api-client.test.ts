@@ -259,6 +259,59 @@ describe('real client (VITE_USE_MOCKS=false)', () => {
     expect(refreshes).toBe(1)
   })
 
+  it('shares one refresh between session restore and parallel callers (issue #29)', async () => {
+    const { refreshTokens, getAccessToken } = await loadClient(false)
+    let refreshes = 0
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        refreshes++
+        await gate // keep the first request in flight while the others ask
+        return json(200, { access_token: 'fresh', token_type: 'bearer', expires_in: 900, user: { id: 'u1' } })
+      }),
+    )
+
+    const calls = [refreshTokens(), refreshTokens(), refreshTokens()] // e.g. StrictMode's double effect
+    release()
+    const results = await Promise.all(calls)
+
+    expect(refreshes).toBe(1)
+    expect(results.every((r) => r === results[0] && r?.access_token === 'fresh')).toBe(true)
+    expect(getAccessToken()).toBe('fresh')
+    await refreshTokens() // once settled, the next refresh is a new request (the cookie rotated)
+    expect(refreshes).toBe(2)
+  })
+
+  it('takes the cross-tab Web Lock around each refresh when the browser has one', async () => {
+    const { refreshTokens } = await loadClient(false)
+    const held: string[] = []
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      locks: { request: vi.fn(async (name: string, task: () => Promise<unknown>) => (held.push(name), task())) },
+    })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(200, { access_token: 'fresh' })))
+
+    await expect(refreshTokens()).resolves.toMatchObject({ access_token: 'fresh' })
+    expect(held).toEqual(['landed:auth-refresh'])
+  })
+
+  it('resolves null, without throwing, when there is no session or the network fails', async () => {
+    const { refreshTokens, getAccessToken, setAccessToken } = await loadClient(false)
+    setAccessToken(null)
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(json(401, { detail: { code: 'INVALID_REFRESH_TOKEN', message: 'expired' } }))
+        .mockRejectedValueOnce(new TypeError('Failed to fetch')),
+    )
+    await expect(refreshTokens()).resolves.toBeNull()
+    await expect(refreshTokens()).resolves.toBeNull()
+    expect(getAccessToken()).toBeNull()
+  })
+
   it('clears the session and notifies the app when refresh fails', async () => {
     const { api, setAccessToken, getAccessToken, setSessionExpiredHandler } = await loadClient(false)
     const expired = vi.fn()
