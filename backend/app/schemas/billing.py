@@ -14,7 +14,7 @@ class PortalResponse(BaseModel):
 
 
 class CampusPassRedeemRequest(BaseModel):
-    code: str = Field(min_length=3, max_length=32, examples=["YORK2026"])
+    code: str = Field(min_length=3, max_length=32, examples=["YORKU-K7QM-P4XD"])
 
 
 class CampusPassRedeemResponse(BaseModel):

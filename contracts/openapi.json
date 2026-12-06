@@ -2332,7 +2332,7 @@
             "minLength": 3,
             "title": "Code",
             "examples": [
-              "YORK2026"
+              "YORKU-K7QM-P4XD"
             ]
           }
         },
@@ -4301,8 +4301,9 @@
           "name": {
             "type": "string",
             "maxLength": 120,
-            "minLength": 1,
-            "title": "Name"
+            "title": "Name",
+            "description": "Optional; empty when not given",
+            "default": ""
           },
           "locale": {
             "$ref": "#/components/schemas/Locale",
@@ -4338,8 +4339,7 @@
         "type": "object",
         "required": [
           "email",
-          "password",
-          "name"
+          "password"
         ],
         "title": "RegisterRequest"
       },

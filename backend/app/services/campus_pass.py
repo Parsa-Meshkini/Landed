@@ -1,4 +1,4 @@
-"""Campus Pass redemption: 90 days of Plus from a school orientation code (e.g. YORK2026).
+"""Campus Pass redemption: 90 days of Plus from an organization code (e.g. YORKU-K7QM-P4XD).
 
 The code's `used_count` is incremented with a single conditional UPDATE, so concurrent
 redemptions can never exceed `max_uses`.
@@ -17,7 +17,7 @@ from app.services import plans, referral_service
 
 
 async def redeem(db: AsyncSession, user: User, raw_code: str) -> tuple[CampusCode, Subscription]:
-    code = raw_code.strip().upper()
+    code = "".join(raw_code.split()).upper()  # tolerate pasted spaces/line breaks
     sub = await plans.get_subscription(db, user)
     if sub.campus_code_id is not None:
         raise AppError(409, "CAMPUS_PASS_ALREADY_USED", "A Campus Pass was already redeemed")

@@ -130,7 +130,7 @@ def _subscription_obj(status: str, *, sub_id: str = "sub_1", customer: str = "cu
 # --------------------------------------------------------------------------- config / auth
 async def test_billing_requires_auth(client: AsyncClient) -> None:
     for path in ("checkout", "portal", "campus-pass"):
-        r = await client.post(f"/api/v1/billing/{path}", json={"code": "YORK2026"})
+        r = await client.post(f"/api/v1/billing/{path}", json={"code": "YORKU-K7QM-P4XD"})
         assert r.status_code == 401
 
 
@@ -404,11 +404,11 @@ async def test_campus_pass_redeem_york(
 ) -> None:
     u = await make_user()
     before = utcnow()
-    r = await client.post("/api/v1/billing/campus-pass", json={"code": " york2026 "},
+    r = await client.post("/api/v1/billing/campus-pass", json={"code": " yorku-k7qm-p4xd "},
                           headers=u.headers)
     assert r.status_code == 200, r.text
     data = r.json()
-    code = await db.scalar(select(CampusCode).where(CampusCode.code == "YORK2026"))
+    code = await db.scalar(select(CampusCode).where(CampusCode.code == "YORKU-K7QM-P4XD"))
     assert data["school_name"] == code.school_name
     ends = datetime.fromisoformat(data["trial_ends_at"])
     assert timedelta(days=89, hours=23) < ends - before <= timedelta(days=90, minutes=1)
@@ -416,7 +416,7 @@ async def test_campus_pass_redeem_york(
     assert data["plan"]["status"] == "TRIALING"
     assert code.used_count == 1
 
-    again = await client.post("/api/v1/billing/campus-pass", json={"code": "TMU2026"},
+    again = await client.post("/api/v1/billing/campus-pass", json={"code": "TMU-9RHT-B3WN"},
                               headers=u.headers)
     assert again.status_code == 409
     assert again.json()["detail"]["code"] == "CAMPUS_PASS_ALREADY_USED"
@@ -430,10 +430,10 @@ async def test_campus_pass_errors(
                           headers=u.headers)
     assert r.status_code == 404 and r.json()["detail"]["code"] == "CAMPUS_CODE_INVALID"
 
-    code = await db.scalar(select(CampusCode).where(CampusCode.code == "SENECA2026"))
+    code = await db.scalar(select(CampusCode).where(CampusCode.code == "SENECA-5JZC-V8EK"))
     code.max_uses, code.used_count = 1, 1
     await db.commit()
-    r = await client.post("/api/v1/billing/campus-pass", json={"code": "SENECA2026"},
+    r = await client.post("/api/v1/billing/campus-pass", json={"code": "SENECA-5JZC-V8EK"},
                           headers=u.headers)
     assert r.status_code == 409 and r.json()["detail"]["code"] == "CAMPUS_CODE_UNAVAILABLE"
 
@@ -441,7 +441,7 @@ async def test_campus_pass_errors(
     sub = await _sub(db, plus.user.id)
     sub.stripe_sub_id = "sub_x"
     await db.commit()
-    r = await client.post("/api/v1/billing/campus-pass", json={"code": "YORK2026"},
+    r = await client.post("/api/v1/billing/campus-pass", json={"code": "YORKU-K7QM-P4XD"},
                           headers=plus.headers)
     assert r.status_code == 409 and r.json()["detail"]["code"] == "ALREADY_PLUS"
 

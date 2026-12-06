@@ -45,26 +45,27 @@ async def test_campus_pass_via_onboarding(
     client: AsyncClient, make_user: MakeUser, seeded, db
 ) -> None:
     u = await make_user()
-    r = await client.patch("/api/v1/profile", json={"campus_code": " YORK2026 "},
+    r = await client.patch("/api/v1/profile", json={"campus_code": " YORKU-K7QM-P4XD "},
                            headers=u.headers)
     assert r.status_code == 200, r.text
     plan = r.json()["plan"]
     assert r.json()["tier"] == "CAMPUS_PASS" and plan["is_plus"]
-    code = await db.scalar(select(CampusCode).where(CampusCode.code == "YORK2026"))
+    code = await db.scalar(select(CampusCode).where(CampusCode.code == "YORKU-K7QM-P4XD"))
     assert code.used_count == 1
     # Second redemption by the same user is refused.
-    r2 = await client.patch("/api/v1/profile", json={"campus_code": "TMU2026"}, headers=u.headers)
+    r2 = await client.patch("/api/v1/profile", json={"campus_code": "TMU-9RHT-B3WN"},
+                            headers=u.headers)
     assert r2.status_code == 409 and r2.json()["detail"]["code"] == "CAMPUS_PASS_ALREADY_USED"
 
 
 async def test_campus_code_max_uses_enforced(
     client: AsyncClient, make_user: MakeUser, seeded, db
 ) -> None:
-    code = await db.scalar(select(CampusCode).where(CampusCode.code == "SENECA2026"))
+    code = await db.scalar(select(CampusCode).where(CampusCode.code == "SENECA-5JZC-V8EK"))
     code.max_uses, code.used_count = 1, 1
     await db.commit()
     u = await make_user()
-    r = await client.patch("/api/v1/profile", json={"campus_code": "SENECA2026"},
+    r = await client.patch("/api/v1/profile", json={"campus_code": "SENECA-5JZC-V8EK"},
                            headers=u.headers)
     assert r.status_code == 409 and r.json()["detail"]["code"] == "CAMPUS_CODE_UNAVAILABLE"
 
@@ -93,7 +94,7 @@ async def test_referral_then_campus_pass_rewards_both(
     assert ref.status == "PENDING"
 
     # D3: redeeming Campus Pass qualifies the referral → 1 month Plus for both.
-    await client.patch("/api/v1/profile", json={"campus_code": "YORK2026"},
+    await client.patch("/api/v1/profile", json={"campus_code": "YORKU-K7QM-P4XD"},
                        headers=referee.headers)
     await db.refresh(ref)
     assert ref.status == "REWARDED"

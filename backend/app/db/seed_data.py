@@ -329,11 +329,15 @@ def build_quiz_json(slug: str, quiz: list) -> list[dict]:
 
 
 # --------------------------------------------------------------------------- billing
+# Organization codes are long and non-sequential so they can't be guessed from a school
+# name and a year. Each one gives the organization's members 90 days of Plus.
 CAMPUS_CODES = [
-    ("YORK2026", "York University", 90, None),
-    ("TMU2026", "Toronto Metropolitan University", 90, None),
-    ("SENECA2026", "Seneca Polytechnic", 90, None),
+    ("YORKU-K7QM-P4XD", "York University", 90, None),
+    ("TMU-9RHT-B3WN", "Toronto Metropolitan University", 90, None),
+    ("SENECA-5JZC-V8EK", "Seneca Polytechnic", 90, None),
 ]
+# Earlier guessable demo codes: deactivated by the seed on databases that still have them.
+RETIRED_CAMPUS_CODES = ["YORK2026", "TMU2026", "SENECA2026"]
 
 # --------------------------------------------------------------------------- partners
 # Fictional demo partners — real sponsorships are added only once contracts exist.

@@ -45,7 +45,7 @@ async def test_summary_counts_and_masks(
         assert res.status_code == 200, res.text
 
     # Ravi redeems Campus Pass -> REWARDED (D3); Li is manually QUALIFIED; Aisha stays PENDING.
-    await client.post("/api/v1/billing/campus-pass", json={"code": "YORK2026"},
+    await client.post("/api/v1/billing/campus-pass", json={"code": "YORKU-K7QM-P4XD"},
                       headers=referees[1].headers)
     li = await db.scalar(select(Referral).where(Referral.referee_id == referees[2].user.id))
     li.status = ReferralStatus.QUALIFIED

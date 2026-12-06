@@ -46,7 +46,7 @@ class User(APIModel):
 class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
-    name: str = Field(min_length=1, max_length=120)
+    name: str = Field("", max_length=120, description="Optional; empty when not given")
     locale: Locale = Locale.EN
     referral_code: str | None = Field(None, max_length=16, description="From /signup?ref=CODE")
     campus_code: str | None = Field(None, max_length=32, description="From /signup?campus=CODE")

@@ -16,7 +16,7 @@ async def test_seed_populates_and_is_idempotent(db: AsyncSession) -> None:
     first = await run_seed(db)
     assert first["admin_created"] is True
 
-    code = await db.scalar(select(CampusCode).where(CampusCode.code == "YORK2026"))
+    code = await db.scalar(select(CampusCode).where(CampusCode.code == "YORKU-K7QM-P4XD"))
     code.used_count = 7  # runtime state must survive a re-seed
     await db.commit()
 
@@ -31,6 +31,17 @@ async def test_seed_populates_and_is_idempotent(db: AsyncSession) -> None:
     assert await _count(db, Subscription) == 1
     await db.refresh(code)
     assert code.used_count == 7
+
+
+async def test_seed_retires_guessable_legacy_codes(db: AsyncSession) -> None:
+    db.add(CampusCode(code="YORK2026", school_name="York University", used_count=4, active=True))
+    await db.commit()
+    await run_seed(db)
+    legacy = await db.scalar(select(CampusCode).where(CampusCode.code == "YORK2026"))
+    await db.refresh(legacy)
+    assert legacy.active is False and legacy.used_count == 4
+    for code, *_ in D.CAMPUS_CODES:
+        assert len(code) >= 12 and "-" in code
 
 
 async def test_seed_admin(db: AsyncSession) -> None:
