@@ -5,6 +5,7 @@ import json
 
 from fastapi import APIRouter, Depends, Request, Response, status
 
+from app.api.campus_limits import campus_pass_ip_limit_if_code, campus_pass_user_limit_if_code
 from app.api.deps import DB, CurrentUser
 from app.api.responses import AUTHED, ERR
 from app.core.config import get_settings
@@ -15,8 +16,12 @@ from app.services import auth_service, plans
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
+def _digest(value: str) -> str:
+    return hashlib.sha256(value.encode()).hexdigest()[:32]
+
+
 async def _login_account_key(request: Request) -> str:
-    """One bucket per email on this network, so a campus NAT is not one shared bucket."""
+    """One bucket per email on this network. The address is hashed so Redis never stores it."""
     try:
         payload = await request.json()
     except (UnicodeDecodeError, json.JSONDecodeError):
@@ -27,7 +32,9 @@ async def _login_account_key(request: Request) -> str:
         if isinstance(raw, str):
             email = raw.strip().lower()
     host = client_ip(request)
-    return f"{host}:{email}" if email else host
+    if not email:
+        return f"ip:{host}"
+    return f"ip:{host}:{_digest(email)}"
 
 
 def _refresh_session_key(request: Request) -> str | None:
@@ -35,9 +42,12 @@ def _refresh_session_key(request: Request) -> str | None:
     raw = request.cookies.get(get_settings().refresh_cookie_name, "")
     if not raw:
         return None
-    return hashlib.sha256(raw.encode()).hexdigest()[:32]
+    return _digest(raw)
 
 
+# Account bucket first. FastAPI stops when a dependency raises, so guesses past one
+# account's own cap do not also spend the room's IP ceiling. Guesses under that cap do,
+# which is what stops one address from trying every account.
 _login_account_limit = rate_limit(
     "login-account", lambda: get_settings().rate_limit_auth_per_minute, 60,
     identity=_login_account_key,
@@ -60,7 +70,11 @@ def _cookie(request: Request) -> str | None:
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED,
-             dependencies=[Depends(_register_limit)],
+             dependencies=[
+                 Depends(campus_pass_ip_limit_if_code),
+                 Depends(campus_pass_user_limit_if_code),
+                 Depends(_register_limit),
+             ],
              responses={400: ERR, 404: ERR, 409: ERR, 429: ERR})
 async def register(body: RegisterRequest, response: Response, db: DB) -> TokenResponse:
     """Create an account. Errors: `EMAIL_TAKEN` (409), `REFERRAL_CODE_INVALID` /

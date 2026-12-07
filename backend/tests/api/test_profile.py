@@ -1,8 +1,10 @@
 from datetime import timedelta
 
+import pytest
 from httpx import AsyncClient
 from sqlalchemy import select
 
+from app.core.config import get_settings
 from app.db.base import utcnow
 from app.models import CampusCode, Referral, Subscription
 from tests.conftest import MakeUser
@@ -56,6 +58,26 @@ async def test_campus_pass_via_onboarding(
     r2 = await client.patch("/api/v1/profile", json={"campus_code": "TMU-9RHT-B3WN"},
                             headers=u.headers)
     assert r2.status_code == 409 and r2.json()["detail"]["code"] == "CAMPUS_PASS_ALREADY_USED"
+
+
+async def test_profile_campus_code_shares_the_network_ceiling(
+    client: AsyncClient, make_user: MakeUser, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "rate_limit_campus_pass_per_hour", 100)
+    monkeypatch.setattr(get_settings(), "rate_limit_campus_pass_ip_per_hour", 2)
+    people = [await make_user() for _ in range(3)]
+    statuses = []
+    for person in people:
+        statuses.append((await client.patch(
+            "/api/v1/profile", json={"campus_code": "NOPE2026"}, headers=person.headers
+        )).status_code)
+    assert statuses == [404, 404, 429]
+    # Saving the rest of onboarding is not a code guess.
+    saved = await client.patch(
+        "/api/v1/profile", json={"city": "Waterloo"}, headers=people[2].headers
+    )
+    assert saved.status_code == 200
+    assert saved.json()["city"] == "Waterloo"
 
 
 async def test_campus_code_max_uses_enforced(

@@ -49,7 +49,11 @@ class Settings(BaseSettings):
     rate_limit_register_per_minute: int = 120
     rate_limit_refresh_per_minute: int = 30
     rate_limit_refresh_ip_per_minute: int = 600
+    # Campus Pass guesses, shared by sign-up (when a code is sent), profile, and billing.
+    # Per user (10/hour) plus a per-IP ceiling so new accounts cannot multiply the budget.
+    # 100/hour fits a room of about 50 redeeming once, with a little room for a typo.
     rate_limit_campus_pass_per_hour: int = 10
+    rate_limit_campus_pass_ip_per_hour: int = 100
 
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     frontend_url: str = "http://localhost:5173"

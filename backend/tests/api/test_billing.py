@@ -456,6 +456,21 @@ async def test_campus_pass_rate_limited(
     assert codes == [404, 404, 404, 429]
 
 
+async def test_campus_pass_ip_ceiling_covers_many_accounts(
+    client: AsyncClient, make_user: MakeUser, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """New accounts must not each get a fresh budget. The network shares one ceiling."""
+    monkeypatch.setattr(get_settings(), "rate_limit_campus_pass_per_hour", 100)
+    monkeypatch.setattr(get_settings(), "rate_limit_campus_pass_ip_per_hour", 3)
+    codes = []
+    for _ in range(4):
+        user = await make_user()
+        codes.append((await client.post(
+            "/api/v1/billing/campus-pass", json={"code": "BAD123"}, headers=user.headers
+        )).status_code)
+    assert codes == [404, 404, 404, 429]
+
+
 async def test_campus_pass_limit_is_per_user_on_a_shared_ip(
     client: AsyncClient, make_user: MakeUser, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -256,6 +256,28 @@ async def test_register_budget_is_separate_from_login(
     assert await _login(client, "fresh@example.com") == 401
 
 
+async def test_register_with_a_campus_code_uses_the_campus_pass_budget(
+    client: AsyncClient, monkeypatch
+) -> None:
+    """A bad code on sign-up is a guess. It must not get the looser register bucket."""
+    monkeypatch.setattr(get_settings(), "rate_limit_campus_pass_per_hour", 2)
+    monkeypatch.setattr(get_settings(), "rate_limit_campus_pass_ip_per_hour", 100)
+    monkeypatch.setattr(get_settings(), "rate_limit_register_per_minute", 100)
+
+    async def guess(i: int):
+        return await _register(client, email=f"guess{i}@example.com", campus_code="NOPE2026")
+
+    first, second = await guess(1), await guess(2)
+    assert first.status_code == 404
+    assert first.json()["detail"]["code"] == "CAMPUS_CODE_INVALID"
+    assert second.status_code == 404
+    blocked = await guess(3)
+    assert blocked.status_code == 429
+    assert blocked.json()["detail"]["code"] == "RATE_LIMITED"
+    # No code: this is a sign-up, not a guess, so the campus-pass budget does not apply.
+    assert (await _register(client, email="plain@example.com")).status_code == 201
+
+
 async def test_refresh_limit_is_per_browser_not_per_network(
     client: AsyncClient, monkeypatch
 ) -> None:
