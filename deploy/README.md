@@ -94,8 +94,9 @@ at `/u/script.js` and `/u/api/send`, so no CSP change is needed and it is a firs
 
 **Set up (once):**
 
-1. Add to `.env.prod` on the server: `UMAMI_DB_PASSWORD` and `UMAMI_APP_SECRET` (see `env.prod.example`).
-   **Do this before merging**: the compose file refuses to start without them, so the auto-deploy would fail.
+1. Add to `.env.prod` on the server: `COMPOSE_PROFILES=analytics`, `UMAMI_DB_PASSWORD` and `UMAMI_APP_SECRET`
+   (see `env.prod.example`; use `openssl rand -hex`, the password goes inside a URL). Umami is a Compose
+   profile, so without `COMPOSE_PROFILES=analytics` it simply does not start and the app deploys as before.
 2. DNS `A analytics.parsameshkini.com -> <server IP>`, then install `deploy/nginx/analytics.parsameshkini.com.conf`
    (the commands are in its header). Umami listens on `127.0.0.1:3102` only.
 3. Deploy, open `https://analytics.parsameshkini.com`, sign in with **admin / umami** and **change the password
@@ -103,9 +104,9 @@ at `/u/script.js` and `/u/api/send`, so no CSP change is needed and it is a firs
 4. *Settings → Websites → Add website* (name `Landed`, domain `landed.parsameshkini.com`), copy the website id.
 5. Put it in `.env.prod` as `VITE_UMAMI_WEBSITE_ID=<id>` and redeploy (it is baked into the web build).
 
-Without `VITE_UMAMI_WEBSITE_ID` nothing is loaded or sent. On Option A (no nginx) reach the dashboard with
-`ssh -L 3000:localhost:3000` to a shell on the `umami` container network, or publish the port yourself.
-Not covered on Render (Option B).
+Without `VITE_UMAMI_WEBSITE_ID` nothing is loaded or sent. On Option A (no nginx) Umami has no published port:
+add `ports: ["127.0.0.1:3102:3000"]` to the `umami` service (the Option C overlay already does) and reach it
+with `ssh -L 3102:localhost:3102 <host>`. Not covered on Render (Option B).
 
 ## Smoke test (after every deploy)
 

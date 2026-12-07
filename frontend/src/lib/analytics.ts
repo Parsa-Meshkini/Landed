@@ -23,12 +23,22 @@ interface UmamiPayload {
   [key: string]: unknown
 }
 
-/** Umami hook: return the payload to send it, or nothing to drop the event. Also strips query and hash. */
+/**
+ * Umami hook: return the payload to send it, or nothing to drop the event. Strips query and hash from the url.
+ * On in-app navigation Umami sets the referrer to the previous page, so a same-site referrer gets the same
+ * treatment: kept as a bare public path, otherwise blanked (e.g. /verify/<token> must never leak this way).
+ * Referrers from other sites (Google, social) pass through untouched.
+ */
 export function beforeSend(_type: string, payload: UmamiPayload): UmamiPayload | undefined {
   if (!payload.url) return undefined
   const url = new URL(payload.url, window.location.origin)
   if (!isTrackedPath(url.pathname)) return undefined
-  return { ...payload, url: url.pathname }
+  const out: UmamiPayload = { ...payload, url: url.pathname }
+  if (typeof payload.referrer === 'string' && payload.referrer) {
+    const ref = new URL(payload.referrer, window.location.origin)
+    if (ref.origin === window.location.origin) out.referrer = isTrackedPath(ref.pathname) ? ref.pathname : ''
+  }
+  return out
 }
 
 export function initAnalytics(): void {

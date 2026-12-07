@@ -78,11 +78,15 @@ services:
     restart: unless-stopped
 
   # Visitor stats (Umami): its own Postgres so a stats upgrade can never touch app data.
+  # Only started when COMPOSE_PROFILES=analytics is set in .env.prod, and the secrets are not required
+  # otherwise, so a missing Umami setting can never block a deploy of the app itself. An empty
+  # UMAMI_DB_PASSWORD makes Postgres refuse to start, so a half-configured Umami fails closed.
   umami-db:
+    profiles: [analytics]
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: umami
-      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:?set UMAMI_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:-}
       POSTGRES_DB: umami
     volumes: [umamidata:/var/lib/postgresql/data]
     healthcheck:
@@ -93,11 +97,12 @@ services:
     restart: unless-stopped
 
   umami:
+    profiles: [analytics]
     image: ghcr.io/umami-software/umami:postgresql-latest   # pin a version tag once you are happy with it
     environment:
-      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:?set UMAMI_DB_PASSWORD}@umami-db:5432/umami
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:-}@umami-db:5432/umami
       DATABASE_TYPE: postgresql
-      APP_SECRET: ${UMAMI_APP_SECRET:?set UMAMI_APP_SECRET}
+      APP_SECRET: ${UMAMI_APP_SECRET:-}
       DISABLE_TELEMETRY: "1"
     depends_on:
       umami-db: { condition: service_healthy }

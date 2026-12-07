@@ -25,6 +25,20 @@ describe('beforeSend', () => {
     expect(out).toEqual({ url: '/signup', referrer: 'https://google.com/' })
   })
 
+  it('never lets a secret same-site referrer through', () => {
+    expect(beforeSend('event', { url: '/', referrer: '/verify/abc123secret' })).toEqual({ url: '/', referrer: '' })
+    expect(beforeSend('event', { url: '/', referrer: `${window.location.origin}/verify/abc123secret?x=1` })).toEqual({ url: '/', referrer: '' })
+    expect(beforeSend('event', { url: '/', referrer: '/dashboard' })).toEqual({ url: '/', referrer: '' })
+  })
+
+  it('keeps a public same-site referrer as a bare path and leaves other sites alone', () => {
+    expect(beforeSend('event', { url: '/signup', referrer: '/pricing?utm=x#a' })).toEqual({ url: '/signup', referrer: '/pricing' })
+    expect(beforeSend('event', { url: '/', referrer: 'https://www.google.com/search?q=landed' })).toEqual({
+      url: '/',
+      referrer: 'https://www.google.com/search?q=landed',
+    })
+  })
+
   it('drops events for signed-in pages and secret verify links', () => {
     expect(beforeSend('event', { url: '/dashboard' })).toBeUndefined()
     expect(beforeSend('event', { url: '/verify/abc123secret' })).toBeUndefined()

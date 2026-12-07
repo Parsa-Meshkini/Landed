@@ -28,6 +28,18 @@ describe('usePageMeta', () => {
     expect(document.title).toBe('Landed')
   })
 
+  it('puts the default tags back when the page unmounts', () => {
+    document.head.insertAdjacentHTML(
+      'beforeend',
+      '<meta name="description" content="Default"><link rel="canonical" href="https://landed.parsameshkini.com/">',
+    )
+    const { unmount } = render(<Probe path="/pricing" />)
+    unmount()
+    expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute('content', 'Default')
+    expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://landed.parsameshkini.com/')
+    expect(document.head.querySelector('meta[property="og:url"]')).toBeNull()
+  })
+
   it('updates the existing tags instead of adding duplicates', () => {
     const { rerender } = render(<Probe path="/pricing" />)
     rerender(<Probe path="/" />)
