@@ -214,11 +214,11 @@ describe('dashboard', () => {
     expect(screen.getByText('3 min read')).toBeInTheDocument()
   })
 
-  it('shows a locked preview with a pricing CTA for Free', async () => {
+  it('shows a locked preview with a plans CTA for Free', async () => {
     mockApi({ '/checklist': checklist(), '/lessons': lessonList(), '/credit/overview': credit({ is_plus: false, preview: true, readiness_tier: 'NO_FILE' }) })
     renderApp(user('FREE'))
     expect(await screen.findByTestId('credit-preview')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'See plans' })).toHaveAttribute('href', '/pricing')
+    expect(screen.getByRole('link', { name: 'See plans' })).toHaveAttribute('href', '/settings#plan')
     expect(screen.getByText('No lessons are available yet.')).toBeInTheDocument()
   })
 

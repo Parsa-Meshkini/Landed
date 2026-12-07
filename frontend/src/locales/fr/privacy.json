@@ -59,6 +59,10 @@
       "credit": {
         "title": "Rapports de crédit, en toute honnêteté",
         "body": "La transmission à Equifax ou TransUnion est simulée tant qu'une intégration avec un partenaire de déclaration de crédit n'est pas en service. Aujourd'hui, rien de ce que vous saisissez n'est envoyé à un bureau de crédit; le module de crédit montre à quoi ressemblerait la déclaration."
+      },
+      "visits": {
+        "title": "Nous comptons les visites, pas les personnes",
+        "body": "Sur nos pages publiques (accueil, tarifs, inscription et connexion), nous comptons les visites avec un outil respectueux de la vie privée que nous hébergeons nous-mêmes. Il n'utilise aucun cookie et ne sait pas qui vous êtes. Rien de ce que vous faites après la connexion n'est compté, et le réglage « Ne pas suivre » de votre navigateur est respecté."
       }
     }
   }

@@ -8,7 +8,7 @@ export function TransparencySection() {
         {t('privacyPage.transparency.title')}
       </h2>
       <div className="space-y-5">
-        {(['noSin', 'credit'] as const).map((key) => (
+        {(['noSin', 'credit', 'visits'] as const).map((key) => (
           <div key={key} className="border-s-2 border-secondary ps-4">
             <h3 className="font-display text-base font-semibold">{t(`privacyPage.transparency.${key}.title`)}</h3>
             <p className="mt-1 text-sm text-muted-foreground">{t(`privacyPage.transparency.${key}.body`)}</p>

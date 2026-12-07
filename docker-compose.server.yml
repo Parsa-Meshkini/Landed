@@ -11,3 +11,7 @@ services:
       DOMAIN: http://${DOMAIN:?set DOMAIN}
     ports: !override
       - "127.0.0.1:${WEB_HOST_PORT:-3101}:80"
+  umami:
+    # Dashboard for host nginx (deploy/nginx/analytics.parsameshkini.com.conf); never public directly.
+    ports:
+      - "127.0.0.1:${UMAMI_HOST_PORT:-3102}:3000"

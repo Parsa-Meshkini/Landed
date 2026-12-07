@@ -1,10 +1,17 @@
+import { lazy } from 'react'
 import { Navigate } from 'react-router'
 import { RouteFallback } from '@/components/layout/RouteFallback'
 import { useAuth } from '@/hooks/useAuth'
 
-/** `/` is the app's front door, not a sales page: signed-in users land on their dashboard, everyone else signs in. */
+const LandingPage = lazy(() => import('@/pages/marketing/LandingPage').then((m) => ({ default: m.LandingPage })))
+
+/**
+ * `/` is the public front page for visitors (and what search engines index); signed-in users skip it
+ * and land on their dashboard, or finish onboarding first.
+ */
 export function HomeRedirect() {
   const { status, user } = useAuth()
   if (status === 'loading') return <RouteFallback />
-  return <Navigate to={user ? (user.onboarding_done ? '/dashboard' : '/onboarding') : '/login'} replace />
+  if (user) return <Navigate to={user.onboarding_done ? '/dashboard' : '/onboarding'} replace />
+  return <LandingPage />
 }

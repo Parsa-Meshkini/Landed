@@ -5,12 +5,19 @@ import { Button } from '@/components/ui/button'
 import { renderAppAt, resetWorld } from './auth/helpers'
 
 describe('scaffold', () => {
-  it('opens the app at / and sends a signed-out visitor to sign-in, not a sales page', async () => {
+  it('shows the public front page at / to a signed-out visitor', async () => {
     await resetWorld()
     window.history.pushState({}, '', '/')
     render(<App />)
-    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
-    expect(window.location.pathname).toBe('/login')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Land, then build credit.' })).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/')
+  })
+
+  it('serves /pricing without a login', async () => {
+    await resetWorld()
+    renderAppAt('/pricing')
+    expect(await screen.findByRole('heading', { level: 1, name: /pricing|plans/i })).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/pricing')
   })
 
   it('renders a Button primitive', () => {

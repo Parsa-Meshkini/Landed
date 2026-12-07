@@ -28,6 +28,14 @@
 		reverse_proxy api:8000
 	}
 
+	# Visitor stats: only the tracker script and the collection endpoint are reachable on this origin.
+	# The Umami dashboard itself is not (see deploy/nginx/analytics.parsameshkini.com.conf).
+	@umami path /u/script.js /u/api/send
+	handle @umami {
+		uri strip_prefix /u
+		reverse_proxy umami:3000
+	}
+
 	handle {
 		root * /srv
 		@assets path /assets/*

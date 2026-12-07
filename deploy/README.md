@@ -84,6 +84,30 @@ or run the workflow manually, or `git checkout <sha>` and re-run the compose com
    and `customer.subscription.deleted`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
 3. Enable the Customer Portal (Billing → Customer portal) so `POST /billing/portal` works.
 
+## Visitor stats (Umami)
+
+Landed counts anonymous visits to the **public pages only** (`/`, `/pricing`, `/signup`, `/login`) with a
+self-hosted [Umami](https://umami.is): no cookies, no user ids, nothing from inside the signed-in app,
+Do Not Track respected. Query strings and secret links such as `/verify/<token>` never leave the browser
+(`frontend/src/lib/analytics.ts`). The tracker script and its endpoint are proxied through the main site
+at `/u/script.js` and `/u/api/send`, so no CSP change is needed and it is a first-party request.
+
+**Set up (once):**
+
+1. Add to `.env.prod` on the server: `COMPOSE_PROFILES=analytics`, `UMAMI_DB_PASSWORD` and `UMAMI_APP_SECRET`
+   (see `env.prod.example`; use `openssl rand -hex`, the password goes inside a URL). Umami is a Compose
+   profile, so without `COMPOSE_PROFILES=analytics` it simply does not start and the app deploys as before.
+2. DNS `A analytics.parsameshkini.com -> <server IP>`, then install `deploy/nginx/analytics.parsameshkini.com.conf`
+   (the commands are in its header). Umami listens on `127.0.0.1:3102` only.
+3. Deploy, open `https://analytics.parsameshkini.com`, sign in with **admin / umami** and **change the password
+   immediately**.
+4. *Settings → Websites → Add website* (name `Landed`, domain `landed.parsameshkini.com`), copy the website id.
+5. Put it in `.env.prod` as `VITE_UMAMI_WEBSITE_ID=<id>` and redeploy (it is baked into the web build).
+
+Without `VITE_UMAMI_WEBSITE_ID` nothing is loaded or sent. On Option A (no nginx) Umami has no published port:
+add `ports: ["127.0.0.1:3102:3000"]` to the `umami` service (the Option C overlay already does) and reach it
+with `ssh -L 3102:localhost:3102 <host>`. Not covered on Render (Option B).
+
 ## Smoke test (after every deploy)
 
 ```bash
