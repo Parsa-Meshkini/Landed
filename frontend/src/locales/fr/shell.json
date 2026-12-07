@@ -61,6 +61,13 @@
         "empty": "Aucune leçon disponible pour l'instant.",
         "done": "Vous avez terminé toutes les leçons."
       }
+    },
+    "sidebar": {
+      "collapse": "Réduire la barre latérale",
+      "expand": "Développer la barre latérale"
+    },
+    "topbar": {
+      "managePlan": "Gérer l'abonnement ou utiliser un Campus Pass"
     }
   }
 }

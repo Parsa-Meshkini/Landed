@@ -33,8 +33,8 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         <button
           type="button"
           onClick={onToggle}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={collapsed ? t('shell.sidebar.expand') : t('shell.sidebar.collapse')}
+          title={collapsed ? t('shell.sidebar.expand') : t('shell.sidebar.collapse')}
           className="inline-flex size-9 items-center justify-center rounded-md text-mist transition-colors hover:bg-navy-2/70 hover:text-cream"
         >
           {collapsed ? (

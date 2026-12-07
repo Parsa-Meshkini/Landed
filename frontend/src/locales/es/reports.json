@@ -93,7 +93,11 @@
       "sampleLabel": "Ejemplo",
       "sampleName": "Persona recién llegada (ejemplo)",
       "sampleNote": "Es un ejemplo con cifras inventadas, no tus datos.",
-      "upgrade": "Mejorar en Ajustes"
+      "upgrade": "Mejorar en Ajustes",
+      "sampleProviders": {
+        "mobile": "Móvil de ejemplo",
+        "creditBuilder": "Constructor de crédito de ejemplo"
+      }
     },
     "verify": {
       "kicker": "Informe de progreso crediticio para arrendadores",

@@ -14,14 +14,22 @@ const SAMPLE: ReportSnapshot = {
   on_time_rate: 1,
   on_time_streak_months: 4,
   accounts: [
-    { type: 'PHONE_BILL', provider_name: 'Sample Mobile', months_reported: 4, months_on_time: 4 },
-    { type: 'SECURED_LINE', provider_name: 'Sample Credit Builder', months_reported: 4, months_on_time: 4 },
+    { type: 'PHONE_BILL', provider_name: '', months_reported: 4, months_on_time: 4 },
+    { type: 'SECURED_LINE', provider_name: '', months_reported: 4, months_on_time: 4 },
   ],
 }
 
 /** What a Free user sees: what the report is, a clearly labelled sample, and the upgrade path. */
 export function FreePreview() {
   const { t } = useTranslation()
+  const sample: ReportSnapshot = {
+    ...SAMPLE,
+    full_name: t('reportsPage.free.sampleName'),
+    accounts: SAMPLE.accounts.map((account, i) => ({
+      ...account,
+      provider_name: t(`reportsPage.free.sampleProviders.${i === 0 ? 'mobile' : 'creditBuilder'}`),
+    })),
+  }
   return (
     <section aria-labelledby="reports-free" data-testid="reports-free" className="space-y-6">
       <div>
@@ -40,7 +48,7 @@ export function FreePreview() {
         </p>
         <p className="font-display text-lg font-semibold">{t('reportsPage.free.sampleName')}</p>
         <p className="mb-4 text-xs text-muted-foreground">{t('reportsPage.free.sampleNote')}</p>
-        <SnapshotSummary snapshot={{ ...SAMPLE, full_name: t('reportsPage.free.sampleName') }} variant="full" />
+        <SnapshotSummary snapshot={sample} variant="full" />
       </div>
 
       <Button asChild>

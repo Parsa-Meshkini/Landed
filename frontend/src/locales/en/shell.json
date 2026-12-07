@@ -61,6 +61,13 @@
         "empty": "No lessons are available yet.",
         "done": "You have finished every lesson."
       }
+    },
+    "sidebar": {
+      "collapse": "Collapse sidebar",
+      "expand": "Expand sidebar"
+    },
+    "topbar": {
+      "managePlan": "Manage plan or redeem Campus Pass"
     }
   }
 }
