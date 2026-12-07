@@ -44,7 +44,7 @@ export function CreditBlock() {
             <p className="mt-1 text-sm text-muted-foreground">{t('shell.dashboard.credit.previewBody')}</p>
           </div>
           <Button asChild>
-            <Link to="/pricing">{t('shell.dashboard.credit.cta')}</Link>
+            <Link to="/settings#plan">{t('shell.dashboard.credit.cta')}</Link>
           </Button>
         </div>
       ) : (
