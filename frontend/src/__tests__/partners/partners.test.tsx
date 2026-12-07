@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '@/lib/api-client'
 import i18n, { bundles } from '@/lib/i18n'
 import { partnerClicks } from '@/lib/mock/partners'
-import { registerAisha, renderAppAt, resetWorld } from '../auth/helpers'
+import { SLOW, SLOW_TEST, holdGet, registerAisha, renderAppAt, resetWorld } from '../auth/helpers'
 
 vi.hoisted(() => vi.stubEnv('VITE_USE_MOCKS', 'true'))
 
@@ -27,11 +27,12 @@ describe('partners page', () => {
   // The app's QueryClient is module-level, so the stubbed-fetch tests run first, on categories no
   // later test reads from a warm cache.
   it('shows a loading state first', async () => {
-    stub('get', /^\/partners/, () => new Promise((r) => setTimeout(() => r({ offers: [] }), 300)))
+    const hold = holdGet(/^\/partners/, () => Promise.resolve({ offers: [] }))
     renderAppAt('/partners?category=LANDLORD')
-    expect(await screen.findByText('Loading partners')).toBeInTheDocument()
-    expect(await screen.findByText(/No offers in this category/)).toBeInTheDocument()
-  })
+    expect(await screen.findByText('Loading partners', {}, SLOW)).toBeInTheDocument()
+    hold.release()
+    expect(await screen.findByText(/No offers in this category/, {}, SLOW)).toBeInTheDocument()
+  }, SLOW_TEST)
 
   it('shows an error state with Retry that recovers', async () => {
     const user = userEvent.setup()

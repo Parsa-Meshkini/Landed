@@ -6,7 +6,7 @@ import i18n from '@/lib/i18n'
 import { db } from '@/lib/mock/db'
 import { addMockReferral } from '@/lib/mock/billing'
 import type { AppUser } from '@/types/models'
-import { registerAisha, renderAppAt, resetWorld } from '../auth/helpers'
+import { SLOW, SLOW_TEST, holdGet, registerAisha, renderAppAt, resetWorld } from '../auth/helpers'
 
 vi.hoisted(() => vi.stubEnv('VITE_USE_MOCKS', 'true'))
 
@@ -90,10 +90,12 @@ describe('referrals page', () => {
 
   it('shows a loading status first', async () => {
     await aisha()
+    const hold = holdGet('/referrals')
     renderAppAt('/referrals')
-    expect(await screen.findByText('Loading referrals')).toBeInTheDocument()
-    expect(await screen.findByTestId('referrals-empty')).toBeInTheDocument()
-  })
+    expect(await screen.findByText('Loading referrals', {}, SLOW)).toBeInTheDocument()
+    hold.release()
+    expect(await screen.findByTestId('referrals-empty', {}, SLOW)).toBeInTheDocument()
+  }, SLOW_TEST)
 
   it('renders right-to-left in Farsi', async () => {
     await aisha()

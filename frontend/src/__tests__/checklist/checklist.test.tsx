@@ -4,7 +4,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from '@/lib/api-client'
 import i18n from '@/lib/i18n'
 import type { ChecklistItem, ChecklistResponse } from '@/types/models'
-import { registerAisha, renderAppAt, resetWorld } from '../auth/helpers'
+import { SLOW, SLOW_TEST, holdGet, registerAisha, renderAppAt, resetWorld } from '../auth/helpers'
 
 vi.hoisted(() => vi.stubEnv('VITE_USE_MOCKS', 'true'))
 
@@ -63,12 +63,14 @@ describe('mock checklist backend', () => {
 
 describe('checklist page', () => {
   it('shows a loading status, then milestones with items', async () => {
+    const hold = holdGet('/checklist')
     renderAppAt('/checklist')
-    expect(await screen.findByText('Loading your checklist')).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { name: 'Before Arrival: Plan' })).toBeInTheDocument()
+    expect(await screen.findByText('Loading your checklist', {}, SLOW)).toBeInTheDocument()
+    hold.release()
+    expect(await screen.findByRole('heading', { name: 'Before Arrival: Plan' }, SLOW)).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Milestones' })).toBeInTheDocument()
     expect(screen.getAllByRole('progressbar').length).toBeGreaterThanOrEqual(6)
-  })
+  }, SLOW_TEST)
 
   it('opens the milestone from the URL and updates it when selecting another', async () => {
     const user = userEvent.setup()

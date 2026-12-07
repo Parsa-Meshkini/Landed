@@ -5,7 +5,7 @@ import { ApiError, api, setAccessToken } from '@/lib/api-client'
 import i18n from '@/lib/i18n'
 import { campusPlan, db, setPlan } from '@/lib/mock'
 import { buildChartRows } from '@/components/credit/chartData'
-import { registerAisha, renderAppAt, resetWorld } from '../auth/helpers'
+import { SLOW, SLOW_TEST, holdGet, registerAisha, renderAppAt, resetWorld } from '../auth/helpers'
 import type { CreditAccountOut, CreditOverview } from '@/types/models'
 
 vi.hoisted(() => vi.stubEnv('VITE_USE_MOCKS', 'true'))
@@ -88,24 +88,16 @@ describe('chart data', () => {
 describe('/credit page', () => {
   it('shows a skeleton while loading', async () => {
     await signIn(true)
-    // Hold the overview request open until the skeleton has been seen. Otherwise the test races the
-    // mock's 120ms latency, and on a slow CI runner the lazy route alone can outlast findBy's 1s default.
-    let release!: () => void
-    const gate = new Promise<void>((resolve) => {
-      release = resolve
-    })
-    const real = api.get.bind(api) as (path: string, ...rest: unknown[]) => Promise<unknown>
-    const spy = vi.spyOn(api, 'get').mockImplementation(((path: string, ...rest: unknown[]) =>
-      path === '/credit/overview' ? gate.then(() => real(path, ...rest)) : real(path, ...rest)) as never)
+    const hold = holdGet('/credit/overview')
     try {
       renderAppAt('/credit')
-      expect(await screen.findByText('Loading your credit builder', {}, { timeout: 5000 })).toBeInTheDocument()
-      release()
-      await screen.findByTestId('credit-tier', {}, { timeout: 5000 })
+      expect(await screen.findByText('Loading your credit builder', {}, SLOW)).toBeInTheDocument()
+      hold.release()
+      await screen.findByTestId('credit-tier', {}, SLOW)
     } finally {
-      spy.mockRestore()
+      hold.restore()
     }
-  })
+  }, SLOW_TEST)
 
   it('shows the labelled preview with upgrade CTA and locked tools to Free users', async () => {
     await signIn(false)
