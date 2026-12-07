@@ -5,11 +5,12 @@ import { AuthLayout } from '@/components/auth/AuthLayout'
 import { AuthRedirect } from '@/components/auth/AuthRedirect'
 import { ErrorSummary } from '@/components/auth/ErrorSummary'
 import { PasswordField } from '@/components/auth/PasswordField'
+import { rateLimitMessage } from '@/components/auth/rate-limit-message'
 import { TextField } from '@/components/auth/TextField'
+import { isEmail } from '@/components/auth/validation'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
 import { ApiError } from '@/lib/api-client'
-import { isEmail } from '@/components/auth/validation'
 
 type Errors = Partial<Record<'email' | 'password', string>>
 
@@ -39,11 +40,13 @@ export function LoginPage() {
     try {
       await login({ email: email.trim(), password })
     } catch (error) {
-      setFormError(
-        error instanceof ApiError && error.code === 'INVALID_CREDENTIALS'
-          ? t('auth.login.invalidCredentials')
-          : t('auth.login.generic'),
-      )
+      if (error instanceof ApiError && error.code === 'RATE_LIMITED') {
+        setFormError(rateLimitMessage(t, error))
+      } else if (error instanceof ApiError && error.code === 'INVALID_CREDENTIALS') {
+        setFormError(t('auth.login.invalidCredentials'))
+      } else {
+        setFormError(t('auth.login.generic'))
+      }
       setBusy(false)
     }
   }

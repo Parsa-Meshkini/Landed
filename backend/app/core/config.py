@@ -40,9 +40,20 @@ class Settings(BaseSettings):
     # successor was revoked (logout). 0 = strict rotation, no grace.
     refresh_reuse_grace_seconds: int = Field(10, ge=0, le=60)
 
-    # Rate limits (requests per window, per client IP).
+    # Rate limits. Login is counted per account (IP + email) so a campus network can sign
+    # in, plus a per-IP ceiling so one address can't try every account. Register and refresh
+    # have their own buckets: a room of about 50 people opening the app, signing up and coming
+    # back must not lock each other out (issue #34). Refresh per browser stays tighter.
     rate_limit_auth_per_minute: int = 10
+    rate_limit_auth_ip_per_minute: int = 300
+    rate_limit_register_per_minute: int = 120
+    rate_limit_refresh_per_minute: int = 30
+    rate_limit_refresh_ip_per_minute: int = 600
+    # Campus Pass guesses, shared by sign-up (when a code is sent), profile, and billing.
+    # Per user (10/hour) plus a per-IP ceiling so new accounts cannot multiply the budget.
+    # 100/hour fits a room of about 50 redeeming once, with a little room for a typo.
     rate_limit_campus_pass_per_hour: int = 10
+    rate_limit_campus_pass_ip_per_hour: int = 100
 
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     frontend_url: str = "http://localhost:5173"

@@ -2,11 +2,10 @@
 
 from fastapi import APIRouter, Depends, Request
 
+from app.api.campus_limits import campus_pass_ip_limit, campus_pass_user_limit
 from app.api.deps import DB, CurrentUser
 from app.api.responses import AUTHED, PUBLIC
 from app.api.responses import ERR as _ERR
-from app.core.config import get_settings
-from app.core.rate_limit import rate_limit
 from app.schemas.billing import (
     CampusPassRedeemRequest,
     CampusPassRedeemResponse,
@@ -17,10 +16,6 @@ from app.schemas.billing import (
 from app.services import billing_service, campus_pass, plans
 
 router = APIRouter(prefix="/billing", tags=["billing"])
-
-_campus_pass_limit = rate_limit(
-    "campus-pass", lambda: get_settings().rate_limit_campus_pass_per_hour, 3600
-)
 
 
 @router.post("/checkout", response_model=CheckoutResponse,
@@ -52,7 +47,7 @@ async def webhook(request: Request, db: DB) -> WebhookAck:
 
 @router.post("/campus-pass", response_model=CampusPassRedeemResponse,
              responses={404: _ERR, 409: _ERR, 429: _ERR, **AUTHED},
-             dependencies=[Depends(_campus_pass_limit)])
+             dependencies=[Depends(campus_pass_ip_limit), Depends(campus_pass_user_limit)])
 async def redeem_campus_pass(
     body: CampusPassRedeemRequest, user: CurrentUser, db: DB
 ) -> CampusPassRedeemResponse:

@@ -6,12 +6,14 @@ export const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true'
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
+  readonly retryAfter: number | null
 
-  constructor(status: number, code: string, message: string) {
+  constructor(status: number, code: string, message: string, retryAfter: number | null = null) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.code = code
+    this.retryAfter = retryAfter
   }
 }
 
@@ -65,14 +67,25 @@ async function send(path: string, options: RequestOptions) {
   })
 }
 
+function retryAfterSeconds(response: Response): number | null {
+  const raw = response.headers.get('Retry-After')
+  if (!raw) return null
+  const seconds = Number(raw)
+  if (!Number.isFinite(seconds) || seconds < 0) return null
+  return Math.ceil(seconds)
+}
+
 async function toApiError(response: Response) {
+  const retryAfter = retryAfterSeconds(response)
   try {
     const body = (await response.json()) as Partial<ApiErrorBody>
-    if (body.detail?.code) return new ApiError(response.status, body.detail.code, body.detail.message)
+    if (body.detail?.code) {
+      return new ApiError(response.status, body.detail.code, body.detail.message, retryAfter)
+    }
   } catch {
     // Non-JSON error body: fall through to the generic error.
   }
-  return new ApiError(response.status, 'UNKNOWN_ERROR', response.statusText || 'Request failed')
+  return new ApiError(response.status, 'UNKNOWN_ERROR', response.statusText || 'Request failed', retryAfter)
 }
 
 /*

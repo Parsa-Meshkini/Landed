@@ -1,18 +1,68 @@
 """Auth (K-1.1): register, login, refresh (rotating HttpOnly cookie), logout, me."""
 
+import hashlib
+import json
+
 from fastapi import APIRouter, Depends, Request, Response, status
 
+from app.api.campus_limits import campus_pass_ip_limit_if_code, campus_pass_user_limit_if_code
 from app.api.deps import DB, CurrentUser
 from app.api.responses import AUTHED, ERR
 from app.core.config import get_settings
-from app.core.rate_limit import rate_limit
+from app.core.rate_limit import client_ip, rate_limit
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, User
 from app.services import auth_service, plans
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-_auth_limit = rate_limit("auth", lambda: get_settings().rate_limit_auth_per_minute, 60)
-_refresh_limit = rate_limit("refresh", lambda: get_settings().rate_limit_auth_per_minute * 3, 60)
+
+def _digest(value: str) -> str:
+    return hashlib.sha256(value.encode()).hexdigest()[:32]
+
+
+async def _login_account_key(request: Request) -> str:
+    """One bucket per email on this network. The address is hashed so Redis never stores it."""
+    try:
+        payload = await request.json()
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        payload = None
+    email = ""
+    if isinstance(payload, dict):
+        raw = payload.get("email")
+        if isinstance(raw, str):
+            email = raw.strip().lower()
+    host = client_ip(request)
+    if not email:
+        return f"ip:{host}"
+    return f"ip:{host}:{_digest(email)}"
+
+
+def _refresh_session_key(request: Request) -> str | None:
+    """One bucket per browser. No cookie: nothing to protect here; the IP cap still applies."""
+    raw = request.cookies.get(get_settings().refresh_cookie_name, "")
+    if not raw:
+        return None
+    return _digest(raw)
+
+
+# Account bucket first. FastAPI stops when a dependency raises, so guesses past one
+# account's own cap do not also spend the room's IP ceiling. Guesses under that cap do,
+# which is what stops one address from trying every account.
+_login_account_limit = rate_limit(
+    "login-account", lambda: get_settings().rate_limit_auth_per_minute, 60,
+    identity=_login_account_key,
+)
+_login_ip_limit = rate_limit("login-ip", lambda: get_settings().rate_limit_auth_ip_per_minute, 60)
+_register_limit = rate_limit(
+    "register", lambda: get_settings().rate_limit_register_per_minute, 60
+)
+_refresh_session_limit = rate_limit(
+    "refresh-session", lambda: get_settings().rate_limit_refresh_per_minute, 60,
+    identity=_refresh_session_key,
+)
+_refresh_ip_limit = rate_limit(
+    "refresh-ip", lambda: get_settings().rate_limit_refresh_ip_per_minute, 60
+)
 
 
 def _cookie(request: Request) -> str | None:
@@ -20,7 +70,11 @@ def _cookie(request: Request) -> str | None:
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED,
-             dependencies=[Depends(_auth_limit)],
+             dependencies=[
+                 Depends(campus_pass_ip_limit_if_code),
+                 Depends(campus_pass_user_limit_if_code),
+                 Depends(_register_limit),
+             ],
              responses={400: ERR, 404: ERR, 409: ERR, 429: ERR})
 async def register(body: RegisterRequest, response: Response, db: DB) -> TokenResponse:
     """Create an account. Errors: `EMAIL_TAKEN` (409), `REFERRAL_CODE_INVALID` /
@@ -29,7 +83,8 @@ async def register(body: RegisterRequest, response: Response, db: DB) -> TokenRe
     return await auth_service.issue_session(db, user, response)
 
 
-@router.post("/login", response_model=TokenResponse, dependencies=[Depends(_auth_limit)],
+@router.post("/login", response_model=TokenResponse,
+             dependencies=[Depends(_login_account_limit), Depends(_login_ip_limit)],
              responses={401: ERR, 429: ERR})
 async def login(body: LoginRequest, response: Response, db: DB) -> TokenResponse:
     """Errors: `INVALID_CREDENTIALS` (401). Sets the refresh cookie."""
@@ -37,7 +92,8 @@ async def login(body: LoginRequest, response: Response, db: DB) -> TokenResponse
     return await auth_service.issue_session(db, user, response)
 
 
-@router.post("/refresh", response_model=TokenResponse, dependencies=[Depends(_refresh_limit)],
+@router.post("/refresh", response_model=TokenResponse,
+             dependencies=[Depends(_refresh_session_limit), Depends(_refresh_ip_limit)],
              responses={401: ERR, 429: ERR})
 async def refresh(request: Request, response: Response, db: DB) -> TokenResponse:
     """Uses the HttpOnly refresh cookie (no body) and rotates it.

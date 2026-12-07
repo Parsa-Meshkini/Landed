@@ -200,15 +200,107 @@ async def test_logout_without_session_is_still_204(client: AsyncClient) -> None:
     assert (await client.post("/api/v1/auth/logout")).status_code == 204
 
 
+async def _login(client: AsyncClient, email: str) -> int:
+    return (await client.post(
+        "/api/v1/auth/login", json={"email": email, "password": "whatever"}
+    )).status_code
+
+
 async def test_login_is_rate_limited(client: AsyncClient) -> None:
     limit = get_settings().rate_limit_auth_per_minute
-    body = {"email": "rl@example.com", "password": "whatever"}
-    codes = [(await client.post("/api/v1/auth/login", json=body)).status_code
-             for _ in range(limit + 1)]
+    codes = [await _login(client, "rl@example.com") for _ in range(limit + 1)]
     assert codes[:limit] == [401] * limit
     assert codes[-1] == 429
-    r = await client.post("/api/v1/auth/login", json=body)
+    r = await client.post(
+        "/api/v1/auth/login", json={"email": "rl@example.com", "password": "whatever"}
+    )
     assert r.json()["detail"]["code"] == "RATE_LIMITED" and "retry-after" in r.headers
+    assert "seconds" in r.json()["detail"]["message"]
+
+
+async def test_login_limit_is_per_account_on_a_shared_ip(
+    client: AsyncClient, monkeypatch
+) -> None:
+    """A campus NAT shares one IP. Guessing one password must not lock the person next to them."""
+    monkeypatch.setattr(get_settings(), "rate_limit_auth_per_minute", 2)
+    monkeypatch.setattr(get_settings(), "rate_limit_auth_ip_per_minute", 100)
+    assert [await _login(client, "Aisha@Example.com") for _ in range(2)] == [401, 401]
+    # Same mailbox, different spelling: still the same account.
+    limited = await client.post(
+        "/api/v1/auth/login", json={"email": "aisha@example.com", "password": "whatever"}
+    )
+    assert limited.status_code == 429
+    assert limited.headers["retry-after"].isdigit()
+    assert await _login(client, "neighbour@example.com") == 401
+
+
+async def test_login_ip_ceiling_stops_a_flood_of_accounts(
+    client: AsyncClient, monkeypatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "rate_limit_auth_per_minute", 10)
+    monkeypatch.setattr(get_settings(), "rate_limit_auth_ip_per_minute", 3)
+    codes = [await _login(client, f"u{i}@example.com") for i in range(4)]
+    assert codes == [401, 401, 401, 429]
+
+
+async def test_register_budget_is_separate_from_login(
+    client: AsyncClient, monkeypatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "rate_limit_register_per_minute", 2)
+    assert (await _register(client, email="one@example.com")).status_code == 201
+    assert (await _register(client, email="two@example.com")).status_code == 201
+    blocked = await _register(client, email="three@example.com")
+    assert blocked.status_code == 429
+    assert blocked.json()["detail"]["code"] == "RATE_LIMITED"
+    # Signing up used the register bucket only. A login from the same IP still answers.
+    assert await _login(client, "fresh@example.com") == 401
+
+
+async def test_register_with_a_campus_code_uses_the_campus_pass_budget(
+    client: AsyncClient, monkeypatch
+) -> None:
+    """A bad code on sign-up is a guess. It must not get the looser register bucket."""
+    monkeypatch.setattr(get_settings(), "rate_limit_campus_pass_per_hour", 2)
+    monkeypatch.setattr(get_settings(), "rate_limit_campus_pass_ip_per_hour", 100)
+    monkeypatch.setattr(get_settings(), "rate_limit_register_per_minute", 100)
+
+    async def guess(i: int):
+        return await _register(client, email=f"guess{i}@example.com", campus_code="NOPE2026")
+
+    first, second = await guess(1), await guess(2)
+    assert first.status_code == 404
+    assert first.json()["detail"]["code"] == "CAMPUS_CODE_INVALID"
+    assert second.status_code == 404
+    blocked = await guess(3)
+    assert blocked.status_code == 429
+    assert blocked.json()["detail"]["code"] == "RATE_LIMITED"
+    # No code: this is a sign-up, not a guess, so the campus-pass budget does not apply.
+    assert (await _register(client, email="plain@example.com")).status_code == 201
+
+
+async def test_refresh_limit_is_per_browser_not_per_network(
+    client: AsyncClient, monkeypatch
+) -> None:
+    """Each browser has its own cookie, so a shared Wi-Fi does not share this bucket."""
+    monkeypatch.setattr(get_settings(), "rate_limit_refresh_per_minute", 2)
+    monkeypatch.setattr(get_settings(), "rate_limit_refresh_ip_per_minute", 100)
+    name = get_settings().refresh_cookie_name
+
+    async def refresh(cookie: str) -> int:
+        client.cookies.set(name, cookie)
+        return (await client.post("/api/v1/auth/refresh")).status_code
+
+    assert [await refresh("browser-a") for _ in range(2)] == [401, 401]
+    assert await refresh("browser-a") == 429
+    assert await refresh("browser-b") == 401
+
+
+async def test_refresh_ip_ceiling_covers_a_room_opening_the_app(
+    client: AsyncClient, monkeypatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "rate_limit_refresh_ip_per_minute", 3)
+    codes = [(await client.post("/api/v1/auth/refresh")).status_code for _ in range(4)]
+    assert codes == [401, 401, 401, 429]
 
 
 async def test_admin_role_in_me(client: AsyncClient, make_user: MakeUser) -> None:
