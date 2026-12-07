@@ -59,6 +59,10 @@
       "credit": {
         "title": "Reportes de crédito, con honestidad",
         "body": "El reporte a Equifax o TransUnion es simulado hasta que haya una integración con un socio de reporte de crédito. Hoy nada de lo que ingresas se envía a un buró de crédito; el constructor de crédito solo muestra cómo se vería el reporte."
+      },
+      "visits": {
+        "title": "Contamos visitas, no personas",
+        "body": "En nuestras páginas públicas (inicio, precios, registro e inicio de sesión) contamos las visitas con una herramienta respetuosa con la privacidad que gestionamos nosotros. No usa cookies y no sabe quién eres. Nada de lo que haces después de iniciar sesión se cuenta, y respetamos la opción «No rastrear» de tu navegador."
       }
     }
   }

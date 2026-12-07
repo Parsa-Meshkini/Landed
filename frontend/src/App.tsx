@@ -25,6 +25,7 @@ const ReferralsPage = lazy(() => import('@/pages/app/ReferralsPage').then((m) =>
 const SettingsPage = lazy(() => import('@/pages/app/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const PrivacyCenterPage = lazy(() => import('@/pages/app/PrivacyCenterPage').then((m) => ({ default: m.PrivacyCenterPage })))
 const AdminKpisPage = lazy(() => import('@/pages/app/AdminKpisPage').then((m) => ({ default: m.AdminKpisPage })))
+const PricingPage = lazy(() => import('@/pages/marketing/PricingPage').then((m) => ({ default: m.PricingPage })))
 const PublicVerifyPage = lazy(() =>
   import('@/pages/marketing/PublicVerifyPage').then((m) => ({ default: m.PublicVerifyPage })),
 )
@@ -46,6 +47,7 @@ export default function App() {
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<HomeRedirect />} />
+              <Route path="/pricing" element={<PricingPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/verify/:token" element={<PublicVerifyPage />} />

@@ -1,0 +1,21 @@
+# Landed: the public pages are open to search engines; the signed-in app is private.
+User-agent: *
+Allow: /$
+Allow: /pricing
+Allow: /signup
+Disallow: /api/
+Disallow: /u/
+Disallow: /dashboard
+Disallow: /checklist
+Disallow: /learn
+Disallow: /credit
+Disallow: /reports
+Disallow: /budget
+Disallow: /partners
+Disallow: /referrals
+Disallow: /settings
+Disallow: /admin
+Disallow: /onboarding
+Disallow: /verify/
+
+Sitemap: https://landed.parsameshkini.com/sitemap.xml

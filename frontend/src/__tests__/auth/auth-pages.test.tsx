@@ -165,6 +165,20 @@ describe('login', () => {
     expect(screen.getAllByText('Enter your password.').length).toBeGreaterThan(0)
   })
 
+  it('sends a signed-in visitor from / to the dashboard, or to onboarding if unfinished', async () => {
+    await registerAisha(true)
+    setAccessToken(null)
+    renderAppAt('/')
+    await waitFor(() => expect(window.location.pathname).toBe('/dashboard'))
+  })
+
+  it('sends a signed-in visitor with unfinished onboarding from / to onboarding', async () => {
+    await registerAisha(false)
+    setAccessToken(null)
+    renderAppAt('/')
+    await waitFor(() => expect(window.location.pathname).toBe('/onboarding'))
+  })
+
   it.each(['/login', '/signup'])('redirects a signed-in visitor away from %s', async (path) => {
     await registerAisha(true) // signed in; the provider restores the session through the mock cookie
     setAccessToken(null)

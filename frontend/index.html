@@ -3,7 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Landed: money and credit for newcomers to Canada. Land, then build credit." />
+    <meta name="description" content="Land, then build credit. A free 90-day checklist, credit-building tools and a budget planner made for newcomers to Canada." />
+    <link rel="canonical" href="https://landed.parsameshkini.com/" />
+
+    <!-- Link previews (messaging apps, social). Per-page values are set at runtime by usePageMeta. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Landed" />
+    <meta property="og:title" content="Landed: money and credit for newcomers to Canada" />
+    <meta property="og:description" content="Land, then build credit. A free 90-day checklist, credit-building tools and a budget planner made for newcomers to Canada." />
+    <meta property="og:url" content="https://landed.parsameshkini.com/" />
+    <meta property="og:image" content="https://landed.parsameshkini.com/pwa-512x512.png" />
+    <meta name="twitter:card" content="summary" />
 
     <!-- Icons: generated from public/icon.svg by `npx pwa-assets-generator` -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -18,10 +28,23 @@
     <meta name="apple-mobile-web-app-title" content="Landed" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="format-detection" content="telephone=no" />
-    <title>Landed</title>
+    <title>Landed: money and credit for newcomers to Canada</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Landed",
+        "url": "https://landed.parsameshkini.com/",
+        "description": "Money and credit for newcomers to Canada: a 90-day settling-in checklist, credit-building tools and a budget planner.",
+        "applicationCategory": "FinanceApplication",
+        "inLanguage": ["en", "es", "fa", "fr", "hi", "zh"],
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD" }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>Landed helps newcomers to Canada settle in and build credit. Please turn on JavaScript to use it.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

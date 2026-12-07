@@ -40,7 +40,7 @@ export default defineConfig({
               // App shell only. Never cache the API or auth: money data must be live and private.
               globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
               navigateFallback: '/index.html',
-              navigateFallbackDenylist: [/^\/api\//, /^\/docs/],
+              navigateFallbackDenylist: [/^\/api\//, /^\/docs/, /^\/u\//, /^\/(robots\.txt|sitemap\.xml)$/],
               cleanupOutdatedCaches: true,
             },
           }),

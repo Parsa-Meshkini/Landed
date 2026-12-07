@@ -59,6 +59,10 @@
       "credit": {
         "title": "Credit reporting, honestly",
         "body": "Reporting to Equifax or TransUnion is simulated until a credit-reporting partner integration is live. Today nothing you enter is sent to a credit bureau; the credit builder shows what reporting would look like."
+      },
+      "visits": {
+        "title": "Counting visits, not people",
+        "body": "On our public pages (home, pricing, sign up and log in) we count visits with a privacy-friendly tool we run ourselves. It uses no cookies and does not know who you are. Nothing you do after you sign in is counted, and your browser's Do Not Track setting is respected."
       }
     }
   }

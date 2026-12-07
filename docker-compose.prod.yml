@@ -6,6 +6,7 @@
 #   api      FastAPI (production image, no source mount, not published)
 #   migrate  one-shot: alembic upgrade head + idempotent seed (runs before api on every deploy)
 #   db       PostgreSQL 16 (volume pgdata)   ·   redis  Redis 7 (volume redisdata)
+#   umami    visitor stats for the public pages (own DB, volume umamidata); tracker is proxied at /u
 # To use a managed database instead, drop `db`, set DATABASE_URL, and remove the depends_on.
 
 name: landed-prod
@@ -76,6 +77,32 @@ services:
       redis: { condition: service_healthy }
     restart: unless-stopped
 
+  # Visitor stats (Umami): its own Postgres so a stats upgrade can never touch app data.
+  umami-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:?set UMAMI_DB_PASSWORD}
+      POSTGRES_DB: umami
+    volumes: [umamidata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  umami:
+    image: ghcr.io/umami-software/umami:postgresql-latest   # pin a version tag once you are happy with it
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:?set UMAMI_DB_PASSWORD}@umami-db:5432/umami
+      DATABASE_TYPE: postgresql
+      APP_SECRET: ${UMAMI_APP_SECRET:?set UMAMI_APP_SECRET}
+      DISABLE_TELEMETRY: "1"
+    depends_on:
+      umami-db: { condition: service_healthy }
+    restart: unless-stopped
+
   web:
     build:
       context: .
@@ -83,6 +110,7 @@ services:
       args:
         VITE_STRIPE_PUBLISHABLE_KEY: ${VITE_STRIPE_PUBLISHABLE_KEY:-}
         VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
+        VITE_UMAMI_WEBSITE_ID: ${VITE_UMAMI_WEBSITE_ID:-}
     environment:
       DOMAIN: ${DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL}
@@ -94,5 +122,6 @@ services:
 volumes:
   pgdata:
   redisdata:
+  umamidata:
   caddy_data:
   caddy_config:

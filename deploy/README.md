@@ -84,6 +84,29 @@ or run the workflow manually, or `git checkout <sha>` and re-run the compose com
    and `customer.subscription.deleted`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
 3. Enable the Customer Portal (Billing → Customer portal) so `POST /billing/portal` works.
 
+## Visitor stats (Umami)
+
+Landed counts anonymous visits to the **public pages only** (`/`, `/pricing`, `/signup`, `/login`) with a
+self-hosted [Umami](https://umami.is): no cookies, no user ids, nothing from inside the signed-in app,
+Do Not Track respected. Query strings and secret links such as `/verify/<token>` never leave the browser
+(`frontend/src/lib/analytics.ts`). The tracker script and its endpoint are proxied through the main site
+at `/u/script.js` and `/u/api/send`, so no CSP change is needed and it is a first-party request.
+
+**Set up (once):**
+
+1. Add to `.env.prod` on the server: `UMAMI_DB_PASSWORD` and `UMAMI_APP_SECRET` (see `env.prod.example`).
+   **Do this before merging**: the compose file refuses to start without them, so the auto-deploy would fail.
+2. DNS `A analytics.parsameshkini.com -> <server IP>`, then install `deploy/nginx/analytics.parsameshkini.com.conf`
+   (the commands are in its header). Umami listens on `127.0.0.1:3102` only.
+3. Deploy, open `https://analytics.parsameshkini.com`, sign in with **admin / umami** and **change the password
+   immediately**.
+4. *Settings → Websites → Add website* (name `Landed`, domain `landed.parsameshkini.com`), copy the website id.
+5. Put it in `.env.prod` as `VITE_UMAMI_WEBSITE_ID=<id>` and redeploy (it is baked into the web build).
+
+Without `VITE_UMAMI_WEBSITE_ID` nothing is loaded or sent. On Option A (no nginx) reach the dashboard with
+`ssh -L 3000:localhost:3000` to a shell on the `umami` container network, or publish the port yourself.
+Not covered on Render (Option B).
+
 ## Smoke test (after every deploy)
 
 ```bash
