@@ -93,7 +93,11 @@
       "sampleLabel": "Sample",
       "sampleName": "Sample Newcomer",
       "sampleNote": "This is an example with made-up figures, not your data.",
-      "upgrade": "Upgrade in Settings"
+      "upgrade": "Upgrade in Settings",
+      "sampleProviders": {
+        "mobile": "Sample Mobile",
+        "creditBuilder": "Sample Credit Builder"
+      }
     },
     "verify": {
       "kicker": "Landlord credit progress report",

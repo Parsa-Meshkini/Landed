@@ -67,7 +67,7 @@ export function Topbar() {
           <div className="flex items-center gap-1.5">
             <Link
               to="/settings"
-              title={t('settings.plan.title', { defaultValue: 'Manage plan or redeem Campus Pass' })}
+              title={t('shell.topbar.managePlan')}
               className="relative rounded-md transition-opacity after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <PlanBadge tier={user.tier} />

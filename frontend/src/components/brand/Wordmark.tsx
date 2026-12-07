@@ -11,6 +11,7 @@ interface WordmarkProps {
 /** "Landed." — the coral full stop echoes the tagline "Land, then build credit." */
 export function Wordmark({ to, className }: WordmarkProps) {
   const { t } = useTranslation()
+  // dir=ltr keeps the brand reading "Landed." in right-to-left pages, where bidi would move the full stop.
   const classes = cn('font-display text-xl font-bold tracking-tight', className)
   const content = (
     <>
@@ -21,9 +22,13 @@ export function Wordmark({ to, className }: WordmarkProps) {
     </>
   )
 
-  if (!to) return <span className={classes}>{content}</span>
+  if (!to) return (
+    <span dir="ltr" className={classes}>
+      {content}
+    </span>
+  )
   return (
-    <Link to={to} className={cn('inline-flex min-h-11 w-fit items-center', classes)}>
+    <Link to={to} dir="ltr" className={cn('inline-flex min-h-11 w-fit items-center', classes)}>
       {content}
     </Link>
   )

@@ -93,7 +93,11 @@
       "sampleLabel": "Exemple",
       "sampleName": "Nouvel arrivant (exemple)",
       "sampleNote": "Exemple avec des chiffres fictifs, pas vos données.",
-      "upgrade": "Passer à Plus dans les paramètres"
+      "upgrade": "Passer à Plus dans les paramètres",
+      "sampleProviders": {
+        "mobile": "Mobile Exemple",
+        "creditBuilder": "Crédit de départ Exemple"
+      }
     },
     "verify": {
       "kicker": "Rapport de progression de crédit pour propriétaire",

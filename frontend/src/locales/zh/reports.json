@@ -93,7 +93,11 @@
       "sampleLabel": "示例",
       "sampleName": "示例新移民",
       "sampleNote": "这是使用虚构数字的示例，并非您的数据。",
-      "upgrade": "在设置中升级"
+      "upgrade": "在设置中升级",
+      "sampleProviders": {
+        "mobile": "示例手机运营商",
+        "creditBuilder": "示例信用建立产品"
+      }
     },
     "verify": {
       "kicker": "房东信用进展报告",

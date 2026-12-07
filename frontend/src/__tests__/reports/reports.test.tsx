@@ -30,6 +30,17 @@ describe('/reports', () => {
     expect(screen.queryByRole('button', { name: /generate report/i })).not.toBeInTheDocument()
   })
 
+  it('shows the sample providers in the page language, not always English (#38)', async () => {
+    await signIn(false)
+    renderAppAt('/reports')
+    const free = await screen.findByTestId('reports-free')
+    expect(within(free).getByText('Sample Mobile')).toBeInTheDocument()
+    await act(() => i18n.changeLanguage('fa'))
+    expect(within(free).getByText('اپراتور نمونه')).toBeInTheDocument()
+    expect(within(free).queryByText('Sample Mobile')).not.toBeInTheDocument()
+    expect(within(free).queryByText('Sample Credit Builder')).not.toBeInTheDocument()
+  })
+
   it('rejects creation for Free users with PLUS_REQUIRED (gating mirrors the API)', async () => {
     await signIn(false)
     await expect(api.post('/reports/landlord', { expires_in_days: 30 })).rejects.toMatchObject({ code: 'PLUS_REQUIRED' })

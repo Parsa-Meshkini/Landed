@@ -61,6 +61,13 @@
         "empty": "暂时没有可学的课程。",
         "done": "你已完成所有课程。"
       }
+    },
+    "sidebar": {
+      "collapse": "收起侧边栏",
+      "expand": "展开侧边栏"
+    },
+    "topbar": {
+      "managePlan": "管理订阅或兑换校园通行证"
     }
   }
 }
