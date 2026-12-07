@@ -6,6 +6,7 @@ import { AuthRedirect } from '@/components/auth/AuthRedirect'
 import { ErrorSummary } from '@/components/auth/ErrorSummary'
 import { PasswordField } from '@/components/auth/PasswordField'
 import { TextField } from '@/components/auth/TextField'
+import { rateLimitMessage } from '@/components/auth/rate-limit-message'
 import { isEmail, MIN_PASSWORD_LENGTH } from '@/components/auth/validation'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
@@ -59,7 +60,9 @@ export function SignupPage() {
       })
     } catch (error) {
       if (error instanceof ApiError && error.code === 'EMAIL_TAKEN') setEmailTaken(true)
-      else setFormError(t('auth.signup.generic'))
+      else if (error instanceof ApiError && error.code === 'RATE_LIMITED') {
+        setFormError(rateLimitMessage(t, error))
+      } else setFormError(t('auth.signup.generic'))
       setBusy(false)
     }
   }

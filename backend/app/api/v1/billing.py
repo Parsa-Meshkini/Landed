@@ -6,7 +6,8 @@ from app.api.deps import DB, CurrentUser
 from app.api.responses import AUTHED, PUBLIC
 from app.api.responses import ERR as _ERR
 from app.core.config import get_settings
-from app.core.rate_limit import rate_limit
+from app.core.rate_limit import client_ip, rate_limit
+from app.core.security import InvalidToken, decode_token
 from app.schemas.billing import (
     CampusPassRedeemRequest,
     CampusPassRedeemResponse,
@@ -18,8 +19,22 @@ from app.services import billing_service, campus_pass, plans
 
 router = APIRouter(prefix="/billing", tags=["billing"])
 
+def _campus_pass_key(request: Request) -> str:
+    """Per signed-in user, so a room redeeming codes does not share one hourly bucket."""
+    header = request.headers.get("authorization", "")
+    if header.lower().startswith("bearer "):
+        try:
+            return str(decode_token(header.split(" ", 1)[1].strip(), "access").user_id)
+        except InvalidToken:
+            pass
+    return client_ip(request)
+
+
 _campus_pass_limit = rate_limit(
-    "campus-pass", lambda: get_settings().rate_limit_campus_pass_per_hour, 3600
+    "campus-pass",
+    lambda: get_settings().rate_limit_campus_pass_per_hour,
+    3600,
+    identity=_campus_pass_key,
 )
 
 

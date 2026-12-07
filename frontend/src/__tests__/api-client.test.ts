@@ -327,6 +327,26 @@ describe('real client (VITE_USE_MOCKS=false)', () => {
     expect(getAccessToken()).toBeNull()
   })
 
+  it('keeps Retry-After on a 429 so the form can say how long to wait', async () => {
+    const { api } = await loadClient(false)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            detail: { code: 'RATE_LIMITED', message: 'Too many requests. Try again in 17 seconds.' },
+          }),
+          { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '17' } },
+        ),
+      ),
+    )
+    await expect(api.post('/auth/login', { email: 'a', password: 'b' }, { auth: false })).rejects.toMatchObject({
+      status: 429,
+      code: 'RATE_LIMITED',
+      retryAfter: 17,
+    })
+  })
+
   it('never retries or refreshes public endpoints', async () => {
     const { api } = await loadClient(false)
     const fetchMock = vi

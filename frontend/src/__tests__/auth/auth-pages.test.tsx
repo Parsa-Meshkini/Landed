@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, setAccessToken } from '@/lib/api-client'
+import { ApiError, api, setAccessToken } from '@/lib/api-client'
 import { registerAisha, renderAppAt, resetWorld } from './helpers'
 
 vi.hoisted(() => vi.stubEnv('VITE_USE_MOCKS', 'true'))
@@ -55,6 +55,22 @@ describe('signup', () => {
     expect(screen.getAllByText('The passwords do not match.').length).toBeGreaterThan(0)
     expect(screen.getByLabelText('Confirm password')).toHaveAttribute('aria-invalid', 'true')
     expect(screen.queryByText('Step 1 of 4')).not.toBeInTheDocument()
+  })
+
+  it('says how long to wait when sign-up is rate limited (#34)', async () => {
+    const spy = vi.spyOn(api, 'post').mockRejectedValue(
+      new ApiError(429, 'RATE_LIMITED', 'Too many requests. Try again in 17 seconds.', 17),
+    )
+    try {
+      const user = userEvent.setup()
+      renderAppAt('/signup')
+      await fillSignup(user)
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+      expect(await screen.findByText('Too many attempts. Try again in 17 seconds.')).toBeInTheDocument()
+      expect(screen.queryByText('We could not create your account. Please try again.')).not.toBeInTheDocument()
+    } finally {
+      spy.mockRestore()
+    }
   })
 
   it('shows a login link when the email is taken', async () => {
@@ -111,6 +127,23 @@ describe('login', () => {
     await user.type(screen.getByLabelText('Password'), 'correct-horse')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
     await waitFor(() => expect(window.location.pathname).toBe('/dashboard'))
+  })
+
+  it('says how long to wait when login is rate limited (#34)', async () => {
+    const spy = vi.spyOn(api, 'post').mockRejectedValue(
+      new ApiError(429, 'RATE_LIMITED', 'Too many requests. Try again in 17 seconds.', 17),
+    )
+    try {
+      const user = userEvent.setup()
+      renderAppAt('/login')
+      await user.type(screen.getByLabelText('Email'), 'aisha@york.ca')
+      await user.type(screen.getByLabelText('Password'), 'correct-horse')
+      await user.click(screen.getByRole('button', { name: 'Log in' }))
+      expect(await screen.findByText('Too many attempts. Try again in 17 seconds.')).toBeInTheDocument()
+      expect(screen.queryByText('Something went wrong on our side. Please try again.')).not.toBeInTheDocument()
+    } finally {
+      spy.mockRestore()
+    }
   })
 
   it('shows a localized message for INVALID_CREDENTIALS', async () => {
