@@ -5,7 +5,7 @@ import { api, setAccessToken } from '@/lib/api-client'
 import i18n from '@/lib/i18n'
 import { ApiError } from '@/lib/api-client'
 import type { TokenResponse } from '@/types/models'
-import { registerAisha, renderAppAt, resetWorld } from '../auth/helpers'
+import { SLOW, SLOW_TEST, holdGet, registerAisha, renderAppAt, resetWorld } from '../auth/helpers'
 
 vi.hoisted(() => vi.stubEnv('VITE_USE_MOCKS', 'true'))
 
@@ -24,10 +24,12 @@ async function loginAdmin() {
 describe('/admin', () => {
   it('shows a loading state first', async () => {
     await loginAdmin()
+    const hold = holdGet('/admin/kpis')
     renderAppAt('/admin')
-    expect(await screen.findByText('Loading KPIs')).toBeInTheDocument()
-    await screen.findAllByRole('meter')
-  })
+    expect(await screen.findByText('Loading KPIs', {}, SLOW)).toBeInTheDocument()
+    hold.release()
+    await screen.findAllByRole('meter', {}, SLOW)
+  }, SLOW_TEST)
 
   it('shows the four Year-1 KPIs as meters with values and targets', async () => {
     await loginAdmin()
