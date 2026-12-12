@@ -101,21 +101,21 @@ async def test_consents_default_and_partial_update(
     assert r.status_code == 200, r.text
     before = r.json()
     assert before["analytics_opt_in"] is False and before["partner_offers_opt_in"] is False
-    assert before["email_reminders"] is True
+    assert before["email_reminders"] is False
 
     r = await client.patch("/api/v1/privacy/consents", json={"analytics_opt_in": True},
                            headers=u.headers)
     assert r.status_code == 200, r.text
     after = r.json()
     assert after["analytics_opt_in"] is True
-    assert after["partner_offers_opt_in"] is False and after["email_reminders"] is True
+    assert after["partner_offers_opt_in"] is False and after["email_reminders"] is False
     assert after["updated_at"] > before["updated_at"]
 
-    r = await client.patch("/api/v1/privacy/consents", json={"email_reminders": False},
+    r = await client.patch("/api/v1/privacy/consents", json={"email_reminders": True},
                            headers=u.headers)
-    assert r.json()["analytics_opt_in"] is True and r.json()["email_reminders"] is False
+    assert r.json()["analytics_opt_in"] is True and r.json()["email_reminders"] is True
     again = (await client.get("/api/v1/privacy/consents", headers=u.headers)).json()
-    assert again["analytics_opt_in"] is True and again["email_reminders"] is False
+    assert again["analytics_opt_in"] is True and again["email_reminders"] is True
 
 
 async def test_consents_row_created_if_missing(
@@ -126,7 +126,7 @@ async def test_consents_row_created_if_missing(
         select(ConsentPreference).where(ConsentPreference.user_id == u.user.id)))
     await db.commit()
     r = await client.get("/api/v1/privacy/consents", headers=u.headers)
-    assert r.status_code == 200 and r.json()["email_reminders"] is True
+    assert r.status_code == 200 and r.json()["email_reminders"] is False
     count = await db.scalar(select(func.count(ConsentPreference.id))
                             .where(ConsentPreference.user_id == u.user.id))
     assert count == 1
@@ -156,7 +156,7 @@ async def test_export_complete_and_isolated(
     assert data["profile"]["id"] == str(owner.user.id)
     assert data["profile"]["email"] == owner.user.email
     assert data["plan"]["tier"] == "FREE"
-    assert data["consents"]["email_reminders"] is True
+    assert data["consents"]["email_reminders"] is False
     assert data["checklist_progress"] == [
         {"item_slug": "get-sin", "completed": True,
          "completed_at": data["checklist_progress"][0]["completed_at"], "notes": "note-owner"}]

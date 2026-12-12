@@ -15,7 +15,7 @@ class ConsentPreference(UUIDPkMixin, Base):
     )
     analytics_opt_in: Mapped[bool] = mapped_column(Boolean, default=False)
     partner_offers_opt_in: Mapped[bool] = mapped_column(Boolean, default=False)
-    email_reminders: Mapped[bool] = mapped_column(Boolean, default=True)
+    email_reminders: Mapped[bool] = mapped_column(Boolean, default=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
     )

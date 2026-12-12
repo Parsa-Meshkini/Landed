@@ -18,12 +18,14 @@ function Switch({
   onToggle,
   labelledBy,
   describedBy,
+  disabled = false,
 }: {
   id: string
   checked: boolean
   onToggle: () => void
   labelledBy: string
   describedBy: string
+  disabled?: boolean
 }) {
   return (
     <button
@@ -33,8 +35,14 @@ function Switch({
       aria-checked={checked}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
-      onClick={onToggle}
-      className="relative inline-flex h-11 w-14 shrink-0 items-center justify-center"
+      disabled={disabled}
+      aria-disabled={disabled || undefined}
+      onClick={() => {
+        if (!disabled) onToggle()
+      }}
+      className={`relative inline-flex h-11 w-14 shrink-0 items-center justify-center ${
+        disabled ? 'cursor-not-allowed opacity-60' : ''
+      }`}
     >
       <span
         aria-hidden
@@ -105,6 +113,7 @@ export function ConsentSection() {
                   onToggle={() => toggle(data, key)}
                   labelledBy={`consent-${key}-label`}
                   describedBy={`consent-${key}-desc`}
+                  disabled={key === 'email_reminders'}
                 />
               </div>
             </li>

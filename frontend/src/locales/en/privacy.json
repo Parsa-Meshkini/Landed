@@ -22,7 +22,7 @@
       },
       "emailReminders": {
         "label": "Email reminders",
-        "desc": "Occasional nudges about checklist steps and credit payments."
+        "desc": "Coming soon. Landed does not send email yet; when reminders ship, this stays off until you turn it on."
       }
     },
     "export": {

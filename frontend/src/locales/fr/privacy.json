@@ -22,7 +22,7 @@
       },
       "emailReminders": {
         "label": "Rappels par courriel",
-        "desc": "Quelques rappels sur les étapes de la liste et les paiements de crédit."
+        "desc": "Bientôt disponible. Landed n'envoie pas encore de courriel; quand les rappels arriveront, ceci restera désactivé tant que vous ne l'aurez pas activé."
       }
     },
     "export": {

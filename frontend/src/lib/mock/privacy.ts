@@ -1,7 +1,8 @@
 /**
  * Owned by P-5.2 (privacy: /privacy/consents, /privacy/export, /privacy/account). Mirrors
- * `privacy_service`: opt-out consent defaults (email reminders on), a right-of-access export and
- * right-of-erasure that removes the user, the session and every per-user row.
+ * `privacy_service`: opt-in consent defaults (email reminders off until email ships), a
+ * right-of-access export and right-of-erasure that removes the user, the session and every
+ * per-user row.
  *
  * The export bundles whatever other mock modules keep in `featureState` bags for this user,
  * read defensively (missing or oddly shaped state becomes an empty list).
@@ -18,7 +19,7 @@ function consentFor(userId: string): ConsentOut {
   return (all[userId] ??= {
     analytics_opt_in: false,
     partner_offers_opt_in: false,
-    email_reminders: true,
+    email_reminders: false,
     updated_at: new Date().toISOString(),
   })
 }

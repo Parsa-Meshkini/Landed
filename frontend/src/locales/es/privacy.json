@@ -22,7 +22,7 @@
       },
       "emailReminders": {
         "label": "Recordatorios por correo",
-        "desc": "Avisos ocasionales sobre los pasos de la lista y los pagos de crédito."
+        "desc": "Próximamente. Landed aún no envía correo; cuando existan los recordatorios, esto seguirá desactivado hasta que lo actives."
       }
     },
     "export": {
