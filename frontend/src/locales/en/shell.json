@@ -68,6 +68,9 @@
     },
     "topbar": {
       "managePlan": "Manage plan or redeem Campus Pass"
+    },
+    "pageTitle": {
+      "onboarding": "Getting started"
     }
   }
 }

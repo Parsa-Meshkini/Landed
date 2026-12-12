@@ -68,6 +68,9 @@
     },
     "topbar": {
       "managePlan": "Gestionar el plan o canjear un Campus Pass"
+    },
+    "pageTitle": {
+      "onboarding": "Primeros pasos"
     }
   }
 }

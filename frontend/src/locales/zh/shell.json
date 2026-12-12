@@ -68,6 +68,9 @@
     },
     "topbar": {
       "managePlan": "管理订阅或兑换校园通行证"
+    },
+    "pageTitle": {
+      "onboarding": "开始使用"
     }
   }
 }
