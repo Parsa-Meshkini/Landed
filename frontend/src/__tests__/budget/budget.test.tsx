@@ -1,7 +1,8 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { computeRunway, parseDollars, summarize, utilizationBand } from '@/components/budget/budget-utils'
+import { computeRunway, summarize, utilizationBand } from '@/components/budget/budget-utils'
+import { amountPlaceholder, formatAmountInput, parseAmount } from '@/lib/amount'
 import { api } from '@/lib/api-client'
 import i18n from '@/lib/i18n'
 import { registerAisha, renderAppAt, resetWorld } from '../auth/helpers'
@@ -21,10 +22,44 @@ async function open(path = '/budget') {
 }
 
 describe('budget utils', () => {
-  it('parses dollars to cents', () => {
-    expect(parseDollars('1,250.50')).toBe(125050)
-    expect(parseDollars('12.345')).toBeNull()
-    expect(parseDollars('abc')).toBeNull()
+  it('parses dollars to cents in English', () => {
+    expect(parseAmount('1,250.50', 'en')).toBe(125050)
+    expect(parseAmount('$1,250', 'en')).toBe(125000)
+    expect(parseAmount('12', 'en')).toBe(1200)
+    expect(parseAmount('12.5', 'en')).toBe(1250)
+    expect(parseAmount('12.345', 'en')).toBeNull()
+    expect(parseAmount('abc', 'en')).toBeNull()
+    expect(parseAmount('-5', 'en')).toBeNull()
+    expect(parseAmount('1,25,0', 'en')).toBeNull()
+    // A comma with two digits after it can only be a decimal mark, never 1 250 dollars (#56).
+    expect(parseAmount('12,50', 'en')).toBe(1250)
+  })
+  it.each(['fr', 'es'])('parses decimal commas and grouped thousands in %s (#56)', (locale) => {
+    expect(parseAmount('12,50', locale)).toBe(1250)
+    expect(parseAmount('45,5', locale)).toBe(4550)
+    expect(parseAmount('1 100,50', locale)).toBe(110050)
+    expect(parseAmount('1\u202f100,50', locale)).toBe(110050)
+    expect(parseAmount('1\u00a0100,50 $', locale)).toBe(110050)
+    expect(parseAmount('1.100,50', locale)).toBe(110050)
+    expect(parseAmount('1.100', locale)).toBe(110000)
+    expect(parseAmount('12.50', locale)).toBe(1250)
+    expect(parseAmount('12,345', locale)).toBeNull()
+    expect(parseAmount('1,100,50', locale)).toBeNull()
+    expect(parseAmount('1.10.0', locale)).toBeNull()
+  })
+  it('reads Persian digits and separators', () => {
+    expect(parseAmount('۱۲٫۵۰', 'fa')).toBe(1250)
+    expect(parseAmount('۱٬۱۰۰', 'fa')).toBe(110000)
+  })
+  it('round-trips the prefill and shows locale placeholders', () => {
+    for (const locale of ['en', 'fr', 'es', 'fa', 'hi', 'zh']) {
+      expect(parseAmount(formatAmountInput(123456, locale), locale)).toBe(123456)
+      expect(parseAmount(amountPlaceholder(100_000, locale), locale)).toBe(100_000)
+    }
+    expect(formatAmountInput(4550, 'fr')).toBe('45,50')
+    expect(formatAmountInput(110000, 'es')).toBe('1100')
+    expect(amountPlaceholder(0, 'fr')).toBe('0,00')
+    expect(amountPlaceholder(0, 'en')).toBe('0.00')
   })
   it('bands and runway', () => {
     expect(utilizationBand(29.9)).toBe('good')
@@ -135,6 +170,20 @@ describe('BudgetPage', () => {
     await user.clear(screen.getByLabelText('Card balance (CAD)'))
     await user.type(screen.getByLabelText('Card balance (CAD)'), '100')
     expect(screen.getByTestId('utilization-band')).toHaveTextContent('Good')
+  })
+
+  it('saves a French "12,50" as 12.50 dollars, not 1,250 (#56)', async () => {
+    const user = userEvent.setup()
+    await open()
+    await act(() => i18n.changeLanguage('fr'))
+    const amount = screen.getByLabelText('Montant (CAD)')
+    expect(amount).toHaveAttribute('placeholder', '0,00')
+    await user.type(amount, '12,50')
+    await user.click(screen.getByRole('button', { name: 'Ajouter' }))
+    await waitFor(async () => {
+      const saved = await api.get<{ entries: { amount_cents: number }[] }>('/budget', { query: { month } })
+      expect(saved.entries.map((e) => e.amount_cents)).toEqual([1250])
+    })
   })
 
   it('renders right-to-left in Farsi', async () => {
