@@ -8,6 +8,7 @@ exercises the real deployment: Caddy → uvicorn → Postgres + Redis.
 
 import os
 import uuid
+from datetime import date
 
 import httpx
 import pytest
@@ -110,13 +111,20 @@ def test_journey_4_credit_builder_and_landlord_report() -> None:
     acct = s.post("/credit/accounts", {"type": "PHONE_BILL", "provider_name": "Fido",
                                        "monthly_amount_cents": 4500, "billing_day": 15})
     assert acct.status_code == 201, acct.text
-    for month in ("2026-09", "2026-10", "2026-11"):
-        r = s.post("/credit/payments", {"credit_account_id": acct.json()["id"],
-                                        "period_month": month, "amount_cents": 4500,
-                                        "status": "ON_TIME"})
-        assert r.status_code == 201, r.text
+    today = date.today()
+    this_month = f"{today.year:04d}-{today.month:02d}"
+    last_year = f"{today.year - 1:04d}-{today.month:02d}"
+    # A month from before the account was added can't be backfilled into a landlord report (#55).
+    old = s.post("/credit/payments", {"credit_account_id": acct.json()["id"],
+                                      "period_month": last_year, "amount_cents": 4500,
+                                      "status": "ON_TIME"})
+    assert old.status_code == 422 and old.json()["detail"]["code"] == "INVALID_PERIOD", old.text
+    r = s.post("/credit/payments", {"credit_account_id": acct.json()["id"],
+                                    "period_month": this_month, "amount_cents": 4500,
+                                    "status": "ON_TIME"})
+    assert r.status_code == 201, r.text
     overview = s.get("/credit/overview").json()
-    assert overview["preview"] is False and overview["on_time_streak_months"] == 3
+    assert overview["preview"] is False and overview["on_time_streak_months"] == 1
 
     report = s.post("/reports/landlord", {"expires_in_days": 30})
     assert report.status_code == 201, report.text
