@@ -1,17 +1,25 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, refreshTokens, setAccessToken, setSessionExpiredHandler } from '@/lib/api-client'
+import { api, hasSessionHint, refreshTokens, setAccessToken, setSessionExpiredHandler, setSessionHint } from '@/lib/api-client'
 import { AuthContext, type AuthContextValue, type AuthStatus } from '@/lib/auth-context'
 import type { AppUser, LoginRequest, ProfileUpdate, RegisterRequest, TokenResponse } from '@/types/models'
 
+/** Pages anyone can open. Without a session hint they skip the restore attempt (#68). */
+const PUBLIC_PATH = /^\/(?:pricing|login|signup|verify\/[^/]+)?\/?$/
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
-  const [status, setStatus] = useState<AuthStatus>('loading')
+  // A visitor who never signed in on this browser has no refresh cookie, so on a public page there
+  // is nothing to restore and the request could only fail with a 401 (#68). App pages still try
+  // without the hint, so sessions started before the hint existed keep working.
+  const [skipRestore] = useState(() => !hasSessionHint() && PUBLIC_PATH.test(window.location.pathname))
+  const [status, setStatus] = useState<AuthStatus>(skipRestore ? 'anonymous' : 'loading')
   const [user, setUser] = useState<AppUser | null>(null)
 
   /** Login, register and refresh all return a TokenResponse whose `user` is the full User. */
   const startSession = useCallback((response: TokenResponse) => {
     setAccessToken(response.access_token)
+    setSessionHint(true)
     setUser(response.user)
     setStatus('authenticated')
     return response.user
@@ -19,6 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const endSession = useCallback(() => {
     setAccessToken(null)
+    setSessionHint(false)
     setUser(null)
     setStatus('anonymous')
     // Drop every cached query so the next person to sign in on this browser can never see
@@ -30,6 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // refreshTokens() is single-flight, so StrictMode's second effect run joins the same request
   // instead of racing it with the same (about to be rotated) cookie (issue #29).
   useEffect(() => {
+    if (skipRestore) return
     let cancelled = false
     void refreshTokens().then((refreshed) => {
       if (cancelled) return
@@ -39,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [startSession, endSession])
+  }, [skipRestore, startSession, endSession])
 
   // A failed silent refresh mid-session sends the user back to /login via ProtectedRoute.
   useEffect(() => {

@@ -40,6 +40,29 @@ export function getAccessToken() {
   return accessToken
 }
 
+/*
+ * Session hint (#68): a flag, not a secret, saying this browser signed in and has not signed out.
+ * Without it, a public page skips the silent refresh, which could only fail with a 401.
+ */
+const SESSION_HINT_KEY = 'landed.has-session'
+
+export function hasSessionHint(): boolean {
+  try {
+    return localStorage.getItem(SESSION_HINT_KEY) === '1'
+  } catch {
+    return true // storage blocked: fall back to always trying, as before
+  }
+}
+
+export function setSessionHint(on: boolean) {
+  try {
+    if (on) localStorage.setItem(SESSION_HINT_KEY, '1')
+    else localStorage.removeItem(SESSION_HINT_KEY)
+  } catch {
+    // Private browsing: the hint is only an optimisation.
+  }
+}
+
 /** AuthContext registers this so a failed refresh sends the user back to /login. */
 export function setSessionExpiredHandler(handler: (() => void) | null) {
   onSessionExpired = handler
@@ -122,7 +145,10 @@ async function withRefreshLock(task: () => Promise<TokenResponse | null>): Promi
 export function refreshTokens(): Promise<TokenResponse | null> {
   refreshing ??= withRefreshLock(postRefresh)
     .then((tokens) => {
-      if (tokens) accessToken = tokens.access_token
+      if (tokens) {
+        accessToken = tokens.access_token
+        setSessionHint(true)
+      }
       return tokens
     })
     .finally(() => {
@@ -136,6 +162,14 @@ async function refreshSession(): Promise<boolean> {
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const result = await perform<T>(path, options)
+  // Keep the session hint (#68) in step whoever signs in or out: the auth provider, a test, a script.
+  if (path === '/auth/login' || path === '/auth/register') setSessionHint(true)
+  else if (path === '/auth/logout') setSessionHint(false)
+  return result
+}
+
+async function perform<T>(path: string, options: RequestOptions): Promise<T> {
   if (USE_MOCKS) {
     const { mockRequest } = await import('./mock')
     return mockRequest<T>(path, options)

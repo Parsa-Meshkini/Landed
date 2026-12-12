@@ -9,10 +9,76 @@ vi.hoisted(() => {
   vi.stubEnv('VITE_API_BASE_URL', 'http://api.test/api/v1')
 })
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  localStorage.clear()
+  window.history.pushState({}, '', '/')
+})
+
+function stubFetch(calls: string[]) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      calls.push(url)
+      return new Response(JSON.stringify({ detail: { code: 'INVALID_REFRESH_TOKEN', message: 'no' } }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }),
+  )
+}
+
+async function mountProvider() {
+  const { AuthProvider } = await import('@/components/auth/AuthProvider')
+  const { useAuth } = await import('@/hooks/useAuth')
+  function Probe() {
+    return <p data-testid="status">{useAuth().status}</p>
+  }
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>
+    </QueryClientProvider>,
+  )
+}
+
+describe('session hint (#68)', () => {
+  it.each(['/', '/pricing', '/login', '/signup', '/verify/abc123'])(
+    'skips the refresh on %s for a visitor who never signed in here',
+    async (path) => {
+      window.history.pushState({}, '', path)
+      const calls: string[] = []
+      stubFetch(calls)
+      await mountProvider()
+      expect(await screen.findByText('anonymous')).toBeInTheDocument()
+      expect(calls).toEqual([])
+    },
+  )
+
+  it('still tries on an app page, so a session from before the hint existed survives', async () => {
+    window.history.pushState({}, '', '/dashboard')
+    const calls: string[] = []
+    stubFetch(calls)
+    await mountProvider()
+    expect(await screen.findByText('anonymous')).toBeInTheDocument()
+    expect(calls).toEqual(['http://api.test/api/v1/auth/refresh'])
+  })
+
+  it('tries on a public page once this browser has signed in, and forgets after a failed restore', async () => {
+    localStorage.setItem('landed.has-session', '1')
+    const calls: string[] = []
+    stubFetch(calls)
+    await mountProvider()
+    expect(await screen.findByText('anonymous')).toBeInTheDocument()
+    expect(calls).toHaveLength(1)
+    expect(localStorage.getItem('landed.has-session')).toBeNull()
+  })
+})
 
 describe('session restore on page load (issue #29)', () => {
   it('sends a single refresh under StrictMode, whose effects run twice', async () => {
+    localStorage.setItem('landed.has-session', '1') // a returning visitor (#68)
     const refreshCalls: string[] = []
     vi.stubGlobal(
       'fetch',

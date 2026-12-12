@@ -56,6 +56,7 @@ async function seedSession(done: boolean) {
 
 describe('AuthProvider', () => {
   it('is loading, then anonymous when there is no session', async () => {
+    localStorage.setItem('landed.has-session', '1') // a returning visitor whose session ended (#68)
     render(tree())
     expect(screen.getByTestId('status')).toHaveTextContent('loading')
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'))
@@ -122,6 +123,7 @@ describe('AuthProvider', () => {
 
 describe('ProtectedRoute', () => {
   it('renders a busy placeholder while loading', () => {
+    localStorage.setItem('landed.has-session', '1')
     render(tree('/secret'))
     expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true')
   })
