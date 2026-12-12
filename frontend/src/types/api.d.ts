@@ -993,7 +993,7 @@ export interface components {
             factors: components["schemas"]["ReadinessFactor"][];
             /**
              * Bureau Badge
-             * @default Simulated Bureau Reporting — Partner Integration Ready for Equifax/TransUnion
+             * @default Not reported to credit bureaus yet: payments are logged in Landed and not sent to Equifax or TransUnion
              */
             bureau_badge: string;
         };

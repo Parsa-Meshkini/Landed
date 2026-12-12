@@ -17,7 +17,7 @@
         "label": "Exemple de rapport",
         "title": "Rapport de progression du crédit pour propriétaires",
         "r1": {
-          "label": "Mois déclarés",
+          "label": "Mois enregistrés",
           "value": "4 sur 12"
         },
         "r2": {
@@ -25,7 +25,7 @@
           "value": "4 sur 4"
         },
         "r3": {
-          "label": "Déclaration de la facture de téléphone",
+          "label": "Suivi de la facture de téléphone",
           "value": "Active"
         },
         "note": "Illustration avec des chiffres fictifs."
@@ -58,7 +58,7 @@
       },
       "s3": {
         "title": "Bâtissez votre crédit",
-        "body": "Activez la déclaration de crédit et celle de la facture de téléphone."
+        "body": "Suivez vos paiements de création de crédit et de facture de téléphone."
       },
       "s4": {
         "title": "Louez avec une preuve",
@@ -162,8 +162,8 @@
         "blurb": "Pour bâtir votre crédit et louer avec une preuve.",
         "features": [
           "Tout ce qui est gratuit",
-          "Déclaration du crédit",
-          "Déclaration de la facture de téléphone",
+          "Suivi de création de crédit",
+          "Suivi de la facture de téléphone",
           "Rapport de progression du crédit pour propriétaires"
         ],
         "cta": "Choisir Plus"

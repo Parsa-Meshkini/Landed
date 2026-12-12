@@ -43,7 +43,7 @@ CHECKLIST: list[tuple[str, Milestone, int, str | None, list[str], str, str, str 
      "Choose a postpaid or prepaid plan from a Canadian carrier and set up autopay.",
      "A Canadian number is required for banks, landlords and two-factor login."),
     ("enable-phone-bill-reporting", Milestone.WEEK_1, 10, "credit-scores-101", [],
-     "Turn on phone bill reporting",
+     "Track your phone bill in the credit builder",
      "Add your phone bill to the Landed Credit Builder so on-time payments can count toward "
      "your credit history.",
      "Your phone bill is the earliest regular payment you can use to start a credit file."),

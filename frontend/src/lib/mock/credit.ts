@@ -17,7 +17,7 @@ import type {
 } from '@/types/models'
 import { currentUser, fail, featureState, newId, saveDb, type MockRoute } from './db'
 
-export const BUREAU_BADGE = 'Simulated Bureau Reporting — Partner Integration Ready for Equifax/TransUnion'
+export const BUREAU_BADGE = 'Not reported to credit bureaus yet: payments are logged in Landed and not sent to Equifax or TransUnion'
 export const CANADIAN_CARRIERS = [
   'Rogers', 'Bell', 'Telus', 'Fido', 'Koodo', 'Virgin Plus', 'Freedom', 'Public Mobile', 'Chatr',
 ] as const

@@ -159,7 +159,7 @@ describe('/verify/:token', () => {
     expect(within(valid).getByRole('heading', { level: 1 })).toHaveTextContent('Aisha')
     expect(within(valid).getByTestId('report-status')).toHaveTextContent('Valid')
     expect(within(valid).getByText(r.snapshot.verification_id)).toBeInTheDocument()
-    expect(screen.getByTestId('verify-note')).toHaveTextContent(/simulated bureau reporting/i)
+    expect(screen.getByTestId('verify-note')).toHaveTextContent(/logged by the applicant.*not verified.*not reported to a credit bureau/i)
     expect(screen.getByRole('button', { name: /print/i })).toBeInTheDocument()
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
   })

@@ -27,13 +27,13 @@
       "onTimeRate": "Tasa de puntualidad",
       "accounts": "Cuentas",
       "streak": "Racha puntual (meses)",
-      "totalPayments": "Pagos reportados"
+      "totalPayments": "Pagos registrados"
     },
     "accounts": {
       "title": "Cuentas",
       "account": "Cuenta",
       "provider": "Proveedor",
-      "reported": "Meses reportados",
+      "reported": "Meses registrados",
       "onTime": "Meses puntuales",
       "none": "No hay cuentas en seguimiento."
     },
@@ -104,7 +104,7 @@
       "generated": "Generado",
       "expires": "El enlace vence",
       "print": "Imprimir o guardar como PDF",
-      "bureauNote": "Reporte a burós simulado, integración con socios lista para Equifax y TransUnion. Las cifras reflejan los pagos registrados en Landed y son una estimación del progreso crediticio, no un informe oficial de un buró de crédito ni una puntuación.",
+      "bureauNote": "Los pagos los registra la persona solicitante en Landed. No se verifican con el proveedor ni se reportan a un buró de crédito. Las cifras son una estimación del progreso crediticio, no un informe de crédito oficial ni una puntuación.",
       "notFoundTitle": "Este enlace no es válido",
       "notFoundBody": "Comprueba que copiaste el enlace completo o pide uno nuevo al solicitante.",
       "errorTitle": "No pudimos comprobar este informe",

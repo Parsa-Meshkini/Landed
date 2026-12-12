@@ -17,7 +17,7 @@
         "label": "Informe de ejemplo",
         "title": "Informe de progreso crediticio para arrendadores",
         "r1": {
-          "label": "Meses reportados",
+          "label": "Meses registrados",
           "value": "4 de 12"
         },
         "r2": {
@@ -25,7 +25,7 @@
           "value": "4 de 4"
         },
         "r3": {
-          "label": "Reporte de la factura del teléfono",
+          "label": "Seguimiento de la factura del teléfono",
           "value": "Activo"
         },
         "note": "Ilustración con cifras de ejemplo."
@@ -58,7 +58,7 @@
       },
       "s3": {
         "title": "Construye crédito",
-        "body": "Activa el reporte de crédito y el de la factura del teléfono."
+        "body": "Haz seguimiento de tus pagos para construir crédito y de la factura del teléfono."
       },
       "s4": {
         "title": "Alquila con pruebas",
@@ -162,8 +162,8 @@
         "blurb": "Para construir crédito y alquilar con pruebas.",
         "features": [
           "Todo lo del plan Gratis",
-          "Reporte de crédito",
-          "Reporte de la factura del teléfono",
+          "Seguimiento para construir crédito",
+          "Seguimiento de la factura del teléfono",
           "Informe de progreso crediticio para arrendadores"
         ],
         "cta": "Elegir Plus"

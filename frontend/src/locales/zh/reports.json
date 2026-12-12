@@ -27,13 +27,13 @@
       "onTimeRate": "按时率",
       "accounts": "账户",
       "streak": "连续按时（月）",
-      "totalPayments": "已上报付款"
+      "totalPayments": "已记录付款"
     },
     "accounts": {
       "title": "账户",
       "account": "账户",
       "provider": "提供方",
-      "reported": "已上报月数",
+      "reported": "已记录月数",
       "onTime": "按时月数",
       "none": "暂无跟踪的账户。"
     },
@@ -104,7 +104,7 @@
       "generated": "生成于",
       "expires": "链接到期",
       "print": "打印或另存为 PDF",
-      "bureauNote": "模拟征信上报，已做好对接 Equifax 和 TransUnion 的合作准备。数字反映 Landed 中记录的付款，是对信用积累进展的估算，并非征信机构的官方报告或评分。",
+      "bureauNote": "付款由申请人自行在 Landed 中记录，未经服务商核实，也未上报任何信用机构。数字是对信用积累进展的估算，并非官方信用报告或评分。",
       "notFoundTitle": "此链接无效",
       "notFoundBody": "请确认链接已完整复制，或向申请人索取新链接。",
       "errorTitle": "无法核验此报告",

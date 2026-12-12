@@ -6,7 +6,8 @@
     "error": "No pudimos cargar tu constructor de crédito.",
     "retry": "Reintentar",
     "bureau": {
-      "label": "Cómo funciona el reporte"
+      "label": "Burós de crédito",
+      "note": "Todavía no se reporta a los burós de crédito. Los pagos que registras aquí no se envían a Equifax ni a TransUnion. Te avisaremos cuando el reporte esté activo."
     },
     "preview": {
       "badge": "Vista previa",
@@ -30,7 +31,7 @@
       },
       "hint": {
         "NO_FILE": "Aún no hay nada registrado. Registra tu primer pago a tiempo para abrir un historial.",
-        "THIN_FILE": "Ya tienes un historial. Sigue pagando a tiempo; tres meses reportados te llevan a En construcción.",
+        "THIN_FILE": "Ya tienes un historial. Sigue pagando a tiempo; tres meses registrados te llevan a En construcción.",
         "BUILDING": "Tu historial crece. Seis meses a tiempo con dos tipos de cuentas te llevan a Listo para crédito.",
         "CREDIT_READY": "Tu historial registrado se ve sólido. Un informe para arrendadores puede mostrarlo."
       },
@@ -38,7 +39,7 @@
       "rangeNone": "Aún no hay suficiente historial",
       "rangeNote": "Una estimación en la escala canadiense de 300 a 900, basada solo en los pagos registrados aquí. No es una puntuación de crédito real.",
       "streak": "Racha a tiempo (meses)",
-      "months": "Meses reportados",
+      "months": "Meses registrados",
       "rate": "Tasa de pagos a tiempo"
     },
     "trajectory": {
@@ -63,7 +64,7 @@
     "factors": {
       "title": "Qué influye en tu preparación",
       "on_time_streak": "Racha a tiempo (meses)",
-      "reported_tradelines": "Tipos de cuentas reportadas",
+      "reported_tradelines": "Tipos de cuentas registradas",
       "utilization_health": "Salud de la línea de crédito",
       "file_age": "Antigüedad del historial (meses)",
       "impact": {
@@ -126,7 +127,7 @@
       "statusON_TIME": "A tiempo",
       "statusLATE": "Con retraso",
       "statusPENDING": "Pendiente",
-      "reported": "Reportado en simulación",
+      "reported": "Registrado en Landed, no enviado a un buró",
       "success": "Pago registrado. Tu racha y tu gráfico se actualizaron.",
       "successLate": "Pago atrasado registrado. Tu estimación se ajustó.",
       "none": "Añade una cuenta activa para empezar tus registros mensuales."

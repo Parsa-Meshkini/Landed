@@ -52,7 +52,7 @@ async def test_free_user_gets_sample_preview(client: AsyncClient, make_user: Mak
     lo, hi = data["score_range"]
     assert 300 <= lo < hi <= 900
     assert len(data["trajectory"]) == 13 and len(data["factors"]) == 4
-    assert data["bureau_badge"].startswith("Simulated Bureau Reporting")
+    assert data["bureau_badge"].startswith("Not reported to credit bureaus yet")
 
 
 async def test_free_user_cannot_write(client: AsyncClient, make_user: MakeUser) -> None:

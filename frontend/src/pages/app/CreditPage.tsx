@@ -36,7 +36,7 @@ export function CreditPage() {
             data-testid="credit-bureau-badge"
           >
             <span className="block text-xs font-normal text-muted-foreground">{t('creditPage.bureau.label')}</span>
-            {data.bureau_badge}
+            {t('creditPage.bureau.note')}
           </p>
 
           {preview ? <PreviewBanner /> : null}

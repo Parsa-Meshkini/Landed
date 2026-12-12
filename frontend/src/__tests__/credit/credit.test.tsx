@@ -103,7 +103,7 @@ describe('/credit page', () => {
     await signIn(false)
     renderAppAt('/credit')
     expect(await screen.findByTestId('credit-preview-banner')).toBeInTheDocument()
-    expect(screen.getByText(/Simulated Bureau Reporting/)).toBeInTheDocument()
+    expect(screen.getByText(/Not reported to credit bureaus yet/)).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Upgrade to Landed Plus' })[0]).toHaveAttribute('href', '/settings')
     expect(screen.getByText(/Campus Pass code/)).toBeInTheDocument()
     expect(screen.getAllByText('Sample data').length).toBeGreaterThan(0)
