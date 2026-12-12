@@ -6,6 +6,27 @@ from typing import Annotated, Literal
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+# Any secret containing one of these is a placeholder copied from code, .env.example, a README or
+# render.yaml, and is public. Production refuses to start with one (#60).
+_PLACEHOLDER_MARKERS = ("change-me", "changeme", "change_me", "dev-only", "insecure", "example",
+                        "placeholder", "replace-me", "your-secret")
+# Database passwords that ship in docker-compose files and .env.example.
+_EXAMPLE_DB_PASSWORDS = frozenset({"landed", "postgres", "password"})
+
+
+def _looks_like_placeholder(value: str) -> bool:
+    folded = value.casefold()
+    return any(marker in folded for marker in _PLACEHOLDER_MARKERS)
+
+
+def _database_password(url: str) -> str | None:
+    from urllib.parse import urlsplit
+
+    try:
+        return urlsplit(url).password
+    except ValueError:
+        return None
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
@@ -98,14 +119,13 @@ class Settings(BaseSettings):
         if self.app_env == "production":
             insecure = [
                 name
-                for name, default in (
-                    ("JWT_SECRET", "dev-insecure-change-me-0123456789abcdef"),
-                    ("SEED_ADMIN_PASSWORD", "change-me-admin"),
-                )
-                if getattr(self, name.lower()) == default
+                for name in ("JWT_SECRET", "SEED_ADMIN_PASSWORD")
+                if _looks_like_placeholder(getattr(self, name.lower()))
             ]
             if len(self.jwt_secret) < 32 and "JWT_SECRET" not in insecure:
                 insecure.append("JWT_SECRET (min 32 chars)")
+            if _database_password(self.database_url) in _EXAMPLE_DB_PASSWORDS:
+                insecure.append("DATABASE_URL (example database password)")
             if insecure:
                 raise ValueError(f"Insecure default settings in production: {', '.join(insecure)}")
         return self
