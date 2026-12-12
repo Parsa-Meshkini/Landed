@@ -7,7 +7,7 @@ import { ErrorSummary } from '@/components/auth/ErrorSummary'
 import { PasswordField } from '@/components/auth/PasswordField'
 import { TextField } from '@/components/auth/TextField'
 import { rateLimitMessage } from '@/components/auth/rate-limit-message'
-import { isEmail, MIN_PASSWORD_LENGTH } from '@/components/auth/validation'
+import { isEmail, isWeakPassword, MIN_PASSWORD_LENGTH } from '@/components/auth/validation'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
 import { ApiError } from '@/lib/api-client'
@@ -43,6 +43,7 @@ export function SignupPage() {
     else if (!isEmail(email)) next.email = t('auth.validation.emailInvalid')
     if (!password) next.password = t('auth.validation.passwordRequired')
     else if (password.length < MIN_PASSWORD_LENGTH) next.password = t('auth.validation.passwordShort')
+    else if (isWeakPassword(password, { email, name })) next.password = t('auth.validation.passwordWeak')
     if (!confirm) next.confirm = t('auth.validation.confirmRequired')
     else if (password && confirm !== password) next.confirm = t('auth.validation.passwordMismatch')
     setErrors(next)
@@ -60,6 +61,10 @@ export function SignupPage() {
       })
     } catch (error) {
       if (error instanceof ApiError && error.code === 'EMAIL_TAKEN') setEmailTaken(true)
+      else if (error instanceof ApiError && error.code === 'WEAK_PASSWORD') {
+        setErrors({ password: t('auth.validation.passwordWeak') })
+        formRef.current?.querySelector<HTMLInputElement>('#signup-password')?.focus()
+      }
       else if (error instanceof ApiError && error.code === 'RATE_LIMITED') {
         setFormError(rateLimitMessage(t, error))
       } else setFormError(t('auth.signup.generic'))

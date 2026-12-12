@@ -77,7 +77,8 @@ def _cookie(request: Request) -> str | None:
              ],
              responses={400: ERR, 404: ERR, 409: ERR, 429: ERR})
 async def register(body: RegisterRequest, response: Response, db: DB) -> TokenResponse:
-    """Create an account. Errors: `EMAIL_TAKEN` (409), `REFERRAL_CODE_INVALID` /
+    """Create an account. Errors: `WEAK_PASSWORD` (422: common or easy to guess),
+    `EMAIL_TAKEN` (409), `REFERRAL_CODE_INVALID` /
     `CAMPUS_CODE_INVALID` (404), `CAMPUS_CODE_UNAVAILABLE` (409). Sets the refresh cookie."""
     user = await auth_service.register(db, body)
     return await auth_service.issue_session(db, user, response)

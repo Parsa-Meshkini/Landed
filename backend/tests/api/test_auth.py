@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 import jwt
+import pytest
 from httpx import AsyncClient
 
 from app.core.config import get_settings
@@ -38,6 +39,20 @@ async def test_register_requires_a_name(client: AsyncClient) -> None:
     blank = await client.post("/api/v1/auth/register", json={
         "email": "blank@example.com", "password": "correct-horse-1", "name": ""})
     assert blank.status_code == 422
+
+
+@pytest.mark.parametrize("password", [
+    "12345678", "password", "Password1!", "p@ssw0rd", "qwertyuiop", "aaaaaaaa", "iloveyou2024",
+    "aisha2024",  # the user's own name or email
+])
+async def test_register_refuses_weak_passwords_and_creates_nothing(
+    client: AsyncClient, password: str
+) -> None:
+    """#62: the account holds financial records and landlord reports."""
+    r = await _register(client, password=password)
+    assert r.status_code == 422, r.text
+    assert r.json()["detail"]["code"] == "WEAK_PASSWORD"
+    assert (await _register(client)).status_code == 201  # nothing was created
 
 
 async def test_register_duplicate_email_is_409_email_taken(client: AsyncClient) -> None:

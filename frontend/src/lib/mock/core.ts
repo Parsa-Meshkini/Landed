@@ -1,4 +1,5 @@
 /** Auth, profile and /auth/me. Owned by the foundation task; faithful to the contract. */
+import { isWeakPassword } from '@/components/auth/validation'
 import { setAccessToken } from '../api-client'
 import type { LoginRequest, ProfileUpdate, RegisterRequest, TokenResponse, User } from '@/types/models'
 import {
@@ -45,6 +46,8 @@ export const routes: MockRoute[] = [
     ({ body }) => {
       const input = body as RegisterRequest
       const email = input.email.trim().toLowerCase()
+      if (isWeakPassword(input.password, { email, name: input.name }))
+        fail(422, 'WEAK_PASSWORD', 'This password is too common or easy to guess')
       if (Object.values(db.users).some((r) => r.user.email === email)) {
         fail(409, 'EMAIL_TAKEN', 'An account with this email already exists.')
       }

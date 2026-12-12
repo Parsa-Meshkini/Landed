@@ -86,6 +86,27 @@ describe('signup', () => {
     expect(link.closest('[role="alert"]')).toHaveTextContent(/already exists/i)
   })
 
+  it('refuses a common password before calling the API, and shows a refusal from the server too (#62)', async () => {
+    const user = userEvent.setup()
+    const post = vi.spyOn(api, 'post')
+    renderAppAt('/signup')
+    await fillSignup(user, 'aisha@york.ca', 'Password123!')
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
+    expect(screen.getAllByText(/too common or easy to guess/).length).toBeGreaterThan(0)
+    expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true')
+    expect(post).not.toHaveBeenCalledWith('/auth/register', expect.anything(), expect.anything())
+
+    // A server-side WEAK_PASSWORD (its list may be longer) lands on the same field.
+    post.mockRejectedValueOnce(new ApiError(422, 'WEAK_PASSWORD', 'weak'))
+    await user.clear(screen.getByLabelText('Password'))
+    await user.clear(screen.getByLabelText('Confirm password'))
+    await user.type(screen.getByLabelText('Password'), 'blue-kettle-42')
+    await user.type(screen.getByLabelText('Confirm password'), 'blue-kettle-42')
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
+    await waitFor(() => expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true'))
+    expect(screen.getByLabelText('Password')).toHaveFocus()
+  })
+
   it('validates client-side without calling the API', async () => {
     const user = userEvent.setup()
     renderAppAt('/signup')

@@ -44,7 +44,7 @@
           "auth"
         ],
         "summary": "Register",
-        "description": "Create an account. Errors: `EMAIL_TAKEN` (409), `REFERRAL_CODE_INVALID` /\n`CAMPUS_CODE_INVALID` (404), `CAMPUS_CODE_UNAVAILABLE` (409). Sets the refresh cookie.",
+        "description": "Create an account. Errors: `WEAK_PASSWORD` (422: common or easy to guess),\n`EMAIL_TAKEN` (409), `REFERRAL_CODE_INVALID` /\n`CAMPUS_CODE_INVALID` (404), `CAMPUS_CODE_UNAVAILABLE` (409). Sets the refresh cookie.",
         "operationId": "auth_register",
         "requestBody": {
           "content": {
