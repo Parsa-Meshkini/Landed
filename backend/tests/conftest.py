@@ -10,6 +10,8 @@ os.environ["APP_ENV"] = "test"
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///:memory:"
 os.environ["CORS_ORIGINS"] = "http://localhost:5173"
 os.environ["JWT_SECRET"] = "test-secret-0123456789abcdef0123456789abcdef"
+# Compose sets REDIS_URL on the api service; the suite must stay hermetic (issue #65).
+os.environ["REDIS_URL"] = ""
 
 from collections.abc import AsyncIterator  # noqa: E402
 
