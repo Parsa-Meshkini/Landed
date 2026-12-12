@@ -6,7 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '@/components/auth/AuthProvider'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { useAuth } from '@/hooks/useAuth'
-import { setAccessToken, setSessionExpiredHandler } from '@/lib/api-client'
+import * as apiClient from '@/lib/api-client'
+import { markSessionPresent, setAccessToken, setSessionExpiredHandler } from '@/lib/api-client'
 import { registerAisha, resetWorld } from './helpers'
 
 vi.hoisted(() => vi.stubEnv('VITE_USE_MOCKS', 'true'))
@@ -55,10 +56,10 @@ async function seedSession(done: boolean) {
 }
 
 describe('AuthProvider', () => {
-  it('is loading, then anonymous when there is no session', async () => {
+  it('is anonymous immediately when there is no session hint', async () => {
     render(tree())
-    expect(screen.getByTestId('status')).toHaveTextContent('loading')
-    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'))
+    // No hint → skip /auth/refresh; effect finishes inside render's act() (issue #68).
+    expect(screen.getByTestId('status')).toHaveTextContent('anonymous')
   })
 
   it('restores the session through refresh', async () => {
@@ -122,8 +123,15 @@ describe('AuthProvider', () => {
 
 describe('ProtectedRoute', () => {
   it('renders a busy placeholder while loading', () => {
-    render(tree('/secret'))
-    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true')
+    markSessionPresent()
+    // Hold restore open so ProtectedRoute stays on the loading placeholder.
+    const spy = vi.spyOn(apiClient, 'refreshTokens').mockReturnValue(new Promise(() => {}))
+    try {
+      render(tree('/secret'))
+      expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true')
+    } finally {
+      spy.mockRestore()
+    }
   })
 
   it('sends anonymous visitors to /login', async () => {

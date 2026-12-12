@@ -1,6 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, refreshTokens, setAccessToken, setSessionExpiredHandler } from '@/lib/api-client'
+import {
+  api,
+  clearSessionHint,
+  hasSessionHint,
+  markSessionPresent,
+  refreshTokens,
+  setAccessToken,
+  setSessionExpiredHandler,
+} from '@/lib/api-client'
 import { AuthContext, type AuthContextValue, type AuthStatus } from '@/lib/auth-context'
 import type { AppUser, LoginRequest, ProfileUpdate, RegisterRequest, TokenResponse } from '@/types/models'
 
@@ -11,6 +19,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   /** Login, register and refresh all return a TokenResponse whose `user` is the full User. */
   const startSession = useCallback((response: TokenResponse) => {
+    markSessionPresent()
     setAccessToken(response.access_token)
     setUser(response.user)
     setStatus('authenticated')
@@ -18,6 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const endSession = useCallback(() => {
+    clearSessionHint()
     setAccessToken(null)
     setUser(null)
     setStatus('anonymous')
@@ -27,10 +37,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient])
 
   // Restore the session on first load: the refresh cookie survives reloads, the access token does not.
+  // Skip the silent refresh when there is no session hint so anonymous page views do not 401 (issue #68).
   // refreshTokens() is single-flight, so StrictMode's second effect run joins the same request
   // instead of racing it with the same (about to be rotated) cookie (issue #29).
   useEffect(() => {
     let cancelled = false
+    if (!hasSessionHint()) {
+      endSession()
+      return
+    }
     void refreshTokens().then((refreshed) => {
       if (cancelled) return
       if (refreshed) startSession(refreshed)

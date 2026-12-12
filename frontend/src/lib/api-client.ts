@@ -32,6 +32,21 @@ export interface RequestOptions {
 let accessToken: string | null = null
 let onSessionExpired: (() => void) | null = null
 
+/** Non-secret hint that a refresh cookie may exist (issue #68). JS cannot read the HttpOnly refresh cookie. */
+const SESSION_HINT_COOKIE = 'landed_has_session'
+
+export function markSessionPresent() {
+  document.cookie = `${SESSION_HINT_COOKIE}=1; Path=/; SameSite=Lax`
+}
+
+export function clearSessionHint() {
+  document.cookie = `${SESSION_HINT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`
+}
+
+export function hasSessionHint(): boolean {
+  return document.cookie.split(';').some((part) => part.trim().startsWith(`${SESSION_HINT_COOKIE}=`))
+}
+
 export function setAccessToken(token: string | null) {
   accessToken = token
 }

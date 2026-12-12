@@ -2,13 +2,14 @@ import { act, render } from '@testing-library/react'
 import { vi } from 'vitest'
 import App from '@/App'
 import type { TokenResponse } from '@/types/models'
-import { api, setAccessToken } from '@/lib/api-client'
+import { api, clearSessionHint, markSessionPresent, setAccessToken } from '@/lib/api-client'
 import i18n from '@/lib/i18n'
 import { resetMockDb } from '@/lib/mock'
 
 export async function resetWorld() {
   localStorage.clear()
   resetMockDb()
+  clearSessionHint()
   setAccessToken(null)
   await act(() => i18n.changeLanguage('en'))
 }
@@ -27,6 +28,7 @@ export async function registerAisha(onboardingDone: boolean) {
     { auth: false },
   )
   setAccessToken(res.access_token)
+  markSessionPresent() // simulate AuthProvider.startSession so reload tests still refresh
   if (onboardingDone) await api.patch('/profile', { onboarding_done: true })
   return res
 }

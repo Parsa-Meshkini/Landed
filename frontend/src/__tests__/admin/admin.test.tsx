@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, setAccessToken } from '@/lib/api-client'
+import { api, markSessionPresent, setAccessToken } from '@/lib/api-client'
 import i18n from '@/lib/i18n'
 import { ApiError } from '@/lib/api-client'
 import type { TokenResponse } from '@/types/models'
@@ -19,6 +19,7 @@ async function loginAdmin() {
     { auth: false },
   )
   setAccessToken(res.access_token)
+  markSessionPresent()
 }
 
 describe('/admin', () => {

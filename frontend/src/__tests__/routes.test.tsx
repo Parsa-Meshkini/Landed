@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, setAccessToken } from '@/lib/api-client'
+import { api, markSessionPresent, setAccessToken } from '@/lib/api-client'
 import type { TokenResponse } from '@/types/models'
 import { registerAisha, renderAppAt, resetWorld } from './auth/helpers'
 
@@ -45,6 +45,7 @@ describe('app route table', () => {
       { auth: false },
     )
     expect(res.user.role).toBe('ADMIN')
+    markSessionPresent()
     setAccessToken(null)
     renderAppAt('/admin')
     expect(await screen.findByRole('heading', { level: 1, name: 'Admin KPIs' })).toBeInTheDocument()

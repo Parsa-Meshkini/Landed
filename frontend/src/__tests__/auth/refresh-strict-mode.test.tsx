@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -11,8 +11,11 @@ vi.hoisted(() => {
 
 afterEach(() => vi.unstubAllGlobals())
 
-describe('session restore on page load (issue #29)', () => {
+describe('session restore on page load (issue #29, #68)', () => {
   it('sends a single refresh under StrictMode, whose effects run twice', async () => {
+    const { markSessionPresent } = await import('@/lib/api-client')
+    markSessionPresent()
+
     const refreshCalls: string[] = []
     vi.stubGlobal(
       'fetch',
@@ -50,5 +53,31 @@ describe('session restore on page load (issue #29)', () => {
     expect(await screen.findByText('authenticated:aisha@york.ca')).toBeInTheDocument()
     expect(refreshCalls).toHaveLength(1)
     expect(refreshCalls[0]).toBe('http://api.test/api/v1/auth/refresh')
+  })
+
+  it('skips /auth/refresh when there is no session hint (issue #68)', async () => {
+    const { clearSessionHint } = await import('@/lib/api-client')
+    clearSessionHint()
+
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { AuthProvider } = await import('@/components/auth/AuthProvider')
+    const { useAuth } = await import('@/hooks/useAuth')
+    function Probe() {
+      const { status } = useAuth()
+      return <p data-testid="status">{status}</p>
+    }
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AuthProvider>
+          <Probe />
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'))
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 })
