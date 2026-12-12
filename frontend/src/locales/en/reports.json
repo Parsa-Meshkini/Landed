@@ -27,13 +27,13 @@
       "onTimeRate": "On-time rate",
       "accounts": "Accounts",
       "streak": "On-time streak (months)",
-      "totalPayments": "Payments reported"
+      "totalPayments": "Payments logged"
     },
     "accounts": {
       "title": "Accounts",
       "account": "Account",
       "provider": "Provider",
-      "reported": "Months reported",
+      "reported": "Months logged",
       "onTime": "Months on time",
       "none": "No accounts tracked."
     },
@@ -104,7 +104,7 @@
       "generated": "Generated",
       "expires": "Link expires",
       "print": "Print or save as PDF",
-      "bureauNote": "Simulated bureau reporting, partner integration ready for Equifax and TransUnion. Figures reflect payments logged in Landed and are an estimate of credit-building progress, not an official credit bureau report or score.",
+      "bureauNote": "Payments are logged by the applicant in Landed. They are not verified with the provider and are not reported to a credit bureau. Figures are an estimate of credit-building progress, not an official credit report or score.",
       "notFoundTitle": "This link is not valid",
       "notFoundBody": "Check that the whole link was copied, or ask the applicant for a new one.",
       "errorTitle": "We could not check this report",

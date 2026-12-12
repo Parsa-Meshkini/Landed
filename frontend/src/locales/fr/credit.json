@@ -6,7 +6,8 @@
     "error": "Impossible de charger votre constructeur de crédit.",
     "retry": "Réessayer",
     "bureau": {
-      "label": "Comment fonctionne la déclaration"
+      "label": "Bureaux de crédit",
+      "note": "Pas encore déclaré aux bureaux de crédit. Les paiements que vous saisissez ici ne sont pas envoyés à Equifax ni à TransUnion. Nous vous préviendrons quand la déclaration sera active."
     },
     "preview": {
       "badge": "Aperçu",
@@ -30,7 +31,7 @@
       },
       "hint": {
         "NO_FILE": "Rien n'est enregistré pour l'instant. Enregistrez votre premier paiement à temps pour ouvrir un dossier.",
-        "THIN_FILE": "Un dossier est ouvert. Continuez à payer à temps; trois mois déclarés vous font passer à En construction.",
+        "THIN_FILE": "Un dossier est ouvert. Continuez à payer à temps; trois mois enregistrés vous font passer à En construction.",
         "BUILDING": "Votre historique s'allonge. Six mois à temps avec deux types de comptes vous mènent à Prêt pour le crédit.",
         "CREDIT_READY": "Votre historique enregistré est solide. Un rapport pour propriétaire peut le montrer."
       },
@@ -38,7 +39,7 @@
       "rangeNone": "Pas encore assez d'historique",
       "rangeNote": "Estimation sur l'échelle canadienne de 300 à 900, fondée uniquement sur les paiements enregistrés ici. Ce n'est pas une vraie cote de crédit.",
       "streak": "Série à temps (mois)",
-      "months": "Mois déclarés",
+      "months": "Mois enregistrés",
       "rate": "Taux de paiements à temps"
     },
     "trajectory": {
@@ -63,7 +64,7 @@
     "factors": {
       "title": "Ce qui façonne votre préparation",
       "on_time_streak": "Série à temps (mois)",
-      "reported_tradelines": "Types de comptes déclarés",
+      "reported_tradelines": "Types de comptes enregistrés",
       "utilization_health": "Santé de la marge de crédit",
       "file_age": "Ancienneté du dossier (mois)",
       "impact": {
@@ -126,7 +127,7 @@
       "statusON_TIME": "À temps",
       "statusLATE": "En retard",
       "statusPENDING": "En attente",
-      "reported": "Déclaré en simulation",
+      "reported": "Enregistré dans Landed, non envoyé à un bureau",
       "success": "Paiement enregistré. Votre série et votre graphique sont à jour.",
       "successLate": "Paiement en retard enregistré. Votre estimation a été ajustée.",
       "none": "Ajoutez un compte actif pour commencer vos bilans mensuels."

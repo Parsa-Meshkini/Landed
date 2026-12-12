@@ -43,8 +43,8 @@
         "plus": {
           "name": "Landed Plus",
           "period": "per month, CAD. Cancel anytime.",
-          "f1": "Credit builder reporting",
-          "f2": "Phone bill reporting",
+          "f1": "Credit builder tracker",
+          "f2": "Phone bill tracking",
           "f3": "Landlord Credit Progress Report"
         },
         "campus": {

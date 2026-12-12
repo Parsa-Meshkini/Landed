@@ -17,7 +17,7 @@
         "label": "Sample report",
         "title": "Landlord Credit Progress Report",
         "r1": {
-          "label": "Months reporting",
+          "label": "Months logged",
           "value": "4 of 12"
         },
         "r2": {
@@ -25,7 +25,7 @@
           "value": "4 of 4"
         },
         "r3": {
-          "label": "Phone bill reporting",
+          "label": "Phone bill tracking",
           "value": "Active"
         },
         "note": "Illustration with example numbers."
@@ -58,7 +58,7 @@
       },
       "s3": {
         "title": "Build credit",
-        "body": "Turn on credit builder reporting and phone bill reporting."
+        "body": "Track your credit builder and phone bill payments."
       },
       "s4": {
         "title": "Rent with proof",
@@ -162,8 +162,8 @@
         "blurb": "For building credit and renting with proof.",
         "features": [
           "Everything in Free",
-          "Credit builder reporting",
-          "Phone bill reporting",
+          "Credit builder tracker",
+          "Phone bill tracking",
           "Landlord Credit Progress Report"
         ],
         "cta": "Get Plus"

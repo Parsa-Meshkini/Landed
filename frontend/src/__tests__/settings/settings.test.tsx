@@ -32,7 +32,7 @@ describe('settings page', () => {
     const cards = within(screen.getByRole('list', { name: 'Available plans' }))
     expect(cards.getByText('CA$5.99')).toBeInTheDocument()
     expect(cards.getByText('Landed Plus')).toBeInTheDocument()
-    expect(cards.getByText('Credit builder reporting')).toBeInTheDocument()
+    expect(cards.getByText('Credit builder tracker')).toBeInTheDocument()
     expect(screen.getByText(/simulated in this version/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Privacy Center/ })).toHaveAttribute('href', '/settings/privacy')
   })

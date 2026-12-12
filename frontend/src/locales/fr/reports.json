@@ -27,13 +27,13 @@
       "onTimeRate": "Taux de ponctualité",
       "accounts": "Comptes",
       "streak": "Série à temps (mois)",
-      "totalPayments": "Paiements déclarés"
+      "totalPayments": "Paiements enregistrés"
     },
     "accounts": {
       "title": "Comptes",
       "account": "Compte",
       "provider": "Fournisseur",
-      "reported": "Mois déclarés",
+      "reported": "Mois enregistrés",
       "onTime": "Mois à temps",
       "none": "Aucun compte suivi."
     },
@@ -104,7 +104,7 @@
       "generated": "Généré le",
       "expires": "Le lien expire le",
       "print": "Imprimer ou enregistrer en PDF",
-      "bureauNote": "Déclaration aux bureaux simulée, intégration partenaire prête pour Equifax et TransUnion. Les chiffres reflètent les paiements saisis dans Landed et estiment la progression du crédit ; ils ne constituent ni un rapport officiel d'un bureau de crédit ni une cote.",
+      "bureauNote": "Les paiements sont saisis par la personne candidate dans Landed. Ils ne sont pas vérifiés auprès du fournisseur ni déclarés à un bureau de crédit. Les chiffres estiment la progression du crédit ; ils ne constituent ni un rapport de crédit officiel ni une cote.",
       "notFoundTitle": "Ce lien n'est pas valide",
       "notFoundBody": "Vérifiez que le lien a été copié en entier ou demandez-en un nouveau au locataire.",
       "errorTitle": "Impossible de vérifier ce rapport",

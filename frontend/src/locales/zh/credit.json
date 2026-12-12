@@ -6,7 +6,8 @@
     "error": "无法加载你的信用建立页面。",
     "retry": "重试",
     "bureau": {
-      "label": "报告方式说明"
+      "label": "信用机构",
+      "note": "目前尚未向信用机构上报。您在这里记录的付款不会发送给 Equifax 或 TransUnion。上报功能上线时我们会通知您。"
     },
     "preview": {
       "badge": "预览",
@@ -30,7 +31,7 @@
       },
       "hint": {
         "NO_FILE": "目前还没有任何记录。记录你的第一笔按时还款即可建立档案。",
-        "THIN_FILE": "档案已开始。请继续按时还款；累计三个月后即进入“建立中”。",
+        "THIN_FILE": "档案已开始。请继续按时付款；记录满三个月即进入“建立中”。",
         "BUILDING": "你的记录在增长。两类账户累计六个月按时还款即可达到“信用就绪”。",
         "CREDIT_READY": "你记录的历史表现良好，可以通过房东报告展示。"
       },
@@ -38,7 +39,7 @@
       "rangeNone": "历史记录还不够",
       "rangeNote": "基于加拿大 300 至 900 分制的估算，仅依据你在此记录的还款，并非真实信用分。",
       "streak": "连续按时（月）",
-      "months": "已报告月数",
+      "months": "已记录月数",
       "rate": "按时率"
     },
     "trajectory": {
@@ -63,7 +64,7 @@
     "factors": {
       "title": "影响准备程度的因素",
       "on_time_streak": "连续按时（月）",
-      "reported_tradelines": "已报告的账户类型",
+      "reported_tradelines": "已记录的账户类型",
       "utilization_health": "信用额度状况",
       "file_age": "档案年限（月）",
       "impact": {
@@ -126,7 +127,7 @@
       "statusON_TIME": "按时",
       "statusLATE": "逾期",
       "statusPENDING": "待处理",
-      "reported": "已在模拟中报告",
+      "reported": "已在 Landed 中记录，未发送给信用机构",
       "success": "还款已记录。你的连续记录和图表已更新。",
       "successLate": "逾期还款已记录。你的估算已调整。",
       "none": "添加一个启用的账户，开始每月打卡。"

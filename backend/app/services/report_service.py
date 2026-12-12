@@ -15,7 +15,6 @@ from app.core.errors import AppError
 from app.db.base import utcnow
 from app.models import CreditPayment, LandlordReport, User
 from app.models.enums import PaymentStatus, ReadinessTier
-from app.schemas.credit import BUREAU_BADGE
 from app.schemas.reports import (
     LandlordReportOut,
     ReportAccountLine,
@@ -198,7 +197,7 @@ def render_pdf(report: LandlordReport) -> bytes:
         [
             ["Months of on-time payments", str(snap.months_on_time)],
             ["Current on-time streak", f"{snap.on_time_streak_months} months"],
-            ["Total payments reported", str(snap.total_payments)],
+            ["Total payments logged", str(snap.total_payments)],
             ["Payment reliability", f"{snap.on_time_rate * 100:.0f}% on time"],
         ],
         colWidths=[3.2 * inch, 2.8 * inch],
@@ -212,7 +211,7 @@ def render_pdf(report: LandlordReport) -> bytes:
     ])
     summary.setStyle(grid)
 
-    account_rows = [["Account", "Provider", "Months reported", "Months on time"]] + [
+    account_rows = [["Account", "Provider", "Months logged", "Months on time"]] + [
         [line.type.value.replace("_", " ").title(), line.provider_name,
          str(line.months_reported), str(line.months_on_time)]
         for line in snap.accounts
@@ -246,10 +245,10 @@ def render_pdf(report: LandlordReport) -> bytes:
         Paragraph(f"<b>Generated:</b> {fmt(snap.generated_at)}", body),
         Paragraph(f"<b>Link expires:</b> {fmt(report.expires_at)}", body),
         Spacer(1, 16),
-        Paragraph(escape(BUREAU_BADGE), small),
         Paragraph(
-            "Figures reflect payments logged in Landed and are an estimate of credit-building "
-            "progress, not an official credit bureau report or score.", small),
+            "Payments are logged by the applicant in Landed. They are not verified with the "
+            "provider and are not reported to a credit bureau. Figures are an estimate of "
+            "credit-building progress, not an official credit report or score.", small),
     ]
 
     buf = io.BytesIO()

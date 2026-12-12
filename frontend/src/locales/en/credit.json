@@ -6,7 +6,8 @@
     "error": "We couldn't load your credit builder.",
     "retry": "Try again",
     "bureau": {
-      "label": "How reporting works"
+      "label": "Credit bureaus",
+      "note": "Not reported to credit bureaus yet. Payments you log here are not sent to Equifax or TransUnion. We'll tell you when reporting goes live."
     },
     "preview": {
       "badge": "Preview",
@@ -30,7 +31,7 @@
       },
       "hint": {
         "NO_FILE": "Nothing is on record yet. Log your first on-time payment to start a file.",
-        "THIN_FILE": "A file has started. Keep paying on time; three reported months moves you to Building.",
+        "THIN_FILE": "A file has started. Keep paying on time; three logged months moves you to Building.",
         "BUILDING": "Your history is growing. Six on-time months across two kinds of accounts gets you to Credit ready.",
         "CREDIT_READY": "Your logged history looks strong. A landlord report can show it."
       },
@@ -38,7 +39,7 @@
       "rangeNone": "Not enough history yet",
       "rangeNote": "An estimate on the 300 to 900 Canadian scale, based only on payments logged here. It is not a real credit score.",
       "streak": "On-time streak (months)",
-      "months": "Months reported",
+      "months": "Months logged",
       "rate": "On-time rate"
     },
     "trajectory": {
@@ -63,7 +64,7 @@
     "factors": {
       "title": "What shapes your readiness",
       "on_time_streak": "On-time streak (months)",
-      "reported_tradelines": "Kinds of accounts reported",
+      "reported_tradelines": "Kinds of accounts logged",
       "utilization_health": "Credit line health",
       "file_age": "File age (months)",
       "impact": {
@@ -126,7 +127,7 @@
       "statusON_TIME": "On time",
       "statusLATE": "Late",
       "statusPENDING": "Pending",
-      "reported": "Reported in simulation",
+      "reported": "Logged in Landed, not sent to a bureau",
       "success": "Payment logged. Your streak and chart are updated.",
       "successLate": "Late payment logged. Your estimate has been adjusted.",
       "none": "Add an active account to start your monthly check-ins."

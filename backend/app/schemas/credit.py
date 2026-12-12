@@ -7,7 +7,10 @@ from pydantic import BaseModel, Field
 from app.models.enums import CreditAccountType, PaymentStatus, ReadinessTier
 from app.schemas.common import APIModel, YearMonth
 
-BUREAU_BADGE = "Simulated Bureau Reporting — Partner Integration Ready for Equifax/TransUnion"
+BUREAU_BADGE = (
+    "Not reported to credit bureaus yet: payments are logged in Landed and not sent to Equifax "
+    "or TransUnion"
+)
 
 
 class CreditAccountCreate(BaseModel):
