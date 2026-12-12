@@ -263,6 +263,16 @@ function checkAmount(type: CreditAccountType, cents: number) {
     fail(422, 'INVALID_SECURED_AMOUNT', 'Secured credit line plans must be $25–$100 per month')
 }
 
+/** Tests only: pretend an account was added `months` months ago, so past months can be logged. */
+export function backdateMockCreditAccount(id: string, months: number): void {
+  const now = new Date()
+  const started = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months, 1))
+  for (const list of Object.values(state().accounts)) {
+    const account = list.find((a) => a.id === id)
+    if (account) account.started_at = started.toISOString()
+  }
+}
+
 function findAccount(userId: string, id: string): CreditAccountOut {
   const account = (state().accounts[userId] ?? []).find((a) => a.id === id)
   if (!account) fail(404, 'CREDIT_ACCOUNT_NOT_FOUND', 'Credit account not found')
@@ -368,6 +378,8 @@ export const routes: MockRoute[] = [
       const now = new Date()
       if (monthIndex(b.period_month) > todayMonth(now))
         fail(422, 'INVALID_PERIOD', "Payments can't be logged for a future month")
+      if (monthIndex(b.period_month) < todayMonth(new Date(account.started_at)))
+        fail(422, 'INVALID_PERIOD', "Payments can't be logged for months before this account was added")
       const list = (state().payments[user.id] ??= [])
       if (list.some((p) => p.credit_account_id === account.id && p.period_month === b.period_month))
         fail(409, 'PAYMENT_ALREADY_LOGGED', 'A payment is already logged for this account and month')

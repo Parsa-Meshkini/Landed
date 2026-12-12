@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, api, setAccessToken } from '@/lib/api-client'
 import i18n from '@/lib/i18n'
 import { campusPlan, db, setPlan } from '@/lib/mock'
+import { backdateMockCreditAccount } from '@/lib/mock/credit'
 import { buildChartRows } from '@/components/credit/chartData'
 import { SLOW, SLOW_TEST, holdGet, registerAisha, renderAppAt, resetWorld } from '../auth/helpers'
 import type { CreditAccountOut, CreditOverview } from '@/types/models'
@@ -49,6 +50,8 @@ describe('mock credit backend', () => {
     await api.post('/credit/payments', body)
     await expect(api.post('/credit/payments', body)).rejects.toMatchObject({ status: 409, code: 'PAYMENT_ALREADY_LOGGED' })
     await expect(api.post('/credit/payments', { ...body, period_month: '2999-01' })).rejects.toMatchObject({ code: 'INVALID_PERIOD' })
+    // No backfilling months from before the account was added (#55).
+    await expect(api.post('/credit/payments', { ...body, period_month: '2020-01' })).rejects.toMatchObject({ code: 'INVALID_PERIOD' })
     await api.patch(`/credit/accounts/${acct.id}`, { active: false })
     await expect(api.post('/credit/payments', { ...body, period_month: '2020-01' })).rejects.toMatchObject({ code: 'CREDIT_ACCOUNT_INACTIVE' })
     await expect(api.patch('/credit/accounts/nope', { active: true })).rejects.toBeInstanceOf(ApiError)
@@ -57,6 +60,7 @@ describe('mock credit backend', () => {
   it('computes tier, streak and a 12-month projection like the engine', async () => {
     await plusToken()
     const acct = await api.post<CreditAccountOut>('/credit/accounts', phoneBody)
+    backdateMockCreditAccount(acct.id, 2)
     const now = new Date()
     for (let i = 0; i < 3; i++) {
       const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)).toISOString().slice(0, 7)

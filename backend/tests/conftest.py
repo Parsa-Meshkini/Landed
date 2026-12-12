@@ -74,6 +74,7 @@ async def client(session_factory) -> AsyncIterator[AsyncClient]:
 
 
 # --------------------------------------------------------------------------- shared helpers
+import uuid  # noqa: E402
 from collections.abc import Awaitable, Callable  # noqa: E402
 from dataclasses import dataclass  # noqa: E402
 from datetime import timedelta  # noqa: E402
@@ -81,7 +82,7 @@ from datetime import timedelta  # noqa: E402
 from app.core.security import create_access_token, hash_password  # noqa: E402
 from app.core.store import MemoryStore, set_store  # noqa: E402
 from app.db.base import utcnow  # noqa: E402
-from app.models import ConsentPreference, Subscription, User  # noqa: E402
+from app.models import ConsentPreference, CreditAccount, Subscription, User  # noqa: E402
 from app.models.enums import Role, SubscriptionStatus, SubscriptionTier  # noqa: E402
 from app.services.codes import random_code  # noqa: E402
 
@@ -147,6 +148,24 @@ def make_user(session_factory) -> MakeUser:
         return TestUser(user, token)
 
     return _make
+
+
+BackdateAccount = Callable[[str, int], Awaitable[None]]
+
+
+@pytest.fixture
+def backdate_account(session_factory) -> BackdateAccount:
+    """`await backdate_account(account_id, months)`: the account was added `months` months ago,
+    so payments for those past months can be logged (#55 rejects months before `started_at`)."""
+
+    async def _backdate(account_id: str, months: int) -> None:
+        async with session_factory() as s:
+            account = await s.get(CreditAccount, uuid.UUID(account_id))
+            assert account is not None
+            account.started_at = utcnow() - timedelta(days=31 * months)
+            await s.commit()
+
+    return _backdate
 
 
 @pytest.fixture

@@ -9,7 +9,7 @@ from app.core.config import get_settings
 from app.db.base import utcnow
 from app.models import LandlordReport, Subscription
 from app.services.credit_engine import month_str, today_month
-from tests.conftest import MakeUser
+from tests.conftest import BackdateAccount, MakeUser
 
 CREDIT = "/api/v1/credit"
 REPORTS = "/api/v1/reports"
@@ -21,8 +21,10 @@ def month(offset: int = 0) -> str:
     return month_str(today_month(utcnow().date()) + offset)
 
 
-async def _fido_with_payments(client: AsyncClient, headers: dict, n: int = 3) -> dict:
+async def _fido_with_payments(client: AsyncClient, headers: dict, backdate: BackdateAccount,
+                              n: int = 3) -> dict:
     acct = (await client.post(f"{CREDIT}/accounts", json=FIDO, headers=headers)).json()
+    await backdate(acct["id"], n)
     for offset in range(-(n - 1), 1):
         r = await client.post(f"{CREDIT}/payments", headers=headers, json={
             "credit_account_id": acct["id"], "period_month": month(offset),
@@ -38,10 +40,10 @@ async def _report(client: AsyncClient, headers: dict, days: int = 30) -> dict:
 
 
 async def test_e2e_journey_fido_report_verify_revoke(
-    client: AsyncClient, make_user: MakeUser
+    client: AsyncClient, make_user: MakeUser, backdate_account: BackdateAccount
 ) -> None:
     u = await make_user(tier="PLUS", name="Aisha Rahimi")
-    await _fido_with_payments(client, u.headers, 3)
+    await _fido_with_payments(client, u.headers, backdate_account, 3)
     overview = (await client.get(f"{CREDIT}/overview", headers=u.headers)).json()
     assert overview["on_time_streak_months"] == 3
 
@@ -81,9 +83,11 @@ async def test_e2e_journey_fido_report_verify_revoke(
     assert listed[0]["status"] == "REVOKED" and listed[0]["revoked_at"] is not None
 
 
-async def test_snapshot_is_frozen(client: AsyncClient, make_user: MakeUser) -> None:
+async def test_snapshot_is_frozen(
+    client: AsyncClient, make_user: MakeUser, backdate_account: BackdateAccount
+) -> None:
     u = await make_user(tier="PLUS")
-    acct = await _fido_with_payments(client, u.headers, 2)
+    acct = await _fido_with_payments(client, u.headers, backdate_account, 2)
     rep = await _report(client, u.headers)
     await client.post(f"{CREDIT}/payments", headers=u.headers, json={
         "credit_account_id": acct["id"], "period_month": month(-2), "amount_cents": 4500})

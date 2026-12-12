@@ -103,9 +103,15 @@ async def log_payment(db: AsyncSession, user: User, body: CreditPaymentCreate
         raise AppError(status.HTTP_409_CONFLICT, "CREDIT_ACCOUNT_INACTIVE",
                        "This credit account is paused; reactivate it to log payments")
     now = utcnow()
-    if credit_engine.month_index(body.period_month) > credit_engine.today_month(now.date()):
+    period = credit_engine.month_index(body.period_month)
+    if period > credit_engine.today_month(now.date()):
         raise AppError(status.HTTP_422_UNPROCESSABLE_CONTENT, "INVALID_PERIOD",
                        "Payments can't be logged for a future month")
+    # Landlord reports count these months, so history can't be backfilled from before the
+    # account was added to Landed (#55).
+    if period < credit_engine.today_month(account.started_at.date()):
+        raise AppError(status.HTTP_422_UNPROCESSABLE_CONTENT, "INVALID_PERIOD",
+                       "Payments can't be logged for months before this account was added")
     duplicate = await db.scalar(select(CreditPayment.id).where(
         CreditPayment.credit_account_id == account.id,
         CreditPayment.period_month == body.period_month,

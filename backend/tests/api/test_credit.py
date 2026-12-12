@@ -4,7 +4,7 @@ from httpx import AsyncClient
 
 from app.db.base import utcnow
 from app.services.credit_engine import month_str, today_month
-from tests.conftest import MakeUser
+from tests.conftest import BackdateAccount, MakeUser
 
 API = "/api/v1/credit"
 FIDO = {"type": "PHONE_BILL", "provider_name": "Fido", "monthly_amount_cents": 4500,
@@ -75,9 +75,12 @@ async def test_plus_empty_overview(client: AsyncClient, make_user: MakeUser) -> 
     assert data["accounts"] == [] and data["on_time_rate"] == 0.0
 
 
-async def test_fido_three_months_streak(client: AsyncClient, make_user: MakeUser) -> None:
+async def test_fido_three_months_streak(
+    client: AsyncClient, make_user: MakeUser, backdate_account: BackdateAccount
+) -> None:
     u = await make_user(tier="PLUS")
     acct = await _account(client, u.headers)
+    await backdate_account(acct["id"], 2)
     assert acct["provider_name"] == "Fido" and acct["active"] is True
     for offset in (-2, -1, 0):
         r = await _pay(client, u.headers, acct["id"], month(offset))
@@ -96,9 +99,12 @@ async def test_fido_three_months_streak(client: AsyncClient, make_user: MakeUser
     assert data["trajectory"][-1]["month_index"] == 12
 
 
-async def test_late_payment_breaks_streak(client: AsyncClient, make_user: MakeUser) -> None:
+async def test_late_payment_breaks_streak(
+    client: AsyncClient, make_user: MakeUser, backdate_account: BackdateAccount
+) -> None:
     u = await make_user(tier="PLUS")
     acct = await _account(client, u.headers)
+    await backdate_account(acct["id"], 2)
     await _pay(client, u.headers, acct["id"], month(-2))
     await _pay(client, u.headers, acct["id"], month(-1), status="LATE")
     await _pay(client, u.headers, acct["id"], month(0))
@@ -107,15 +113,37 @@ async def test_late_payment_breaks_streak(client: AsyncClient, make_user: MakeUs
     assert abs(data["on_time_rate"] - 2 / 3) < 1e-3
 
 
-async def test_recent_payments_capped_at_12(client: AsyncClient, make_user: MakeUser) -> None:
+async def test_recent_payments_capped_at_12(
+    client: AsyncClient, make_user: MakeUser, backdate_account: BackdateAccount
+) -> None:
     u = await make_user(tier="PLUS")
     acct = await _account(client, u.headers)
+    await backdate_account(acct["id"], 13)
     for offset in range(-13, 1):
         assert (await _pay(client, u.headers, acct["id"], month(offset))).status_code == 201
     data = (await client.get(f"{API}/overview", headers=u.headers)).json()
     assert len(data["recent_payments"]) == 12
     assert data["recent_payments"][0]["period_month"] == month(0)
     assert data["reported_months"] == 14
+
+
+async def test_rejects_months_before_the_account_was_added(
+    client: AsyncClient, make_user: MakeUser, backdate_account: BackdateAccount
+) -> None:
+    """#55: a landlord report must not show a year of on-time payments logged in seconds."""
+    u = await make_user(tier="PLUS")
+    acct = await _account(client, u.headers)
+    for offset in (-1, -12):
+        r = await _pay(client, u.headers, acct["id"], month(offset))
+        assert r.status_code == 422 and r.json()["detail"]["code"] == "INVALID_PERIOD", r.text
+    assert (await _pay(client, u.headers, acct["id"], month())).status_code == 201
+    data = (await client.get(f"{API}/overview", headers=u.headers)).json()
+    assert data["reported_months"] == 1 and data["on_time_streak_months"] == 1
+
+    # Months since the account was added can still be caught up.
+    await backdate_account(acct["id"], 2)
+    assert (await _pay(client, u.headers, acct["id"], month(-2))).status_code == 201
+    assert (await _pay(client, u.headers, acct["id"], month(-3))).status_code == 422
 
 
 async def test_carrier_and_secured_validation(client: AsyncClient, make_user: MakeUser) -> None:
