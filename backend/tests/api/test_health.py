@@ -6,7 +6,11 @@ from app.db.session import get_db
 from app.main import app
 
 
-async def test_health_ok(client: AsyncClient) -> None:
+async def test_health_ok(client: AsyncClient, monkeypatch) -> None:
+    from app.core.config import get_settings
+
+    # Defensive: keep this assertion true even if a prior test left redis_url set.
+    monkeypatch.setattr(get_settings(), "redis_url", "")
     r = await client.get("/api/v1/health")
     assert r.status_code == 200
     body = r.json()
