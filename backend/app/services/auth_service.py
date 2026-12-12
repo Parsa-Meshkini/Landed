@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.core.password_policy import is_weak_password
 from app.core.security import (
     InvalidToken,
     TokenClaims,
@@ -54,6 +55,9 @@ async def unique_referral_code(db: AsyncSession) -> str:
 
 async def register(db: AsyncSession, body: RegisterRequest) -> User:
     email = body.email.lower()
+    if is_weak_password(body.password, email=email, name=body.name):
+        raise AppError(status.HTTP_422_UNPROCESSABLE_CONTENT, "WEAK_PASSWORD",
+                       "This password is too common or easy to guess")
     if await db.scalar(select(User.id).where(func.lower(User.email) == email)):
         raise AppError(status.HTTP_409_CONFLICT, "EMAIL_TAKEN",
                        "An account with this email already exists")

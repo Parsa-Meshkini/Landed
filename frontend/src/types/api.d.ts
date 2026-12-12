@@ -36,7 +36,8 @@ export interface paths {
         put?: never;
         /**
          * Register
-         * @description Create an account. Errors: `EMAIL_TAKEN` (409), `REFERRAL_CODE_INVALID` /
+         * @description Create an account. Errors: `WEAK_PASSWORD` (422: common or easy to guess),
+         *     `EMAIL_TAKEN` (409), `REFERRAL_CODE_INVALID` /
          *     `CAMPUS_CODE_INVALID` (404), `CAMPUS_CODE_UNAVAILABLE` (409). Sets the refresh cookie.
          */
         post: operations["auth_register"];

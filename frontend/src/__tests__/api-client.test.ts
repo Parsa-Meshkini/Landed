@@ -51,7 +51,7 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
     const { api } = await loadClient(true)
     const { user } = await api.post<TokenResponse>(
       '/auth/register',
-      { email: 'a@b.ca', password: 'password1', name: 'A', campus_code: 'yorku-k7qm-p4xd' },
+      { email: 'a@b.ca', password: 'correct-horse', name: 'A', campus_code: 'yorku-k7qm-p4xd' },
       { auth: false },
     )
     expect(user.tier).toBe('CAMPUS_PASS')
@@ -75,7 +75,7 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
     const { api, setAccessToken } = await loadClient(true)
     const created = await api.post<TokenResponse>(
       '/auth/register',
-      { email: 'a@b.ca', password: 'password1', name: 'A' },
+      { email: 'a@b.ca', password: 'correct-horse', name: 'A' },
       { auth: false },
     )
     setAccessToken(created.access_token)
@@ -87,7 +87,7 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
     const { api, setAccessToken } = await loadClient(true)
     const created = await api.post<TokenResponse>(
       '/auth/register',
-      { email: 'a@b.ca', password: 'password1', name: 'A' },
+      { email: 'a@b.ca', password: 'correct-horse', name: 'A' },
       { auth: false },
     )
     setAccessToken(created.access_token)
@@ -105,7 +105,7 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
     const { api, setAccessToken } = await loadClient(true)
     const created = await api.post<TokenResponse>(
       '/auth/register',
-      { email: 'a@b.ca', password: 'password1', name: 'A' },
+      { email: 'a@b.ca', password: 'correct-horse', name: 'A' },
       { auth: false },
     )
 
@@ -122,7 +122,7 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
     const { api } = await loadClient(true)
     const created = await api.post<TokenResponse>(
       '/auth/register',
-      { email: 'a@b.ca', password: 'password1', name: 'A' },
+      { email: 'a@b.ca', password: 'correct-horse', name: 'A' },
       { auth: false },
     )
     const { setAccessToken } = await import('@/lib/api-client')
@@ -140,7 +140,7 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
     const { api, setAccessToken } = await loadClient(true)
     const created = await api.post<TokenResponse>(
       '/auth/register',
-      { email: 'a@b.ca', password: 'password1', name: 'A' },
+      { email: 'a@b.ca', password: 'correct-horse', name: 'A' },
       { auth: false },
     )
     setAccessToken(created.access_token)
@@ -169,7 +169,7 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
     const { api, setAccessToken } = await loadClient(true)
     const free = await api.post<TokenResponse>(
       '/auth/register',
-      { email: 'free@b.ca', password: 'password1', name: 'F' },
+      { email: 'free@b.ca', password: 'correct-horse', name: 'F' },
       { auth: false },
     )
     setAccessToken(free.access_token)
@@ -177,7 +177,7 @@ describe('mock backend (VITE_USE_MOCKS=true)', () => {
 
     const pass = await api.post<TokenResponse>(
       '/auth/register',
-      { email: 'pass@b.ca', password: 'password1', name: 'P', campus_code: 'TMU-9RHT-B3WN' },
+      { email: 'pass@b.ca', password: 'correct-horse', name: 'P', campus_code: 'TMU-9RHT-B3WN' },
       { auth: false },
     )
     setAccessToken(pass.access_token)
