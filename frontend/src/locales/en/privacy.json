@@ -23,7 +23,8 @@
       "emailReminders": {
         "label": "Email reminders",
         "desc": "Occasional nudges about checklist steps and credit payments."
-      }
+      },
+      "comingSoon": "Coming soon"
     },
     "export": {
       "title": "Export my data",

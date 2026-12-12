@@ -28,7 +28,11 @@ describe('/settings/privacy', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Privacy Center' })).toBeInTheDocument()
     const analytics = await screen.findByRole('switch', { name: 'Product analytics' })
     expect(analytics).toHaveAttribute('aria-checked', 'false')
-    expect(screen.getByRole('switch', { name: 'Email reminders' })).toHaveAttribute('aria-checked', 'true')
+    // Not pre-ticked, and not switchable until Landed sends email (#64).
+    const email = screen.getByRole('switch', { name: 'Email reminders' })
+    expect(email).toHaveAttribute('aria-checked', 'false')
+    expect(email).toBeDisabled()
+    expect(email).toHaveAccessibleDescription(/Coming soon/)
     expect(analytics).toHaveAccessibleDescription(/count how features are used/)
   })
 

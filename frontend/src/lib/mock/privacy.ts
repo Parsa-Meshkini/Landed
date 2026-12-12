@@ -18,7 +18,7 @@ function consentFor(userId: string): ConsentOut {
   return (all[userId] ??= {
     analytics_opt_in: false,
     partner_offers_opt_in: false,
-    email_reminders: true,
+    email_reminders: false,
     updated_at: new Date().toISOString(),
   })
 }

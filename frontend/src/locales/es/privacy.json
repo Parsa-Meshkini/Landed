@@ -23,7 +23,8 @@
       "emailReminders": {
         "label": "Recordatorios por correo",
         "desc": "Avisos ocasionales sobre los pasos de la lista y los pagos de crédito."
-      }
+      },
+      "comingSoon": "Próximamente"
     },
     "export": {
       "title": "Exportar mis datos",
