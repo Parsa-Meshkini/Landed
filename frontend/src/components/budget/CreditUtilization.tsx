@@ -3,7 +3,8 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { formatCents, formatPercent, parseDollars, utilizationBand, type UtilizationBand } from './budget-utils'
+import { amountPlaceholder, formatAmountInput, parseAmount } from '@/lib/amount'
+import { formatCents, formatPercent, utilizationBand, type UtilizationBand } from './budget-utils'
 
 const BAND_STYLE: Record<UtilizationBand, { icon: typeof CircleCheck; box: string }> = {
   good: { icon: CircleCheck, box: 'border-success bg-success-soft text-success' },
@@ -18,8 +19,8 @@ export function CreditUtilization() {
   const [balance, setBalance] = useState('')
   const [limit, setLimit] = useState('')
 
-  const balanceCents = balance.trim() === '' ? 0 : parseDollars(balance)
-  const limitCents = parseDollars(limit)
+  const balanceCents = balance.trim() === '' ? 0 : parseAmount(balance, locale)
+  const limitCents = parseAmount(limit, locale)
   const balanceBad = balanceCents === null
   const limitBad = limit.trim() !== '' && (limitCents === null || limitCents === 0)
   const ready = !balanceBad && limitCents !== null && limitCents > 0
@@ -30,7 +31,7 @@ export function CreditUtilization() {
 
   function onSlide(value: number) {
     if (!ready) return
-    setBalance(((limitCents * value) / 100 / 100).toFixed(2))
+    setBalance(formatAmountInput(Math.round((limitCents * value) / 100), locale))
   }
 
   // Largest balance that still reports as under 30% of the limit.
@@ -48,7 +49,7 @@ export function CreditUtilization() {
               autoComplete="off"
               dir="ltr"
               className="tabular text-start"
-              placeholder="0.00"
+              placeholder={amountPlaceholder(0, locale)}
               value={balance}
               aria-invalid={balanceBad ? true : undefined}
               onChange={(e) => setBalance(e.target.value)}
@@ -63,7 +64,7 @@ export function CreditUtilization() {
               autoComplete="off"
               dir="ltr"
               className="tabular text-start"
-              placeholder="1,000.00"
+              placeholder={amountPlaceholder(100_000, locale)}
               value={limit}
               aria-invalid={limitBad ? true : undefined}
               onChange={(e) => setLimit(e.target.value)}

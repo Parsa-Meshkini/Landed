@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { amountPlaceholder, formatAmountInput, parseAmount } from '@/lib/amount'
 import type { CreditAccountOut, CreditAccountType } from '@/types/models'
 import { CARRIERS, SECURED_PROVIDER, SECURED_STEPS } from './constants'
 import { formatCents } from './format'
@@ -31,7 +32,7 @@ export function AccountForm({ type, account, pending, error, onSubmit, onCancel 
   const locale = i18n.resolvedLanguage ?? 'en'
   const phone = type === 'PHONE_BILL'
   const [carrier, setCarrier] = useState(account?.provider_name ?? '')
-  const [amount, setAmount] = useState(account ? String(account.monthly_amount_cents / 100) : '')
+  const [amount, setAmount] = useState(account ? formatAmountInput(account.monthly_amount_cents, locale) : '')
   const [steps, setSteps] = useState(String(account?.monthly_amount_cents ?? SECURED_STEPS[0]))
   const [day, setDay] = useState(String(account?.billing_day ?? 1))
   const [fieldError, setFieldError] = useState<'carrier' | 'amount' | null>(null)
@@ -42,7 +43,7 @@ export function AccountForm({ type, account, pending, error, onSubmit, onCancel 
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    const cents = phone ? Math.round(Number.parseFloat(amount) * 100) : Number.parseInt(steps, 10)
+    const cents = phone ? (parseAmount(amount, locale) ?? Number.NaN) : Number.parseInt(steps, 10)
     if (phone && !carrier) return setFieldError('carrier')
     if (!Number.isFinite(cents) || cents < 100 || cents > 100_000) return setFieldError('amount')
     setFieldError(null)
@@ -96,16 +97,15 @@ export function AccountForm({ type, account, pending, error, onSubmit, onCancel 
           {phone ? (
             <Input
               id={`${id}-amount`}
-              type="number"
               inputMode="decimal"
-              min={1}
-              max={1000}
-              step="0.01"
+              autoComplete="off"
+              dir="ltr"
+              placeholder={amountPlaceholder(0, locale)}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               aria-invalid={fieldError === 'amount'}
               aria-describedby={fieldError === 'amount' ? `${id}-amount-err` : undefined}
-              className="tabular"
+              className="tabular text-start"
             />
           ) : (
             <select id={`${id}-amount`} className={`${selectClass} tabular`} value={steps} onChange={(e) => setSteps(e.target.value)} aria-describedby={`${id}-amount-help`}>

@@ -7,13 +7,15 @@ import { Label } from '@/components/ui/label'
 import { useAddEntry } from '@/hooks/useBudget'
 import { ApiError } from '@/lib/api-client'
 import type { BudgetCategory, BudgetEntryType } from '@/types/models'
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, MAX_CENTS, PRESETS, parseDollars } from './budget-utils'
+import { amountPlaceholder, formatAmountInput, parseAmount } from '@/lib/amount'
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, MAX_CENTS, PRESETS } from './budget-utils'
 
 const selectClass =
   'h-11 w-full rounded-md border border-input bg-card px-3 text-base aria-[invalid=true]:border-destructive'
 
 export function EntryForm({ month }: { month: string }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = i18n.resolvedLanguage ?? 'en'
   const add = useAddEntry(month)
   const amountRef = useRef<HTMLInputElement>(null)
   const [type, setType] = useState<BudgetEntryType>('EXPENSE')
@@ -45,7 +47,7 @@ export function EntryForm({ month }: { month: string }) {
     setType('EXPENSE')
     setCategory(preset.category)
     setLabel(t(`budgetPage.presets.${id}.label`))
-    setAmount(String(preset.typical))
+    setAmount(formatAmountInput(preset.typical * 100, locale))
     setAmountError(null)
     setDone(false)
     setPresetTick((n) => n + 1)
@@ -55,7 +57,7 @@ export function EntryForm({ month }: { month: string }) {
     event.preventDefault()
     setDone(false)
     setFormError(null)
-    const cents = parseDollars(amount)
+    const cents = parseAmount(amount, locale)
     if (amount.trim() === '') return setAmountError(t('budgetPage.form.errors.amountRequired'))
     if (cents === null) return setAmountError(t('budgetPage.form.errors.amountInvalid'))
     if (cents <= 0) return setAmountError(t('budgetPage.form.errors.amountPositive'))
@@ -144,7 +146,7 @@ export function EntryForm({ month }: { month: string }) {
             autoComplete="off"
             dir="ltr"
             className="tabular text-start"
-            placeholder="0.00"
+            placeholder={amountPlaceholder(0, locale)}
             value={amount}
             aria-invalid={amountError ? true : undefined}
             aria-describedby={amountError ? 'budget-amount-error' : undefined}

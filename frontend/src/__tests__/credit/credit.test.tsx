@@ -124,6 +124,21 @@ describe('/credit page', () => {
     expect(await screen.findByTestId('credit-tier')).toHaveTextContent('No file')
   })
 
+  it('saves a French "45,50" phone bill as 45.50 dollars, not 45 (#56)', async () => {
+    await signIn(true)
+    await act(() => i18n.changeLanguage('fr'))
+    const user = userEvent.setup()
+    renderAppAt('/credit')
+    await user.click(await screen.findByRole('button', { name: 'Ajouter la facture de téléphone' }, SLOW))
+    await user.selectOptions(screen.getByLabelText('Fournisseur'), 'Koodo')
+    await user.type(screen.getByLabelText('Facture mensuelle (CAD)'), '45,50')
+    await user.click(screen.getByRole('button', { name: 'Enregistrer le compte' }))
+    await waitFor(async () => {
+      const { accounts } = await api.get<CreditOverview>('/credit/overview')
+      expect(accounts.map((a) => a.monthly_amount_cents)).toEqual([4550])
+    })
+  })
+
   it('lets a Plus user add a phone bill and log a payment, once per month', async () => {
     await signIn(true)
     const user = userEvent.setup()

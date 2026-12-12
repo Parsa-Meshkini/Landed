@@ -37,13 +37,6 @@ export function formatPercent(ratio: number, locale: string, digits = 0): string
   }).format(ratio)
 }
 
-/** "1,250.50" -> 125050. Returns null for anything that is not a plain amount with <= 2 decimals. */
-export function parseDollars(input: string): number | null {
-  const cleaned = input.trim().replace(/[\s,$]/g, '')
-  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null
-  return Math.round(Number(cleaned) * 100)
-}
-
 /** Client-side mirror of the server aggregation, used for optimistic updates. */
 export function summarize(month: string, entries: BudgetEntryOut[]): BudgetSummary {
   const sum = (type: BudgetEntryType) =>
