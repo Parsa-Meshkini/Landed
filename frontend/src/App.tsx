@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider } from '@/components/auth/AuthProvider'
 import { HomeRedirect } from '@/components/auth/HomeRedirect'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
+import { RouteTitle } from '@/components/layout/RouteTitle'
 import { RequireAdmin } from '@/components/auth/RequireAdmin'
 import { AppShell } from '@/components/layout/AppShell'
 import { RouteFallback } from '@/components/layout/RouteFallback'
@@ -44,6 +45,7 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter>
           <ScrollToTop />
+          <RouteTitle />
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<HomeRedirect />} />

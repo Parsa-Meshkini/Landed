@@ -68,6 +68,9 @@
     },
     "topbar": {
       "managePlan": "مدیریت اشتراک یا استفاده از کمپوس پس"
+    },
+    "pageTitle": {
+      "onboarding": "شروع کار"
     }
   }
 }

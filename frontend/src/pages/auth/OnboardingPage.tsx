@@ -124,9 +124,9 @@ export function OnboardingPage() {
   }
 
   const heading = (key: string) => (
-    <h2 ref={headingRef} tabIndex={-1} className="text-3xl font-semibold outline-none">
+    <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-semibold outline-none">
       {t(key)}
-    </h2>
+    </h1>
   )
 
   return (

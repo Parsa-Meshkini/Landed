@@ -68,6 +68,9 @@
     },
     "topbar": {
       "managePlan": "Gérer l'abonnement ou utiliser un Campus Pass"
+    },
+    "pageTitle": {
+      "onboarding": "Premiers pas"
     }
   }
 }
