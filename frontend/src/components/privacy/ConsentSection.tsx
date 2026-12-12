@@ -6,10 +6,11 @@ import type { ConsentOut } from '@/types/models'
 
 type ConsentKey = 'analytics_opt_in' | 'partner_offers_opt_in' | 'email_reminders'
 
-const ITEMS: Array<{ key: ConsentKey; i18n: 'analytics' | 'partnerOffers' | 'emailReminders' }> = [
+/** `soon`: the feature does not exist yet, so the switch is shown but can't be turned on (#64). */
+const ITEMS: Array<{ key: ConsentKey; i18n: 'analytics' | 'partnerOffers' | 'emailReminders'; soon?: boolean }> = [
   { key: 'analytics_opt_in', i18n: 'analytics' },
   { key: 'partner_offers_opt_in', i18n: 'partnerOffers' },
-  { key: 'email_reminders', i18n: 'emailReminders' },
+  { key: 'email_reminders', i18n: 'emailReminders', soon: true },
 ]
 
 function Switch({
@@ -18,12 +19,14 @@ function Switch({
   onToggle,
   labelledBy,
   describedBy,
+  disabled = false,
 }: {
   id: string
   checked: boolean
   onToggle: () => void
   labelledBy: string
   describedBy: string
+  disabled?: boolean
 }) {
   return (
     <button
@@ -34,7 +37,8 @@ function Switch({
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       onClick={onToggle}
-      className="relative inline-flex h-11 w-14 shrink-0 items-center justify-center"
+      disabled={disabled}
+      className="relative inline-flex h-11 w-14 shrink-0 items-center justify-center disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span
         aria-hidden
@@ -85,7 +89,7 @@ export function ConsentSection() {
         </div>
       ) : (
         <ul className="divide-y rounded-lg border bg-card">
-          {ITEMS.map(({ key, i18n }) => (
+          {ITEMS.map(({ key, i18n, soon }) => (
             <li key={key} className="flex items-start justify-between gap-4 p-4">
               <div>
                 <p id={`consent-${key}-label`} className="font-medium">
@@ -96,15 +100,22 @@ export function ConsentSection() {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground" aria-hidden>
-                  {data[key] ? t('privacyPage.consents.on') : t('privacyPage.consents.off')}
-                </span>
+                {soon ? (
+                  <span id={`consent-${key}-soon`} className="rounded-sm bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                    {t('privacyPage.consents.comingSoon')}
+                  </span>
+                ) : (
+                  <span className="text-sm text-muted-foreground" aria-hidden>
+                    {data[key] ? t('privacyPage.consents.on') : t('privacyPage.consents.off')}
+                  </span>
+                )}
                 <Switch
                   id={`consent-${key}`}
                   checked={data[key]}
                   onToggle={() => toggle(data, key)}
                   labelledBy={`consent-${key}-label`}
-                  describedBy={`consent-${key}-desc`}
+                  describedBy={soon ? `consent-${key}-desc consent-${key}-soon` : `consent-${key}-desc`}
+                  disabled={soon}
                 />
               </div>
             </li>

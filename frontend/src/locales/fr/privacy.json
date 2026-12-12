@@ -23,7 +23,8 @@
       "emailReminders": {
         "label": "Rappels par courriel",
         "desc": "Quelques rappels sur les étapes de la liste et les paiements de crédit."
-      }
+      },
+      "comingSoon": "Bientôt disponible"
     },
     "export": {
       "title": "Exporter mes données",

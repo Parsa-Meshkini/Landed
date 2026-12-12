@@ -23,7 +23,8 @@
       "emailReminders": {
         "label": "邮件提醒",
         "desc": "偶尔提醒你清单步骤和信用还款。"
-      }
+      },
+      "comingSoon": "即将推出"
     },
     "export": {
       "title": "导出我的数据",
