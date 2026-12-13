@@ -42,7 +42,7 @@
         },
         "plus": {
           "name": "Landed Plus",
-          "period": "al mes, en CAD. Cancela cuando quieras.",
+          "period": "al mes. Cancela cuando quieras.",
           "f1": "Seguimiento para construir crédito",
           "f2": "Seguimiento de la factura del teléfono",
           "f3": "Informe de progreso crediticio para propietarios"

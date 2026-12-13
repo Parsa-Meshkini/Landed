@@ -105,7 +105,7 @@
       },
       "r6": {
         "label": "价格",
-        "landed": "免费，或 Plus 每月 $5.99",
+        "landed": "免费，或 Plus 每月 {{price, cad}}",
         "banks": "不一，需开户",
         "apps": "因应用而异"
       }
@@ -145,7 +145,7 @@
       "planList": "套餐",
       "free": {
         "name": "Landed 免费版",
-        "price": "$0",
+        "price": "{{price, cad}}",
         "period": "永久免费",
         "blurb": "安顿下来所需的一切。",
         "features": [
@@ -157,8 +157,8 @@
       },
       "plus": {
         "name": "Landed Plus",
-        "price": "$5.99",
-        "period": "每月，加元。随时取消。",
+        "price": "{{price, cad}}",
+        "period": "每月。随时取消。",
         "blurb": "用于积累信用并凭记录租房。",
         "features": [
           "包含免费版全部内容",
@@ -170,7 +170,7 @@
       },
       "campus": {
         "name": "Campus Pass",
-        "price": "CA$100",
+        "price": "{{price, cad}}",
         "period": "每月，覆盖整个机构",
         "blurb": "面向大学、学院和移民安置机构。一个方案覆盖所有成员，无需每人单独购买 Plus。",
         "features": [

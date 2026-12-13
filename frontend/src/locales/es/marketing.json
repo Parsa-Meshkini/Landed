@@ -105,7 +105,7 @@
       },
       "r6": {
         "label": "Precio",
-        "landed": "Gratis, o $5.99/mes con Plus",
+        "landed": "Gratis, o {{price, cad}}/mes con Plus",
         "banks": "Varía, ligado a una cuenta",
         "apps": "Varía según la app"
       }
@@ -145,7 +145,7 @@
       "planList": "Planes",
       "free": {
         "name": "Landed Gratis",
-        "price": "$0",
+        "price": "{{price, cad}}",
         "period": "para siempre",
         "blurb": "Todo lo necesario para instalarte.",
         "features": [
@@ -157,8 +157,8 @@
       },
       "plus": {
         "name": "Landed Plus",
-        "price": "$5.99",
-        "period": "al mes, CAD. Cancela cuando quieras.",
+        "price": "{{price, cad}}",
+        "period": "al mes. Cancela cuando quieras.",
         "blurb": "Para construir crédito y alquilar con pruebas.",
         "features": [
           "Todo lo del plan Gratis",
@@ -170,7 +170,7 @@
       },
       "campus": {
         "name": "Campus Pass",
-        "price": "CA$100",
+        "price": "{{price, cad}}",
         "period": "al mes, para toda tu organización",
         "blurb": "Para universidades, colleges y organizaciones de asentamiento. Un solo plan cubre a tus miembros, en lugar de que cada persona compre Plus por su cuenta.",
         "features": [

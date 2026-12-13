@@ -50,7 +50,7 @@
         "amountRequired": "Ingresa un monto.",
         "amountInvalid": "Usa solo números, con hasta dos decimales, como 120.50.",
         "amountPositive": "El monto debe ser mayor que cero.",
-        "amountMax": "El monto puede ser como máximo $1,000,000.",
+        "amountMax": "El monto puede ser como máximo {{max, cad}}.",
         "invalidCombo": "Esa categoría no coincide con el tipo. Un ingreso solo puede ser Ingresos o Ahorros.",
         "generic": "No pudimos agregar ese movimiento. Inténtalo de nuevo."
       }

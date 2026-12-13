@@ -50,7 +50,7 @@
         "amountRequired": "请输入金额。",
         "amountInvalid": "只能输入数字，最多两位小数，例如 120.50。",
         "amountPositive": "金额必须大于零。",
-        "amountMax": "金额最多为 1,000,000 加元。",
+        "amountMax": "金额最多为 {{max, cad}}。",
         "invalidCombo": "该类别与类型不匹配。收入只能选“收入”或“储蓄”。",
         "generic": "无法添加这条记录，请重试。"
       }

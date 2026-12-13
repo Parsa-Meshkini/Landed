@@ -50,7 +50,7 @@
         "amountRequired": "Enter an amount.",
         "amountInvalid": "Use numbers only, with up to two decimals, like 120.50.",
         "amountPositive": "The amount must be more than zero.",
-        "amountMax": "The amount can be at most $1,000,000.",
+        "amountMax": "The amount can be at most {{max, cad}}.",
         "invalidCombo": "That category does not match the type. Income can only be Income or Savings.",
         "generic": "We could not add that entry. Try again."
       }

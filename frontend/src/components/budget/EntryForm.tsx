@@ -61,7 +61,7 @@ export function EntryForm({ month }: { month: string }) {
     if (amount.trim() === '') return setAmountError(t('budgetPage.form.errors.amountRequired'))
     if (cents === null) return setAmountError(t('budgetPage.form.errors.amountInvalid'))
     if (cents <= 0) return setAmountError(t('budgetPage.form.errors.amountPositive'))
-    if (cents > MAX_CENTS) return setAmountError(t('budgetPage.form.errors.amountMax'))
+    if (cents > MAX_CENTS) return setAmountError(t('budgetPage.form.errors.amountMax', { max: MAX_CENTS }))
     setAmountError(null)
     add.mutate(
       { month, category, entry_type: type, amount_cents: cents, label: label.trim() || undefined },

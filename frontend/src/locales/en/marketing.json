@@ -105,7 +105,7 @@
       },
       "r6": {
         "label": "Price",
-        "landed": "Free, or $5.99/mo for Plus",
+        "landed": "Free, or {{price, cad}}/mo for Plus",
         "banks": "Varies, tied to an account",
         "apps": "Varies by app"
       }
@@ -145,7 +145,7 @@
       "planList": "Plans",
       "free": {
         "name": "Landed Free",
-        "price": "$0",
+        "price": "{{price, cad}}",
         "period": "forever",
         "blurb": "Everything you need to settle in.",
         "features": [
@@ -157,8 +157,8 @@
       },
       "plus": {
         "name": "Landed Plus",
-        "price": "$5.99",
-        "period": "per month, CAD. Cancel anytime.",
+        "price": "{{price, cad}}",
+        "period": "per month. Cancel anytime.",
         "blurb": "For building credit and renting with proof.",
         "features": [
           "Everything in Free",
@@ -170,7 +170,7 @@
       },
       "campus": {
         "name": "Campus Pass",
-        "price": "CA$100",
+        "price": "{{price, cad}}",
         "period": "per month, for your whole organization",
         "blurb": "For universities, colleges and settlement organizations. One plan covers your members, instead of each person buying Plus alone.",
         "features": [

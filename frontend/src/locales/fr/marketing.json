@@ -105,7 +105,7 @@
       },
       "r6": {
         "label": "Prix",
-        "landed": "Gratuit, ou 5,99 $/mois pour Plus",
+        "landed": "Gratuit, ou {{price, cad}}/mois pour Plus",
         "banks": "Variable, lié à un compte",
         "apps": "Variable selon l'appli"
       }
@@ -145,7 +145,7 @@
       "planList": "Forfaits",
       "free": {
         "name": "Landed Gratuit",
-        "price": "$0",
+        "price": "{{price, cad}}",
         "period": "pour toujours",
         "blurb": "Tout pour bien vous installer.",
         "features": [
@@ -157,8 +157,8 @@
       },
       "plus": {
         "name": "Landed Plus",
-        "price": "$5.99",
-        "period": "par mois, CAD. Annulez à tout moment.",
+        "price": "{{price, cad}}",
+        "period": "par mois. Annulez à tout moment.",
         "blurb": "Pour bâtir votre crédit et louer avec une preuve.",
         "features": [
           "Tout ce qui est gratuit",
@@ -170,7 +170,7 @@
       },
       "campus": {
         "name": "Campus Pass",
-        "price": "CA$100",
+        "price": "{{price, cad}}",
         "period": "par mois, pour tout votre organisme",
         "blurb": "Pour les universités, collèges et organismes d'établissement. Un seul forfait couvre vos membres, au lieu que chacun achète Plus seul.",
         "features": [
