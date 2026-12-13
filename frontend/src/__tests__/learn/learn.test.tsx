@@ -146,5 +146,20 @@ describe('Lesson detail and quiz', () => {
     expect(document.documentElement.dir).toBe('rtl')
     expect(await screen.findByRole('button', { name: 'ثبت پاسخ‌ها' })).toBeDisabled()
   })
+
+  it('writes the quiz score in Persian digits, like the lesson text (#67)', async () => {
+    await signedIn()
+    const user = userEvent.setup()
+    renderAppAt('/learn/credit-scores-101')
+    await screen.findByRole('button', { name: 'Submit answers' })
+    await act(() => i18n.changeLanguage('fa'))
+    for (const group of screen.getAllByRole('group')) {
+      await user.click(within(group).getAllByRole('radio')[0])
+    }
+    await user.click(screen.getByRole('button', { name: 'ثبت پاسخ‌ها' }))
+    const score = await screen.findByText(/نمره شما/)
+    expect(score.textContent).toMatch(/نمره شما [۰-۳] از ۳ است/)
+    expect(score.textContent).not.toMatch(/[0-9]/)
+  })
 })
 
