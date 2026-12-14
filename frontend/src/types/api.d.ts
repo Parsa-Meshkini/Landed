@@ -787,6 +787,15 @@ export interface components {
             school_name: string;
             /** Used Count */
             used_count: number;
+            /** Active */
+            active: boolean;
+            /** Expires At */
+            expires_at?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "retired" | "expired";
         };
         /** CampusPassRedeemRequest */
         CampusPassRedeemRequest: {

@@ -21,14 +21,21 @@
       "active_partners": "Socios activos",
       "target": "Objetivo {{target}}",
       "progress": "{{value}} de {{target}}, {{percent}} % del objetivo",
-      "met": "Objetivo cumplido"
+      "met": "Objetivo cumplido",
+      "active_partners_hint": "Escuelas con un código Campus Pass vigente más ofertas de socios"
     },
     "campus": {
       "title": "Canjes de Campus Pass",
       "code": "Código",
       "school": "Escuela",
       "used": "Usos",
-      "empty": "Aún no hay códigos de campus."
+      "empty": "Aún no hay códigos de campus.",
+      "statusLabel": "Estado",
+      "status": {
+        "active": "Activo",
+        "retired": "Retirado",
+        "expired": "Vencido"
+      }
     },
     "referrals": {
       "title": "Embudo de referidos",

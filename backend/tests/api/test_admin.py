@@ -122,10 +122,16 @@ async def test_kpi_math(client: AsyncClient, make_user: MakeUser, db: AsyncSessi
     assert kpis["active_partners"]["value"] == 4  # York + TMU + 2 active offers
     assert kpis["active_partners"]["progress_percent"] == 80.0
 
-    assert data["campus_pass"][0] == {"code": "OLD2020", "school_name": "Old College",
-                                      "used_count": 9}
+    # Active codes first (by used_count), then expired, then retired (issue #40).
     assert [c["code"] for c in data["campus_pass"]] == [
-        "OLD2020", "YORKU-K7QM-P4XD", "TMU-9RHT-B3WN", "YORKGRAD", "EXP2025"]
+        "YORKU-K7QM-P4XD", "TMU-9RHT-B3WN", "YORKGRAD", "EXP2025", "OLD2020"]
+    by_code = {c["code"]: c for c in data["campus_pass"]}
+    assert by_code["YORKU-K7QM-P4XD"]["status"] == "active" and by_code["YORKU-K7QM-P4XD"]["active"] is True
+    assert by_code["EXP2025"]["status"] == "expired" and by_code["EXP2025"]["active"] is True
+    assert by_code["OLD2020"] == {
+        "code": "OLD2020", "school_name": "Old College", "used_count": 9,
+        "active": False, "expires_at": None, "status": "retired",
+    }
     assert data["referrals"] == {"pending": 1, "qualified": 1, "rewarded": 2}
     clicks = [(p["name"], p["clicks"]) for p in data["partner_clicks"]]
     assert clicks == [("B Mobile", 2), ("C Homes", 1), ("A Bank", 0)]

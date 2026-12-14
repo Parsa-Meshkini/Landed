@@ -21,14 +21,21 @@
       "active_partners": "सक्रिय पार्टनर",
       "target": "लक्ष्य {{target}}",
       "progress": "{{target}} में से {{value}}, लक्ष्य का {{percent}}%",
-      "met": "लक्ष्य पूरा हुआ"
+      "met": "लक्ष्य पूरा हुआ",
+      "active_partners_hint": "लाइव Campus Pass वाले स्कूल और पार्टनर ऑफ़र"
     },
     "campus": {
       "title": "कैंपस पास रिडेम्पशन",
       "code": "कोड",
       "school": "स्कूल",
       "used": "उपयोग",
-      "empty": "अभी कोई कैंपस कोड नहीं है।"
+      "empty": "अभी कोई कैंपस कोड नहीं है।",
+      "statusLabel": "स्थिति",
+      "status": {
+        "active": "सक्रिय",
+        "retired": "सेवानिवृत्त",
+        "expired": "समाप्त"
+      }
     },
     "referrals": {
       "title": "रेफ़रल फ़नल",
