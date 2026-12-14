@@ -1,6 +1,7 @@
 import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
+import { createFormatter } from './i18n-format'
 
 export const SUPPORTED_LOCALES = ['en', 'fa', 'fr', 'zh', 'hi', 'es'] as const
 export type Locale = (typeof SUPPORTED_LOCALES)[number]
@@ -51,6 +52,7 @@ export function syncDocumentDirection(locale: string) {
 void i18n
   .use(LanguageDetector)
   .use(initReactI18next)
+  .use(createFormatter())
   .init({
     resources: Object.fromEntries(
       SUPPORTED_LOCALES.map((locale) => [locale, { translation: bundles[locale] }]),
@@ -58,7 +60,7 @@ void i18n
     supportedLngs: SUPPORTED_LOCALES,
     nonExplicitSupportedLngs: true,
     fallbackLng: 'en',
-    interpolation: { escapeValue: false },
+    interpolation: { escapeValue: false, alwaysFormat: true },
     detection: {
       order: ['localStorage', 'navigator'],
       lookupLocalStorage: 'landed.locale',

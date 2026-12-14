@@ -6,7 +6,7 @@ import { Block, BlockError, BlockSkeleton } from './BlockParts'
 import { humanizeSlug } from './humanize'
 
 export function ProgressBlock() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { data, isPending, isError, refetch } = useChecklist()
   const heading = t('shell.dashboard.progress.title')
   const next = nextIncompleteItem(data)
@@ -22,7 +22,9 @@ export function ProgressBlock() {
       ) : (
         <div className="space-y-5">
           <div>
-            <p className="font-display text-4xl font-semibold">{data.overall_percent}%</p>
+            <p className="font-display text-4xl font-semibold">
+              {new Intl.NumberFormat(i18n.resolvedLanguage, { style: 'percent' }).format(data.overall_percent / 100)}
+            </p>
             <div
               role="progressbar"
               aria-label={heading}

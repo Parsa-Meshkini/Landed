@@ -3,6 +3,7 @@ import type { MilestoneGroup } from '@/types/models'
 import { cn } from '@/lib/utils'
 import { ProgressBar } from './ProgressBar'
 import { useFormatters } from './useFormatters'
+import { localizeNumber } from '@/lib/i18n-format'
 
 interface Props {
   groups: MilestoneGroup[]
@@ -12,7 +13,7 @@ interface Props {
 
 /** Desktop stepper: one row per milestone with its own progress. */
 export function MilestoneNav({ groups, selected, onSelect }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { percent } = useFormatters()
   return (
     <nav aria-label={t('checklistPage.stepperLabel')}>
@@ -33,7 +34,7 @@ export function MilestoneNav({ groups, selected, onSelect }: Props) {
               >
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="text-sm font-medium">
-                    <span className="tabular text-muted-foreground">{index + 1}. </span>
+                    <span className="tabular text-muted-foreground">{localizeNumber(index + 1, i18n.resolvedLanguage ?? 'en')}. </span>
                     {label}
                   </span>
                   <span className="tabular shrink-0 text-xs text-muted-foreground">
