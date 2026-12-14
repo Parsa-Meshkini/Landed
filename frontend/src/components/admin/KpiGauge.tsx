@@ -18,6 +18,9 @@ export function KpiGauge({ metric }: { metric: KpiMetric }) {
   return (
     <li className="rounded-lg border bg-card p-5">
       <h3 className="text-sm font-medium text-muted-foreground">{label}</h3>
+      {metric.key === 'active_partners' ? (
+        <p className="mt-1 text-xs text-muted-foreground">{t('adminPage.kpis.active_partners_hint')}</p>
+      ) : null}
       <p className="tabular mt-2 font-display text-4xl font-semibold">{value}</p>
       <div
         role="meter"

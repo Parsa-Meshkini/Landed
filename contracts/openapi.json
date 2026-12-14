@@ -2324,13 +2324,40 @@
           "used_count": {
             "type": "integer",
             "title": "Used Count"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "retired",
+              "expired"
+            ],
+            "title": "Status"
           }
         },
         "type": "object",
         "required": [
           "code",
           "school_name",
-          "used_count"
+          "used_count",
+          "active",
+          "status"
         ],
         "title": "CampusPassBreakdown"
       },

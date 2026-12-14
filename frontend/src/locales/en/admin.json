@@ -19,6 +19,7 @@
       "plus_conversion": "Free to Plus conversion",
       "day90_retention": "Day-90 retention",
       "active_partners": "Active partners",
+      "active_partners_hint": "Schools with a live Campus Pass code plus partner offers",
       "target": "Target {{target}}",
       "progress": "{{value}} of {{target}}, {{percent}}% of target",
       "met": "Target met"
@@ -28,6 +29,12 @@
       "code": "Code",
       "school": "School",
       "used": "Used",
+      "statusLabel": "Status",
+      "status": {
+        "active": "Active",
+        "retired": "Retired",
+        "expired": "Expired"
+      },
       "empty": "No campus codes yet."
     },
     "referrals": {

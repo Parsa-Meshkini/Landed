@@ -15,6 +15,21 @@ export function Section({ id, title, children }: { id: string; title: string; ch
 
 const cell = 'px-3 py-3 text-start'
 
+function CampusStatusBadge({ status }: { status: CampusPassBreakdown['status'] }) {
+  const { t } = useTranslation()
+  const styles =
+    status === 'active'
+      ? 'border-success/40 bg-success/10 text-success'
+      : status === 'expired'
+        ? 'border-destructive/30 bg-destructive/10 text-destructive'
+        : 'border-input bg-muted text-muted-foreground'
+  return (
+    <span className={`inline-flex rounded-sm border px-2 py-0.5 text-xs font-medium ${styles}`}>
+      {t(`adminPage.campus.status.${status}`)}
+    </span>
+  )
+}
+
 export function CampusPassTable({ rows }: { rows: CampusPassBreakdown[] }) {
   const { t } = useTranslation()
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">{t('adminPage.campus.empty')}</p>
@@ -27,14 +42,21 @@ export function CampusPassTable({ rows }: { rows: CampusPassBreakdown[] }) {
             <th scope="col" className={cell}>{t('adminPage.campus.code')}</th>
             <th scope="col" className={cell}>{t('adminPage.campus.school')}</th>
             <th scope="col" className={`${cell} tabular`}>{t('adminPage.campus.used')}</th>
+            <th scope="col" className={cell}>{t('adminPage.campus.statusLabel')}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.code} className="border-b last:border-b-0">
+            <tr
+              key={row.code}
+              className={`border-b last:border-b-0 ${row.status !== 'active' ? 'text-muted-foreground' : ''}`}
+            >
               <td className={`${cell} font-medium`} dir="ltr">{row.code}</td>
               <td className={cell}>{row.school_name}</td>
               <td className={`${cell} tabular`}>{row.used_count.toLocaleString()}</td>
+              <td className={cell}>
+                <CampusStatusBadge status={row.status} />
+              </td>
             </tr>
           ))}
         </tbody>

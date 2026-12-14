@@ -21,14 +21,21 @@
       "active_partners": "Partenaires actifs",
       "target": "Objectif {{target}}",
       "progress": "{{value}} sur {{target}}, {{percent}} % de l'objectif",
-      "met": "Objectif atteint"
+      "met": "Objectif atteint",
+      "active_partners_hint": "Écoles avec un code Campus Pass en vigueur plus les offres partenaires"
     },
     "campus": {
       "title": "Utilisations du Campus Pass",
       "code": "Code",
       "school": "École",
       "used": "Utilisé",
-      "empty": "Aucun code campus pour l'instant."
+      "empty": "Aucun code campus pour l'instant.",
+      "statusLabel": "Statut",
+      "status": {
+        "active": "Actif",
+        "retired": "Retiré",
+        "expired": "Expiré"
+      }
     },
     "referrals": {
       "title": "Entonnoir de parrainage",

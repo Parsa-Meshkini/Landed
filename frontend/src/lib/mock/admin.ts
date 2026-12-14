@@ -15,9 +15,10 @@ const ACTIVE_PARTNERS_TARGET = 5
 
 /** Seeded campus codes (same codes the real seed and the core mock accept), with demo redemptions. */
 const CAMPUS_SEED: CampusPassBreakdown[] = [
-  { code: 'YORKU-K7QM-P4XD', school_name: 'York University', used_count: 128 },
-  { code: 'TMU-9RHT-B3WN', school_name: 'Toronto Metropolitan University', used_count: 64 },
-  { code: 'SENECA-5JZC-V8EK', school_name: 'Seneca Polytechnic', used_count: 31 },
+  { code: 'YORKU-K7QM-P4XD', school_name: 'York University', used_count: 128, active: true, expires_at: null, status: 'active' },
+  { code: 'TMU-9RHT-B3WN', school_name: 'Toronto Metropolitan University', used_count: 64, active: true, expires_at: null, status: 'active' },
+  { code: 'SENECA-5JZC-V8EK', school_name: 'Seneca Polytechnic', used_count: 31, active: true, expires_at: null, status: 'active' },
+  { code: 'YORK2026', school_name: 'York University', used_count: 12, active: false, expires_at: null, status: 'retired' },
 ]
 
 /** Demo partner offers (fictional, like the real seed). Used when the partners mock keeps none. */
@@ -69,9 +70,14 @@ export function computeKpis(): AdminKpis {
   // A paid Plus plan only: Campus Pass and referral-reward Plus do not count toward conversion.
   const paidPlus = users.filter((u) => u.plan.tier === 'PLUS' && u.plan.status === 'ACTIVE').length
   // The mock keeps no last-active timestamps, so nobody counts as retained past day 90.
-  const campus = [...CAMPUS_SEED].sort((a, b) => b.used_count - a.used_count || a.code.localeCompare(b.code))
+  const rank = { active: 0, expired: 1, retired: 2 } as const
+  const campus = [...CAMPUS_SEED].sort(
+    (a, b) => rank[a.status] - rank[b.status] || b.used_count - a.used_count || a.code.localeCompare(b.code),
+  )
   const partnerCount = partnerClicks().length
-  const schools = new Set(campus.map((c) => c.school_name.trim().toLowerCase()))
+  const schools = new Set(
+    campus.filter((c) => c.status === 'active').map((c) => c.school_name.trim().toLowerCase()),
+  )
 
   return {
     generated_at: new Date().toISOString(),

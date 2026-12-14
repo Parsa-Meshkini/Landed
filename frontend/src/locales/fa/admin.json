@@ -21,14 +21,21 @@
       "active_partners": "شرکای فعال",
       "target": "هدف {{target}}",
       "progress": "{{value}} از {{target}}، {{percent}}٪ از هدف",
-      "met": "هدف محقق شد"
+      "met": "هدف محقق شد",
+      "active_partners_hint": "مدارس با کد Campus Pass فعال به‌علاوه پیشنهادهای شرکا"
     },
     "campus": {
       "title": "استفاده از Campus Pass",
       "code": "کد",
       "school": "دانشگاه",
       "used": "استفاده‌شده",
-      "empty": "هنوز کد دانشگاهی وجود ندارد."
+      "empty": "هنوز کد دانشگاهی وجود ندارد.",
+      "statusLabel": "وضعیت",
+      "status": {
+        "active": "فعال",
+        "retired": "بازنشسته",
+        "expired": "منقضی"
+      }
     },
     "referrals": {
       "title": "قیف دعوت دوستان",

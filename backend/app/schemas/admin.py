@@ -18,6 +18,9 @@ class CampusPassBreakdown(BaseModel):
     code: str
     school_name: str
     used_count: int
+    active: bool
+    expires_at: datetime | None = None
+    status: Literal["active", "retired", "expired"]
 
 
 class ReferralBreakdown(BaseModel):

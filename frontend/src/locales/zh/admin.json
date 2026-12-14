@@ -21,14 +21,21 @@
       "active_partners": "活跃合作伙伴",
       "target": "目标 {{target}}",
       "progress": "{{value}} / {{target}}，达成目标的 {{percent}}%",
-      "met": "已达成目标"
+      "met": "已达成目标",
+      "active_partners_hint": "仍有有效 Campus Pass 的学校，加上合作伙伴优惠"
     },
     "campus": {
       "title": "校园通行证兑换",
       "code": "代码",
       "school": "学校",
       "used": "已使用",
-      "empty": "暂无校园代码。"
+      "empty": "暂无校园代码。",
+      "statusLabel": "状态",
+      "status": {
+        "active": "有效",
+        "retired": "已停用",
+        "expired": "已过期"
+      }
     },
     "referrals": {
       "title": "推荐漏斗",

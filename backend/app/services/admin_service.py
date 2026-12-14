@@ -12,6 +12,7 @@ KPI definitions:
 """
 
 from datetime import datetime, timedelta
+from typing import Literal
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -90,12 +91,32 @@ async def _active_partners(db: AsyncSession, now: datetime) -> int:
     return len(schools) + offers
 
 
-async def _campus_pass(db: AsyncSession) -> list[CampusPassBreakdown]:
-    codes = (await db.scalars(
-        select(CampusCode).order_by(CampusCode.used_count.desc(), CampusCode.code)
-    )).all()
-    return [CampusPassBreakdown(code=c.code, school_name=c.school_name, used_count=c.used_count)
-            for c in codes]
+def _campus_status(code: CampusCode, now: datetime) -> Literal["active", "retired", "expired"]:
+    if not code.active:
+        return "retired"
+    expires = _aware(code.expires_at)
+    if expires is not None and expires <= now:
+        return "expired"
+    return "active"
+
+
+async def _campus_pass(db: AsyncSession, now: datetime) -> list[CampusPassBreakdown]:
+    codes = (await db.scalars(select(CampusCode))).all()
+    rows = [
+        CampusPassBreakdown(
+            code=c.code,
+            school_name=c.school_name,
+            used_count=c.used_count,
+            active=c.active,
+            expires_at=_aware(c.expires_at),
+            status=_campus_status(c, now),
+        )
+        for c in codes
+    ]
+    # Active first, then by redemptions (issue #40).
+    status_rank = {"active": 0, "expired": 1, "retired": 2}
+    rows.sort(key=lambda r: (status_rank[r.status], -r.used_count, r.code))
+    return rows
 
 
 async def _referrals(db: AsyncSession) -> ReferralBreakdown:
@@ -136,7 +157,7 @@ async def compute_kpis(db: AsyncSession) -> AdminKpis:
     return AdminKpis(
         generated_at=now,
         kpis=kpis,
-        campus_pass=await _campus_pass(db),
+        campus_pass=await _campus_pass(db, now),
         referrals=await _referrals(db),
         partner_clicks=await _partner_clicks(db),
     )
