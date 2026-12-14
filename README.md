@@ -1,101 +1,171 @@
-# Landed
+<div align="center">
 
-[![CI](https://github.com/Parsa-Meshkini/Landed/actions/workflows/ci.yml/badge.svg)](https://github.com/Parsa-Meshkini/Landed/actions/workflows/ci.yml) [![E2E](https://github.com/Parsa-Meshkini/Landed/actions/workflows/e2e.yml/badge.svg)](https://github.com/Parsa-Meshkini/Landed/actions/workflows/e2e.yml) ![License: Proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)
+# Landed.
 
-> **"Land, then build credit."**  
-> The money and credit starter web application for newcomers to Canada — taking users from zero credit to credit-ready.
+**Land, then build credit.**
 
----
+Money and credit basics for newcomers to Canada, in the order you need them.
 
-## Overview
+[![CI](https://github.com/Parsa-Meshkini/Landed/actions/workflows/ci.yml/badge.svg)](https://github.com/Parsa-Meshkini/Landed/actions/workflows/ci.yml)
+[![E2E](https://github.com/Parsa-Meshkini/Landed/actions/workflows/e2e.yml/badge.svg)](https://github.com/Parsa-Meshkini/Landed/actions/workflows/e2e.yml)
+[![Live](https://img.shields.io/badge/live-landed.parsameshkini.com-0f172a)](https://landed.parsameshkini.com)
+![License: Proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)
 
-Newcomers to Canada arrive with skills and savings, but zero Canadian credit history. **Landed** combines three tools in one bank-agnostic web app from week one:
+[**Try it live**](https://landed.parsameshkini.com) · [Watch the demo](#demo) · [Run it locally](#quick-start) · [Docs](./docs/README.md)
 
-1. **First 90 Days Settlement Checklist** *(Free)* — Ordered steps across 5 milestones (Before Arrival, Week 1, Term Start, Apartment Hunt, First Tax Season).
-2. **Multilingual Short Lessons & Quizzes** *(Free)* — Bite-sized guides on Canadian credit scores, banking/TFSA/RRSP, first taxes, and renting in **6 languages** (`en`, `fa` with full RTL, `fr`, `zh`, `hi`, `es`).
-3. **Credit Builder & Landlord Credit Progress Report** *(Landed Plus — $5.99/mo, or 3 months free via Campus Pass)* — Phone bill & starter credit line payment tracker, credit readiness trajectory, and downloadable/verifiable **Landlord Credit Progress Reports** (PDF + public `/verify/:token` link).
-
-Also includes **Budget Basics**, **Referral Rewards** (*give a month, get a month*), **Vetted Partner Offers** (bank-agnostic), an **Admin KPI Dashboard**, and a **PIPEDA Privacy Center** (zero SIN storage).
+</div>
 
 ---
 
-## Tech Stack
+## Demo
 
-| Layer | Technology | Directory | Owner |
-|-------|------------|-----------|-------|
-| **Backend API** | Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, PostgreSQL, Stripe SDK, ReportLab/WeasyPrint, Pytest | `backend/` | **Kiarash Bashokian** |
-| **Frontend Web App** | React, TypeScript (strict), Vite, Tailwind CSS, shadcn/ui, React Router, TanStack Query, `react-i18next` (LTR/RTL), Recharts, Vitest | `frontend/` | **Parsa Meshkini** |
-| **Shared API Contract** | OpenAPI 3.1 (`contracts/openapi.json`) exported from FastAPI → auto-generated TS types (`openapi-typescript`) | `contracts/` | Shared (Contract-First) |
-| **E2E & CI/CD** | Playwright, GitHub Actions, Vercel (frontend) + Render/Railway (backend) + Neon/Supabase (PostgreSQL) | `e2e/`, `.github/` | Joint |
+<a href="./docs/media/landed-demo.mp4">
+  <img src="./docs/media/landed-demo.gif" alt="Landed walkthrough: sign up, onboarding, dashboard, the 90-day checklist, a lesson and quiz, the budget, switching to Farsi, and pricing" width="100%">
+</a>
+
+<p align="center"><sub>Sign up, onboarding, dashboard, checklist, a lesson and quiz, budget, Farsi (right to left) and pricing.
+Shown at 2x speed; <a href="./docs/media/landed-demo.mp4">watch the full-quality video (1 min)</a>.</sub></p>
 
 ---
 
-## Repository Layout
+## Why Landed
+
+Newcomers arrive with skills and savings but **no Canadian credit history**, and the first months decide a lot:
+which bank account, which phone plan, how to rent without a credit score. Landed puts the right steps in order
+and helps build a record landlords can trust, from week one and without tying you to a bank.
+
+## What it does
+
+| | Feature | Plan |
+|---|---|---|
+| ✅ | **First 90 Days checklist.** Ordered steps across five milestones (before arrival, week one, term start, apartment hunt, first tax season), each with why it comes when it does | Free |
+| 📚 | **Short lessons with quizzes.** Credit scores, banking, TFSA/RRSP, first taxes and renting, each a few minutes with a 3-question check | Free |
+| 💸 | **Budget basics.** Income and expenses by month, where your money goes, and a savings runway | Free |
+| 📈 | **Credit builder.** Track phone bill and starter credit line payments, on-time streaks and a credit readiness stage | Plus |
+| 🏠 | **Landlord Credit Progress Report.** A PDF with a public verification link (`/verify/:token`) that landlords can check | Plus |
+| 🎓 | **Campus Pass.** One code for a school or settlement organization; every member gets 90 days of Plus | Organizations |
+
+Also included: referral rewards (give a month, get a month), vetted bank-agnostic partner offers, an admin KPI
+dashboard and a privacy center. Landed **never asks for or stores your SIN**, and nothing is reported to credit
+bureaus yet; the credit tools track your progress.
+
+**Six languages**, switchable anywhere: English, فارسی (full right-to-left layout), Français, 简体中文, हिन्दी and Español.
+Prices, dates and numbers follow each language's own format.
+
+### Pricing
+
+| Landed Free | Landed Plus | Campus Pass |
+|---|---|---|
+| **CA$0** forever | **CA$5.99** per month, cancel anytime | **CA$100** per month for a whole organization |
+
+---
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | React 19, TypeScript (strict), Vite 8, Tailwind CSS 4, shadcn/ui, React Router, TanStack Query, react-i18next (LTR + RTL), Recharts, Vitest |
+| **Backend** | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 (async), Alembic, PostgreSQL, Redis, Stripe, ReportLab, pytest |
+| **Contract** | OpenAPI 3.1 exported from FastAPI ([`contracts/openapi.json`](./contracts/openapi.json)) and turned into TypeScript types, so the two sides can't drift |
+| **Infra** | Docker Compose, Caddy (HTTPS and a single origin for the app and `/api`), GitHub Actions for CI, end-to-end tests and deploys |
 
 ```text
-Landed/
-├── backend/          # FastAPI (Python) API, SQLAlchemy models, Alembic migrations, services & pytest
-├── frontend/         # React + TypeScript + Vite SPA, Tailwind UI, i18n (6 locales + RTL) & vitest
-├── contracts/        # Exported OpenAPI spec (openapi.json) for zero-drift backend↔frontend typing
-├── e2e/              # Joint Playwright end-to-end browser tests
-└── docs/             # Full product spec, architecture, multi-agent protocol & live task boards
+Browser ──► Caddy ──┬──► /api/*  FastAPI ──► PostgreSQL
+                    │                └────► Redis (rate limits, token revocation)
+                    └──► /       React app (Vite)
 ```
+
+One public origin serves both the app and the API, so the refresh-token cookie stays `SameSite=Lax` without cross-site CORS.
 
 ---
 
-## Quick Start (Local Development)
+## Quick start
 
-### 1. Backend (`backend/` — FastAPI)
+### With Docker (recommended)
+
 ```bash
+git clone https://github.com/Parsa-Meshkini/Landed.git && cd Landed
+cp .env.example .env
+docker compose up --build
+```
+
+Open **http://localhost:8088**. The stack runs Postgres, Redis, migrations and seed data, the API and the app behind Caddy.
+Add `--profile stripe` to forward Stripe test webhooks to the API (needs the `STRIPE_*` values in `.env`),
+and run the backend tests inside the stack with `docker compose exec api pytest -q`.
+
+### Without Docker
+
+<details>
+<summary>Backend and frontend separately</summary>
+
+```bash
+# Backend (FastAPI)
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env             # Set DATABASE_URL, JWT_SECRET, STRIPE_SECRET_KEY
+cp .env.example .env              # set DATABASE_URL, JWT_SECRET, STRIPE_SECRET_KEY
 alembic upgrade head
 python -m app.db.seed
 uvicorn app.main:app --reload --port 8000
 ```
-- Interactive Swagger docs: `http://localhost:8000/docs`
-- Health check: `http://localhost:8000/api/v1/health`
 
-### 2. Frontend (`frontend/` — React + TypeScript + Vite)
+API docs at `http://localhost:8000/docs`, health check at `http://localhost:8000/api/v1/health`.
+
 ```bash
+# Frontend (React + Vite)
 cd frontend
 npm install
-cp .env.example .env.local       # Set VITE_API_BASE_URL=http://localhost:8000/api/v1
-npm run dev
+cp .env.example .env.local        # VITE_API_BASE_URL=http://localhost:8000/api/v1
+npm run dev                       # http://localhost:5173
 ```
-- Local web app: `http://localhost:5173`
 
-### 3. Regenerate TypeScript Types from FastAPI OpenAPI Contract
+Regenerate the TypeScript API types after changing the backend:
+
 ```bash
-# Export OpenAPI spec from backend
 cd backend && python -m app.scripts.export_openapi
-
-# Generate typed frontend client definitions
 cd ../frontend && npm run gen:api-types
 ```
 
----
+</details>
 
-## Documentation & Multi-Agent Collaboration
+### Tests
 
-This project is developed in parallel by **Kiarash** and **Parsa**, each working with AI coding agents and sub-agents. Read [`docs/README.md`](./docs/README.md) first:
+```bash
+cd backend && pytest              # API, services and migrations
+cd frontend && npm test           # components, pages and i18n
+```
 
-- [`docs/01-PRODUCT-SPEC.md`](./docs/01-PRODUCT-SPEC.md) — Full product requirements from the Group 9 Marketing Plan
-- [`docs/02-ARCHITECTURE.md`](./docs/02-ARCHITECTURE.md) — FastAPI + Vite/React architecture, DB schema & API endpoints
-- [`docs/03-AGENT-PROTOCOL.md`](./docs/03-AGENT-PROTOCOL.md) — Conflict-free multi-agent rules & git workflow
-- [`docs/04-STAGES-AND-TASKS.md`](./docs/04-STAGES-AND-TASKS.md) — Stage 0 → Stage 6 task breakdown
-- [`docs/05-TASK-BOARD.md`](./docs/05-TASK-BOARD.md) — Master Stage Gate tracker
-- [`docs/status/kiarash.md`](./docs/status/kiarash.md) — Kiarash's live backend task board
-- [`docs/status/parsa.md`](./docs/status/parsa.md) — Parsa's live frontend task board
-- [`docs/06-TESTING-AND-DEPLOYMENT.md`](./docs/06-TESTING-AND-DEPLOYMENT.md) — Testing strategy, QA & deployment playbook
+Every pull request runs lint, type checks, both test suites, an OpenAPI contract check and a full-stack Docker
+run with the API journey tests in `backend/tests/e2e/`. A browser Playwright suite (`e2e/`) isn't in the repo yet;
+the workflow skips that step until it exists.
 
 ---
 
-## Contributing, Security & License
+## Deployment
 
-- Contributions: see [`CONTRIBUTING.md`](./CONTRIBUTING.md) and the [Code of Conduct](./CODE_OF_CONDUCT.md).
-- Security issues: report privately per [`SECURITY.md`](./SECURITY.md).
+Merging to `main` deploys to [landed.parsameshkini.com](https://landed.parsameshkini.com). Production runs the same
+Docker Compose stack with Caddy handling HTTPS; a Render Blueprint ([`render.yaml`](./render.yaml)) is included as
+an alternative. Required settings and the deploy steps are in [`deploy/README.md`](./deploy/README.md).
+In production the API refuses to start with the default secrets.
+
+---
+
+## Documentation
+
+| | |
+|---|---|
+| [Product spec](./docs/01-PRODUCT-SPEC.md) | Requirements from the Group 9 marketing plan |
+| [Architecture](./docs/02-ARCHITECTURE.md) | System design, database schema and API endpoints |
+| [Agent protocol](./docs/03-AGENT-PROTOCOL.md) | How the team and its AI coding agents work in parallel without conflicts |
+| [Stages and tasks](./docs/04-STAGES-AND-TASKS.md) · [Task board](./docs/05-TASK-BOARD.md) | Roadmap and stage gates |
+| [Testing and deployment](./docs/06-TESTING-AND-DEPLOYMENT.md) | Test strategy, QA and release playbook |
+
+## Team
+
+Built by **Kiarash Bashokian** (backend) and **Parsa Meshkini** (frontend) as a Group 9 project for ENTR 3400.
+
+## Contributing, security and license
+
+- Contributions: [`CONTRIBUTING.md`](./CONTRIBUTING.md) and the [Code of Conduct](./CODE_OF_CONDUCT.md)
+- Security issues: report privately as described in [`SECURITY.md`](./SECURITY.md)
 - License: proprietary, all rights reserved. See [`LICENSE`](./LICENSE).
