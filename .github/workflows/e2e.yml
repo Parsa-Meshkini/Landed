@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   stack:
-    name: Full stack (docker compose) · API journeys · Playwright
+    name: Full stack (docker compose) · API journeys
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:

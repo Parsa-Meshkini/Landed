@@ -26,7 +26,7 @@ Also includes **Budget Basics**, **Referral Rewards** (*give a month, get a mont
 | **Backend API** | Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, PostgreSQL, Stripe SDK, ReportLab/WeasyPrint, Pytest | `backend/` | **Kiarash Bashokian** |
 | **Frontend Web App** | React, TypeScript (strict), Vite, Tailwind CSS, shadcn/ui, React Router, TanStack Query, `react-i18next` (LTR/RTL), Recharts, Vitest | `frontend/` | **Parsa Meshkini** |
 | **Shared API Contract** | OpenAPI 3.1 (`contracts/openapi.json`) exported from FastAPI → auto-generated TS types (`openapi-typescript`) | `contracts/` | Shared (Contract-First) |
-| **E2E & CI/CD** | Playwright, GitHub Actions, Vercel (frontend) + Render/Railway (backend) + Neon/Supabase (PostgreSQL) | `e2e/`, `.github/` | Joint |
+| **CI / Deploy** | GitHub Actions; production is **Docker Compose + Caddy** on a host (see [`deploy/README.md`](./deploy/README.md)). `render.yaml` remains an optional Render blueprint. | `.github/`, `deploy/` | Joint |
 
 ---
 
@@ -37,13 +37,37 @@ Landed/
 ├── backend/          # FastAPI (Python) API, SQLAlchemy models, Alembic migrations, services & pytest
 ├── frontend/         # React + TypeScript + Vite SPA, Tailwind UI, i18n (6 locales + RTL) & vitest
 ├── contracts/        # Exported OpenAPI spec (openapi.json) for zero-drift backend↔frontend typing
-├── e2e/              # Joint Playwright end-to-end browser tests
+├── deploy/           # Production Docker / Caddy / server deploy notes
 └── docs/             # Full product spec, architecture, multi-agent protocol & live task boards
 ```
 
+API journey tests live under `backend/tests/e2e/` (run in the E2E workflow against docker compose). A browser Playwright suite under `e2e/` is not in the repo yet; the workflow skips that step until `e2e/package.json` exists.
+
 ---
 
-## Quick Start (Local Development)
+## Quick start (Docker)
+
+This is the usual local stack (same path CI uses for API journeys):
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Open **http://localhost:8088** (Caddy proxies `/` → frontend and `/api` → API).
+
+Useful follow-ups:
+
+```bash
+docker compose exec api pytest -q          # backend suite inside the api container
+docker compose --profile stripe up         # optional Stripe CLI webhooks (needs STRIPE_* in .env)
+```
+
+See `docker-compose.yml` for services (db, redis, migrate, api, frontend, proxy) and [`deploy/README.md`](./deploy/README.md) for production.
+
+---
+
+## Without Docker
 
 ### 1. Backend (`backend/` — FastAPI)
 ```bash
