@@ -38,6 +38,7 @@ function checklist(doneSlugs: string[] = []): ChecklistResponse {
     total: 2,
     completed: doneSlugs.length,
     overall_percent: 50,
+    focus_milestone: 'WEEK_1',
     milestones: [{ milestone: 'WEEK_1', items: [mk('apply-for-sin', 1), mk('open-chequing', 2)], completed: doneSlugs.length, total: 2, percent: 50 }],
   }
 }

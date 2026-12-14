@@ -8,10 +8,17 @@ export function useChecklist() {
   return useQuery({ queryKey: checklistKey, queryFn: () => api.get<ChecklistResponse>('/checklist') })
 }
 
-/** First incomplete item in milestone then sort order, or null when everything is done. */
+/** First incomplete item from `focus_milestone` onward (issue #61), or null when done. */
 export function nextIncompleteItem(data: ChecklistResponse | undefined): ChecklistItem | null {
   if (!data) return null
-  for (const milestone of data.milestones) {
+  const focusIndex = data.milestones.findIndex((g) => g.milestone === data.focus_milestone)
+  const start = focusIndex >= 0 ? focusIndex : 0
+  for (const milestone of data.milestones.slice(start)) {
+    const found = [...milestone.items].sort((a, b) => a.sort_order - b.sort_order).find((i) => !i.completed)
+    if (found) return found
+  }
+  // Everything from focus onward is done: fall back to any earlier leftover.
+  for (const milestone of data.milestones.slice(0, start)) {
     const found = [...milestone.items].sort((a, b) => a.sort_order - b.sort_order).find((i) => !i.completed)
     if (found) return found
   }

@@ -883,6 +883,7 @@ export interface components {
             overall_percent: number;
             /** Milestones */
             milestones: components["schemas"]["MilestoneGroup"][];
+            focus_milestone: components["schemas"]["Milestone"];
         };
         /** CheckoutResponse */
         CheckoutResponse: {

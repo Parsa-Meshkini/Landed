@@ -35,6 +35,9 @@ class ChecklistResponse(BaseModel):
     completed: int
     overall_percent: int = Field(ge=0, le=100)
     milestones: list[MilestoneGroup]
+    # First milestone that matches the user's arrival_stage (issue #61). Clients use this
+    # for "Next up" and the default open section so pre-arrival work is not pushed first.
+    focus_milestone: Milestone
 
 
 class ChecklistItemUpdate(BaseModel):

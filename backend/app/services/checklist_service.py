@@ -10,7 +10,7 @@ from app.core.errors import AppError
 from app.db.base import utcnow
 from app.models import User
 from app.models.content import ChecklistItem, UserChecklistProgress
-from app.models.enums import Milestone
+from app.models.enums import ArrivalStage, Milestone
 from app.schemas.checklist import (
     ChecklistItemOut,
     ChecklistItemUpdate,
@@ -18,12 +18,28 @@ from app.schemas.checklist import (
     MilestoneGroup,
 )
 
+# Onboarding arrival_stage → first checklist milestone that still matters (issue #61).
+_ARRIVAL_FOCUS: dict[ArrivalStage, Milestone] = {
+    ArrivalStage.BEFORE_ARRIVAL: Milestone.PRE_ARRIVAL,
+    ArrivalStage.WEEK_1: Milestone.WEEK_1,
+    ArrivalStage.MONTH_1_3: Milestone.TERM_START,
+    ArrivalStage.MONTH_3_12: Milestone.APARTMENT_HUNT,
+    ArrivalStage.YEAR_1_PLUS: Milestone.FIRST_TAX,
+}
+
 
 def percent(done: int, total: int) -> int:
     """Integer percentage rounded half-up, clamped to 0..100 (0 when there is nothing to do)."""
     if total <= 0:
         return 0
     return max(0, min(100, (done * 200 + total) // (2 * total)))
+
+
+def focus_milestone_for(user: User) -> Milestone:
+    """Milestone the checklist and dashboard should open on for this arrival stage."""
+    if user.arrival_stage is None:
+        return Milestone.PRE_ARRIVAL
+    return _ARRIVAL_FOCUS.get(user.arrival_stage, Milestone.PRE_ARRIVAL)
 
 
 def is_visible(item: ChecklistItem, user: User) -> bool:
@@ -69,7 +85,11 @@ async def get_checklist(db: AsyncSession, user: User) -> ChecklistResponse:
         total += len(group_items)
         done += g_done
     return ChecklistResponse(
-        total=total, completed=done, overall_percent=percent(done, total), milestones=groups
+        total=total,
+        completed=done,
+        overall_percent=percent(done, total),
+        milestones=groups,
+        focus_milestone=focus_milestone_for(user),
     )
 
 
