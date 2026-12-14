@@ -126,7 +126,8 @@ async def test_kpi_math(client: AsyncClient, make_user: MakeUser, db: AsyncSessi
     assert [c["code"] for c in data["campus_pass"]] == [
         "YORKU-K7QM-P4XD", "TMU-9RHT-B3WN", "YORKGRAD", "EXP2025", "OLD2020"]
     by_code = {c["code"]: c for c in data["campus_pass"]}
-    assert by_code["YORKU-K7QM-P4XD"]["status"] == "active" and by_code["YORKU-K7QM-P4XD"]["active"] is True
+    york = by_code["YORKU-K7QM-P4XD"]
+    assert york["status"] == "active" and york["active"] is True
     assert by_code["EXP2025"]["status"] == "expired" and by_code["EXP2025"]["active"] is True
     assert by_code["OLD2020"] == {
         "code": "OLD2020", "school_name": "Old College", "used_count": 9,
