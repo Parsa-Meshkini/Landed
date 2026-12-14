@@ -85,11 +85,13 @@ One public origin serves both the app and the API, so the refresh-token cookie s
 
 ```bash
 git clone https://github.com/Parsa-Meshkini/Landed.git && cd Landed
+cp .env.example .env
 docker compose up --build
 ```
 
 Open **http://localhost:8088**. The stack runs Postgres, Redis, migrations and seed data, the API and the app behind Caddy.
-Add `--profile stripe` to forward Stripe test webhooks to the API.
+Add `--profile stripe` to forward Stripe test webhooks to the API (needs the `STRIPE_*` values in `.env`),
+and run the backend tests inside the stack with `docker compose exec api pytest -q`.
 
 ### Without Docker
 
@@ -134,7 +136,8 @@ cd frontend && npm test           # components, pages and i18n
 ```
 
 Every pull request runs lint, type checks, both test suites, an OpenAPI contract check and a full-stack Docker
-run with API journeys and Playwright.
+run with the API journey tests in `backend/tests/e2e/`. A browser Playwright suite (`e2e/`) isn't in the repo yet;
+the workflow skips that step until it exists.
 
 ---
 
