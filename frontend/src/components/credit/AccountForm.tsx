@@ -118,7 +118,11 @@ export function AccountForm({ type, account, pending, error, onSubmit, onCancel 
           )}
           {!phone ? (
             <p id={`${id}-amount-help`} className="text-xs text-muted-foreground">
-              {t('creditPage.accounts.form.securedHelp')}
+              {t('creditPage.accounts.form.securedHelp', {
+                min: SECURED_STEPS[0],
+                max: SECURED_STEPS.at(-1),
+                step: SECURED_STEPS[1] - SECURED_STEPS[0],
+              })}
             </p>
           ) : null}
           {fieldError === 'amount' ? (

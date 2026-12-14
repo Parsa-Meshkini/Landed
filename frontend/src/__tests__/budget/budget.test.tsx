@@ -111,6 +111,14 @@ describe('BudgetPage', () => {
     expect(screen.getByText(/two decimals/)).toBeInTheDocument()
   })
 
+  it('states the upper limit in Canadian dollars (#66)', async () => {
+    const user = userEvent.setup()
+    await open()
+    await user.type(screen.getByLabelText('Amount (CAD)'), '2000000')
+    await user.click(screen.getByRole('button', { name: 'Add entry' }))
+    expect(screen.getByText('The amount can be at most CA$1,000,000.')).toBeInTheDocument()
+  })
+
   it('removes an entry with undo', async () => {
     await api.post('/budget', { month: '2025-07', category: 'PHONE', entry_type: 'EXPENSE', amount_cents: 5000, label: 'Fido' })
     const user = userEvent.setup()

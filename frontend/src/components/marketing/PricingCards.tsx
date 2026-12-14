@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { PLAN_PRICE_CENTS } from '@/lib/prices'
 import { cn } from '@/lib/utils'
 
 const plans = [
@@ -34,7 +35,7 @@ export function PricingCards() {
               )}
             </div>
             <p className="mt-6 font-display text-5xl font-bold">
-              <span dir="ltr">{t(`marketing.pricing.${plan.id}.price`)}</span>
+              <span dir="ltr">{t(`marketing.pricing.${plan.id}.price`, { price: PLAN_PRICE_CENTS[plan.id] })}</span>
             </p>
             <p className="mt-1 text-sm text-muted-foreground">{t(`marketing.pricing.${plan.id}.period`)}</p>
             <p className="mt-4">{t(`marketing.pricing.${plan.id}.blurb`)}</p>

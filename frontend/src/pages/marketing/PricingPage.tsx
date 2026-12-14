@@ -8,7 +8,7 @@ export function PricingPage() {
   const { t } = useTranslation()
   usePageMeta({
     title: 'Pricing | Landed',
-    description: 'Landed is free to start. Plus is $5.99 a month for credit building, and Campus Pass covers a whole school or settlement organization.',
+    description: 'Landed is free to start. Plus is CA$5.99 a month for credit building, and Campus Pass covers a whole school or settlement organization.',
     path: '/pricing',
   })
   return (

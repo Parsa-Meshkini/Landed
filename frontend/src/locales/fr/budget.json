@@ -50,7 +50,7 @@
         "amountRequired": "Saisissez un montant.",
         "amountInvalid": "Utilisez uniquement des chiffres, avec au plus deux décimales, comme 120.50.",
         "amountPositive": "Le montant doit être supérieur à zéro.",
-        "amountMax": "Le montant ne peut pas dépasser 1 000 000 $.",
+        "amountMax": "Le montant ne peut pas dépasser {{max, cad}}.",
         "invalidCombo": "Cette catégorie ne correspond pas au type. Un revenu ne peut être que Revenus ou Épargne.",
         "generic": "Impossible d'ajouter cette opération. Réessayez."
       }

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { PLAN_PRICE_CENTS } from '@/lib/prices'
 
 const rows = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'] as const
 
@@ -41,7 +42,7 @@ export function ComparisonTable() {
                   <th scope="row" className="p-4 text-start font-medium">
                     {t(`marketing.compare.${row}.label`)}
                   </th>
-                  <td className="bg-muted p-4 font-semibold">{t(`marketing.compare.${row}.landed`)}</td>
+                  <td className="bg-muted p-4 font-semibold">{t(`marketing.compare.${row}.landed`, { price: PLAN_PRICE_CENTS.plus })}</td>
                   <td className="p-4 text-muted-foreground">{t(`marketing.compare.${row}.banks`)}</td>
                   <td className="p-4 text-muted-foreground">{t(`marketing.compare.${row}.apps`)}</td>
                 </tr>

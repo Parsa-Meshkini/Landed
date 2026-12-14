@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { PLAN_PRICE_CENTS } from '@/lib/prices'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { SubscriptionTier } from '@/types/models'
@@ -15,9 +16,9 @@ interface PlanCardsProps {
 }
 
 const PLANS = [
-  { id: 'free', tier: 'FREE', cents: 0, features: ['f1', 'f2', 'f3'] },
-  { id: 'plus', tier: 'PLUS', cents: 599, features: ['f1', 'f2', 'f3'] },
-  { id: 'campus', tier: 'CAMPUS_PASS', cents: 10000, features: ['f1', 'f2', 'f3'] },
+  { id: 'free', tier: 'FREE', cents: PLAN_PRICE_CENTS.free, features: ['f1', 'f2', 'f3'] },
+  { id: 'plus', tier: 'PLUS', cents: PLAN_PRICE_CENTS.plus, features: ['f1', 'f2', 'f3'] },
+  { id: 'campus', tier: 'CAMPUS_PASS', cents: PLAN_PRICE_CENTS.campus, features: ['f1', 'f2', 'f3'] },
 ] as const
 
 export function PlanCards({ current, canUpgrade, upgrading, onUpgrade, onRedeem }: PlanCardsProps) {

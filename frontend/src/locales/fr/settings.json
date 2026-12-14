@@ -42,7 +42,7 @@
         },
         "plus": {
           "name": "Landed Plus",
-          "period": "par mois, en CAD. Annulable à tout moment.",
+          "period": "par mois. Annulable à tout moment.",
           "f1": "Suivi de création de crédit",
           "f2": "Suivi de la facture de téléphone",
           "f3": "Rapport de progression du crédit pour propriétaires"

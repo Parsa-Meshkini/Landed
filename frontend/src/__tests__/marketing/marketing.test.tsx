@@ -32,16 +32,17 @@ describe('LandingPage', () => {
     expect(screen.getByText('First 90 Days Checklist')).toBeInTheDocument()
     const table = screen.getByRole('table')
     expect(within(table).getAllByRole('row')).toHaveLength(7)
+    expect(within(table).getByText('Free, or CA$5.99/mo for Plus')).toBeInTheDocument()
     expect(screen.getByText(/Group 9 \(ENTR 3400\)/)).toBeInTheDocument()
     expect(screen.getByText(/never store your SIN\. Landed follows PIPEDA/)).toBeInTheDocument()
   })
 })
 
 describe('PricingPage', () => {
-  it('renders three plans with Plus at $5.99', () => {
+  it('renders three plans with Plus at CA$5.99', () => {
     renderAt(<PricingPage />)
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
-    expect(screen.getByText('$5.99')).toBeInTheDocument()
+    expect(screen.getByText('CA$5.99')).toBeInTheDocument()
     expect(screen.getByText('Landed Plus')).toBeInTheDocument()
     expect(screen.getByText('Campus Pass')).toBeInTheDocument()
   })
@@ -55,6 +56,21 @@ describe('PricingPage', () => {
     expect(card).not.toHaveTextContent(/YORK2026/)
     expect(screen.getByRole('link', { name: /organization code/i })).toHaveAttribute('href', '/signup')
     expect(screen.getByRole('link', { name: /get plus/i })).toHaveAttribute('href', '/signup')
+  })
+
+  it('writes every plan price in Canadian dollars the same way (#66)', () => {
+    renderAt(<PricingPage />)
+    const prices = screen.getAllByRole('listitem').filter((li) => li.querySelector('h2'))
+      .map((li) => li.querySelector('.font-display')!.textContent)
+    expect(prices).toEqual(['CA$0', 'CA$5.99', 'CA$100'])
+  })
+
+  it('formats prices for the active language (#66)', async () => {
+    renderAt(<PricingPage />)
+    await act(() => i18n.changeLanguage('fr'))
+    const plus = screen.getByText('Landed Plus').closest('li')!
+    expect(plus.textContent?.replace(/\s/g, ' ')).toContain('5,99 $CA')
+    expect(plus).not.toHaveTextContent(/CAD/)
   })
 
   it('states the simulated reporting caveat in the FAQ', () => {
