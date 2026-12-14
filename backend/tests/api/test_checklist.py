@@ -39,6 +39,7 @@ async def test_checklist_groups_and_order(
     assert r.status_code == 200, r.text
     data = r.json()
     assert [g["milestone"] for g in data["milestones"]] == MILESTONES
+    assert data["focus_milestone"] == "PRE_ARRIVAL"
     for g in data["milestones"]:
         orders = [i["sort_order"] for i in g["items"]]
         assert orders == sorted(orders) and g["total"] == len(g["items"]) > 0
@@ -48,6 +49,24 @@ async def test_checklist_groups_and_order(
     assert data["overall_percent"] == 0
     week1 = [i["slug"] for i in _group(data, "WEEK_1")["items"]]
     assert week1[:2] == ["apply-for-sin", "open-chequing-account"]
+
+
+async def test_focus_milestone_follows_arrival_stage(
+    client: AsyncClient, make_user: MakeUser, seeded
+) -> None:
+    """Someone already here should not be pointed at Before Arrival (issue #61)."""
+    cases = [
+        (None, "PRE_ARRIVAL"),
+        ("before_arrival", "PRE_ARRIVAL"),
+        ("week_1", "WEEK_1"),
+        ("month_1_3", "TERM_START"),
+        ("month_3_12", "APARTMENT_HUNT"),
+        ("year_1_plus", "FIRST_TAX"),
+    ]
+    for arrival, focus in cases:
+        u = await make_user(**({"arrival_stage": arrival} if arrival else {}))
+        data = (await client.get("/api/v1/checklist", headers=u.headers)).json()
+        assert data["focus_milestone"] == focus, arrival
 
 
 async def test_personalized_by_status(client: AsyncClient, make_user: MakeUser, seeded) -> None:

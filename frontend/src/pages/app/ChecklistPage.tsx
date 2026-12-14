@@ -12,13 +12,15 @@ import { Button } from '@/components/ui/button'
 import { useChecklist, useToggleChecklistItem } from '@/hooks/useChecklist'
 import type { ChecklistResponse } from '@/types/models'
 
-/** `?milestone=` wins when valid; absent means the first milestone that still has open items. */
+/** `?milestone=` wins when valid; else open at `focus_milestone`, then the first open from there. */
 function resolveSelected(data: ChecklistResponse, param: string | null, desktop: boolean): string {
   const valid = data.milestones.some((g) => g.milestone === param)
   if (param !== null && valid) return param
   if (param === '' && !desktop) return ''
-  const firstOpen = data.milestones.find((g) => g.completed < g.total)
-  return (firstOpen ?? data.milestones[0])?.milestone ?? ''
+  const focusIndex = data.milestones.findIndex((g) => g.milestone === data.focus_milestone)
+  const fromFocus = focusIndex >= 0 ? data.milestones.slice(focusIndex) : data.milestones
+  const firstOpen = fromFocus.find((g) => g.completed < g.total)
+  return (firstOpen ?? data.milestones[focusIndex] ?? data.milestones[0])?.milestone ?? ''
 }
 
 export function ChecklistPage() {
