@@ -2581,6 +2581,9 @@
             },
             "type": "array",
             "title": "Milestones"
+          },
+          "focus_milestone": {
+            "$ref": "#/components/schemas/Milestone"
           }
         },
         "type": "object",
@@ -2588,7 +2591,8 @@
           "total",
           "completed",
           "overall_percent",
-          "milestones"
+          "milestones",
+          "focus_milestone"
         ],
         "title": "ChecklistResponse"
       },

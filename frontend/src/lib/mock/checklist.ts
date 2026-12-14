@@ -5,6 +5,7 @@
  * Content keys come from `locales/en/content.json` (`checklist.<slug>.title|desc|why`).
  */
 import type {
+  ArrivalStage,
   ChecklistItemOut,
   ChecklistItemUpdate,
   ChecklistResponse,
@@ -13,6 +14,19 @@ import type {
   User,
 } from '@/types/models'
 import { currentUser, fail, featureState, saveDb, type MockRoute } from './db'
+
+/** Same mapping as backend `focus_milestone_for` (issue #61). */
+const ARRIVAL_FOCUS: Record<ArrivalStage, Milestone> = {
+  before_arrival: 'PRE_ARRIVAL',
+  week_1: 'WEEK_1',
+  month_1_3: 'TERM_START',
+  month_3_12: 'APARTMENT_HUNT',
+  year_1_plus: 'FIRST_TAX',
+}
+
+function focusMilestoneFor(user: User): Milestone {
+  return user.arrival_stage ? ARRIVAL_FOCUS[user.arrival_stage] : 'PRE_ARRIVAL'
+}
 
 type Status = NonNullable<User['newcomer_status']>
 type SeedRow = [
@@ -104,7 +118,13 @@ function buildChecklist(user: User): ChecklistResponse {
     completed += groupDone
     return { milestone, items, completed: groupDone, total: items.length, percent: percent(groupDone, items.length) }
   })
-  return { total, completed, overall_percent: percent(completed, total), milestones }
+  return {
+    total,
+    completed,
+    overall_percent: percent(completed, total),
+    milestones,
+    focus_milestone: focusMilestoneFor(user),
+  }
 }
 
 export const routes: MockRoute[] = [
