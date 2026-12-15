@@ -67,11 +67,11 @@ or run the workflow manually, or `git checkout <sha>` and re-run the compose com
 | Variable | Required | Notes |
 |---|---|---|
 | `APP_ENV` | yes | `production` turns on HSTS, Secure cookies and JSON logs, disables `/docs`, and refuses insecure defaults |
-| `DATABASE_URL` | yes | any Postgres URL form; normalized to asyncpg |
+| `DATABASE_URL` | yes | any Postgres URL form; normalized to asyncpg. The example passwords (`landed`, `postgres`, `password`) are refused in production |
 | `REDIS_URL` | yes | rate limits and refresh-token revocation must be shared across workers |
-| `JWT_SECRET` | yes | 32+ characters (`openssl rand -base64 48`); the app refuses to start otherwise |
+| `JWT_SECRET` | yes | 32+ random characters (`openssl rand -base64 48`). The app refuses to start with a shorter one or a placeholder such as the `.env.example` value (anything containing `change-me`, `dev-only`, `insecure`, `example`, ...) |
 | `FRONTEND_URL`, `CORS_ORIGINS` | yes | `https://<your-domain>`; used for Stripe redirects, verify links and referral links |
-| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | yes | the demo admin; the password is never overwritten on re-seed |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | yes | the demo admin; the password is never overwritten on re-seed, and a placeholder like `change-me-admin` is refused |
 | `STRIPE_SECRET_KEY`, `STRIPE_PLUS_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | for billing | without them, billing endpoints return 503 `BILLING_NOT_CONFIGURED` |
 | `WEB_CONCURRENCY` | no | uvicorn workers (default 2) |
 | `LOG_LEVEL`, `LOG_FORMAT` | no | `INFO`; `json` by default outside dev/test |
