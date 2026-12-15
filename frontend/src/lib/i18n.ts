@@ -68,21 +68,6 @@ void i18n
     },
   })
 
-/**
- * `{{price, cad}}` in a translation: integer cents as Canadian dollars in the active language
- * (CA$5.99, 5,99 $CA, ۵٫۹۹ $CA), without ".00" on whole amounts. Keeps every price on a page
- * written the same way as the amounts the app formats itself.
- */
-export function formatCadPrice(cents: number, locale: string): string {
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: 'CAD',
-    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
-  }).format(cents / 100)
-}
-
-i18n.services.formatter?.add('cad', (value: number, lng) => formatCadPrice(value, lng ?? 'en'))
-
 i18n.on('languageChanged', syncDocumentDirection)
 syncDocumentDirection(i18n.resolvedLanguage ?? 'en')
 
