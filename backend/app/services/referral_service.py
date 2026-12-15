@@ -1,8 +1,10 @@
 """Referral program ("Give a month, get a month").
 
 - Register / onboarding: `attach_referral` links referee → referrer, Referral is PENDING.
-- D3: when the referee becomes a paying Plus user or redeems Campus Pass, `qualify_referral`
-  marks it QUALIFIED and rewards both users 1 month of Plus (status REWARDED).
+- When the referee becomes a **paying** Stripe Plus subscriber, `qualify_referral` marks it
+  QUALIFIED and rewards both users 1 month of Plus (status REWARDED).
+- Campus Pass redemption does **not** qualify a referral (#58): shared orientation codes
+  must not mint unlimited free months for the referrer.
 """
 
 from sqlalchemy import func, select

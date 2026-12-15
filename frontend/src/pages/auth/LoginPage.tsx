@@ -1,6 +1,6 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { AuthRedirect } from '@/components/auth/AuthRedirect'
 import { ErrorSummary } from '@/components/auth/ErrorSummary'
@@ -17,12 +17,23 @@ type Errors = Partial<Record<'email' | 'password', string>>
 export function LoginPage() {
   const { t } = useTranslation()
   const { login } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [accountDeleted] = useState(() =>
+    Boolean((location.state as { accountDeleted?: boolean } | null)?.accountDeleted),
+  )
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
+
+  // Drop the one-shot nav state so a refresh does not keep the banner (#90).
+  useEffect(() => {
+    if (!accountDeleted) return
+    navigate(location.pathname, { replace: true, state: null })
+  }, [accountDeleted, location.pathname, navigate])
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -56,6 +67,15 @@ export function LoginPage() {
       <AuthRedirect allowFrom />
       <h1 className="text-3xl font-semibold">{t('auth.login.title')}</h1>
       <p className="mt-2 text-muted-foreground">{t('auth.login.subtitle')}</p>
+      {accountDeleted ? (
+        <p
+          role="status"
+          className="mt-6 rounded-md border bg-card px-4 py-3 text-sm"
+          data-testid="account-deleted-banner"
+        >
+          {t('privacyPage.delete.notice')}
+        </p>
+      ) : null}
       <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-8 space-y-5">
         <ErrorSummary messages={[...Object.values(errors), ...(formError ? [formError] : [])]} />
         <TextField

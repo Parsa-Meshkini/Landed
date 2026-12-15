@@ -74,7 +74,7 @@
 ### 2026-12-05 — Deploy readiness (branch `kiarash/k-6.2-deploy-readiness`)
 - **Demo / presentation:** run `docker compose up --build` at the repo root and open http://localhost:8080 (local or lab machine). Demo admin: `admin@example.com` / `change-me-admin`. Campus code: `YORK2026`.
 - **Production builds:** `deploy/web.Dockerfile` runs `npm ci && npm run build` in `frontend/`, with `VITE_API_BASE_URL=/api/v1`. Keep `package-lock.json` committed and `npm run build` green.
-- **Content-Security-Policy:** the production Caddy sends it in report-only mode: `script-src 'self'`, `connect-src 'self'`, fonts and images self/data. Avoid inline scripts and third-party script CDNs so we can switch it to enforcing later.
+- **Content-Security-Policy:** production Caddy enforces CSP (#69) with Maps/Places Google hosts allowed; Umami is same-origin (`/u`). Avoid new third-party script CDNs without updating `deploy/Caddyfile.prod`.
 - **New response header:** every API response carries `X-Request-ID`. Show it in error toasts if useful for support.
 
 ### 2026-12-05 — Signup & Campus Pass (branch `kiarash/signup-campus-pass`)
@@ -92,6 +92,6 @@ Requested directly by Kiarash, so this branch edits `frontend/` (normally Parsa'
 |---|--------|----------|------------------------------|
 | D1 | `K-1.1` | Frontend (Vercel) and API (Render) are different sites, so a `SameSite=Lax` refresh cookie will not be sent on cross-site `fetch`. | **DECIDED — same-origin reverse proxy.** Docker Compose runs Caddy in front: `/api/*` → FastAPI, everything else → frontend. The browser sees one origin, so the `SameSite=Lax` refresh cookie works without cross-site CORS. In production, use the same proxy (or a Vercel `/api/*` rewrite). Frontend must call the relative base URL `VITE_API_BASE_URL=/api/v1`. |
 | D2 | `K-3.2` | Spec mentions "receipt upload" for payment check-ins; no upload endpoint is planned. | **DECIDED** — deferred; check-in stays a button (no upload endpoint). |
-| D3 | `K-4.3` | When does a referral "activate" (earn the free month)? | **DECIDED** — referral becomes `QUALIFIED` and is rewarded (1 month Plus to both users) when the referee becomes a paying Plus user or redeems Campus Pass. |
+| D3 | `K-4.3` | When does a referral "activate" (earn the free month)? | **DECIDED** (updated #58) — referral becomes `QUALIFIED` and is rewarded (1 month Plus to both users) only when the referee becomes a **paying** Stripe Plus subscriber. Campus Pass redemption does **not** qualify referrals (shared school codes were farmable). |
 | D4 | `K-4.3` | Campus Pass "converts to Plus after 90 days" but no card is on file. | **DECIDED** — `current_period_end` passes, plan reads as `FREE`, and the user is prompted to upgrade. |
 | D5 | `K-6.2` | `/health` returns 200 with `status: "degraded"` when the DB is down, so platform health checks won't catch an outage. | **DECIDED** — `/health` returns 503 when the DB (or Redis, if configured) is unavailable. |

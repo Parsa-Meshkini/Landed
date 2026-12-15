@@ -103,9 +103,10 @@ async def test_expired_campus_pass_reads_as_free(
     assert me["tier"] == "FREE" and me["plan"]["is_plus"] is False  # D4
 
 
-async def test_referral_then_campus_pass_rewards_both(
+async def test_referral_then_campus_pass_does_not_reward(
     client: AsyncClient, make_user: MakeUser, seeded, db
 ) -> None:
+    """#58: Campus Pass must not qualify referrals (farmable with shared school codes)."""
     referrer = await make_user()
     referee = await make_user()
     r = await client.patch("/api/v1/profile",
@@ -115,13 +116,15 @@ async def test_referral_then_campus_pass_rewards_both(
     ref = await db.scalar(select(Referral).where(Referral.referee_id == referee.user.id))
     assert ref.status == "PENDING"
 
-    # D3: redeeming Campus Pass qualifies the referral → 1 month Plus for both.
-    await client.patch("/api/v1/profile", json={"campus_code": "YORKU-K7QM-P4XD"},
-                       headers=referee.headers)
+    redeem = await client.patch("/api/v1/profile", json={"campus_code": "YORKU-K7QM-P4XD"},
+                                headers=referee.headers)
+    assert redeem.status_code == 200, redeem.text
     await db.refresh(ref)
-    assert ref.status == "REWARDED"
+    assert ref.status == "PENDING"
     referrer_me = (await client.get("/api/v1/auth/me", headers=referrer.headers)).json()
-    assert referrer_me["tier"] == "PLUS" and referrer_me["plan"]["is_plus"]
+    assert referrer_me["tier"] == "FREE" and referrer_me["plan"]["is_plus"] is False
+    referee_me = (await client.get("/api/v1/auth/me", headers=referee.headers)).json()
+    assert referee_me["tier"] == "CAMPUS_PASS" and referee_me["plan"]["is_plus"] is True
 
 
 async def test_referral_errors(client: AsyncClient, make_user: MakeUser) -> None:

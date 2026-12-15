@@ -111,6 +111,9 @@ describe('/settings/privacy', () => {
     await waitFor(() => expect(window.location.pathname).toBe('/login'))
     expect(db.users[me.id]).toBeUndefined()
     expect(db.session.userId).toBeNull()
+    expect(await screen.findByTestId('account-deleted-banner')).toHaveTextContent(
+      'Your account has been deleted.',
+    )
   })
 
   it('cancels with Escape and surfaces API errors', async () => {

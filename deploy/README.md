@@ -129,5 +129,6 @@ Then by hand: sign up → redeem `YORKU-K7QM-P4XD` → toggle a checklist item �
   Restore with `pg_restore --clean -d landed`. Managed databases (Render/Neon/Supabase) include point-in-time recovery.
 - **Rollback:** redeploy the previous commit. If a migration must be reverted, run
   `docker compose ... run --rm migrate alembic downgrade -1` before starting the older image.
-- **CSP:** the policy is report-only for now. Once the frontend is verified in production, change
-  `Content-Security-Policy-Report-Only` to `Content-Security-Policy` in `deploy/Caddyfile.prod`.
+- **CSP:** production Caddy sends an enforcing `Content-Security-Policy` (Maps/Places Google hosts
+  allowed; Umami stays same-origin via `/u`). If a deploy breaks a third-party script, check the
+  browser console for violations before widening the policy.
