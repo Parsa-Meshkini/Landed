@@ -43,3 +43,4 @@ Closes #<!-- issue number; one "Closes #N" line per issue -->
 - [ ] New strings added to all six locales; checked right-to-left (Farsi)
 - [ ] Checked at 320px, 768px and desktop (if the UI changed)
 - [ ] No secrets, tokens or personal data in code, screenshots or logs
+- [ ] After merge: delete this branch (or rely on repo "Automatically delete head branches")

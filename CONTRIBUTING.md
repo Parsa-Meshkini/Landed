@@ -89,7 +89,10 @@ Not sure about the severity? Pick your best guess; a maintainer adjusts it durin
 - CI (backend, frontend, full-stack E2E) must pass and **a code owner must approve** (see `.github/CODEOWNERS`). Direct pushes to `main` are blocked.
 - Reviewers check behaviour, tests, the project rules and the checklist in the PR template. Comment on specific lines; mark blocking comments clearly.
 - The author answers every comment, either with a fix or an explanation, and re-requests review.
-- Merge with **Merge commit**, then delete the branch. Check that the linked issue was closed automatically.
+- Prefer **Squash and merge** (keeps `main` history one commit per PR). **Merge commit** is fine when you intentionally want the branch history.
+- **Delete the head branch after merge.** Tick GitHub's "Delete branch" on the merge dialog, or enable **Settings → General → Pull Requests → Automatically delete head branches** so it happens for every merge. Do not leave merged feature branches on the remote — they clutter `git branch -r` and confuse "what's still in flight."
+- Check that the linked issue was closed automatically (`Closes #N` in the PR body).
+- Do **not** add CI that auto-deletes "old" or "all but N newest" branches. That can wipe open work and branches that were closed without merging. Only delete branches that are already merged (or explicitly abandoned).
 
 ## 7. Dependencies
 
