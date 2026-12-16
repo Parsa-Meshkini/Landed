@@ -229,7 +229,7 @@ async def _on_checkout_completed(db: AsyncSession, session: dict[str, Any]) -> N
     sub.tier = SubscriptionTier.PLUS
     sub.status = SubscriptionStatus.ACTIVE
     await db.flush()
-    await referral_service.qualify_referral(db, user)  # D3 (idempotent)
+    await referral_service.qualify_referral(db, user)  # paid Plus only (#58; idempotent)
 
 
 async def _release_stripe_sub_id(db: AsyncSession, stripe_sub_id: str,

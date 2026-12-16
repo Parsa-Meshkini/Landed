@@ -13,10 +13,14 @@ from app.core.errors import AppError
 from app.db.base import utcnow
 from app.models import CampusCode, Subscription, User
 from app.models.enums import SubscriptionStatus, SubscriptionTier
-from app.services import plans, referral_service
+from app.services import plans
 
 
 async def redeem(db: AsyncSession, user: User, raw_code: str) -> tuple[CampusCode, Subscription]:
+    """Grant Campus Pass Plus days. Does **not** qualify referrals (#58): referral
+    rewards only fire when the friend becomes a *paying* Stripe Plus subscriber,
+    so a shared campus code cannot be farmed for unlimited free months.
+    """
     code = "".join(raw_code.split()).upper()  # tolerate pasted spaces/line breaks
     sub = await plans.get_subscription(db, user)
     if sub.campus_code_id is not None:
@@ -50,5 +54,4 @@ async def redeem(db: AsyncSession, user: User, raw_code: str) -> tuple[CampusCod
     sub.campus_code_id = campus.id
     sub.current_period_end = now + timedelta(days=campus.trial_days)
     await db.flush()
-    await referral_service.qualify_referral(db, user)
     return campus, sub

@@ -44,11 +44,16 @@ async def test_summary_counts_and_masks(
                                  headers=r.headers)
         assert res.status_code == 200, res.text
 
-    # Ravi redeems Campus Pass -> REWARDED (D3); Li is manually QUALIFIED; Aisha stays PENDING.
-    await client.post("/api/v1/billing/campus-pass", json={"code": "YORKU-K7QM-P4XD"},
-                      headers=referees[1].headers)
+    # #58: Campus Pass must not qualify referrals. Seed Ravi REWARDED + Li QUALIFIED by hand.
+    ravi = await db.scalar(select(Referral).where(Referral.referee_id == referees[1].user.id))
+    ravi.status = ReferralStatus.REWARDED
     li = await db.scalar(select(Referral).where(Referral.referee_id == referees[2].user.id))
     li.status = ReferralStatus.QUALIFIED
+    redeem = await client.post("/api/v1/billing/campus-pass", json={"code": "YORKU-K7QM-P4XD"},
+                               headers=referees[0].headers)
+    assert redeem.status_code == 200, redeem.text
+    aisha = await db.scalar(select(Referral).where(Referral.referee_id == referees[0].user.id))
+    assert aisha.status == ReferralStatus.PENDING
     # Make ordering deterministic: Aisha oldest, Li newest.
     for i, r in enumerate(referees):
         row = await db.scalar(select(Referral).where(Referral.referee_id == r.user.id))
