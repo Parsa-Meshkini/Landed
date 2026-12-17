@@ -86,3 +86,15 @@ def test_every_referenced_key_has_english_text() -> None:
         for q in D.build_quiz_json(lesson["slug"], lesson["quiz"]):
             assert q["prompt_key"] in cat and q["explanation_key"] in cat
             assert all(o["label_key"] in cat for o in q["options"])
+
+
+def test_transit_housing_copy_is_region_neutral() -> None:
+    """#41: Waterloo (etc.) users must not see GTA-only checklist / module titles."""
+    cat = D.english_catalog()
+    title = cat["checklist.research-transit-housing.title"]
+    desc = cat["checklist.research-transit-housing.desc"]
+    module = cat["lessons.module.4.title"]
+    assert "GTA" not in title and "GTA" not in module
+    assert "local" in title.lower()
+    assert "Toronto" in desc and "Waterloo" in desc
+    assert module == "Renting in Canada (Ontario)"
