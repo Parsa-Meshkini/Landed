@@ -19,9 +19,9 @@ CHECKLIST: list[tuple[str, Milestone, int, str | None, list[str], str, str, str 
      "certified translations. Keep digital copies in a secure folder.",
      "Every later step — SIN, bank account, lease — asks for these documents first."),
     ("research-transit-housing", Milestone.PRE_ARRIVAL, 45, "renting-in-ontario", [],
-     "Research GTA transit and housing",
-     "Compare neighbourhoods by commute time on TTC, GO Transit and regional transit, and "
-     "typical rent ranges.",
+     "Research local transit and housing",
+     "Compare neighbourhoods by commute time and typical rent — e.g. TTC/GO in Toronto, "
+     "GRT in Waterloo.",
      "Knowing realistic rents protects you from scams and rushed decisions after landing."),
     ("learn-sin-banking-basics", Milestone.PRE_ARRIVAL, 10, "chequing-vs-savings", [],
      "Understand SIN and banking basics",
@@ -121,7 +121,7 @@ MODULE_TITLES = {
     1: "Canadian Credit Scores",
     2: "Banking & Savings Accounts",
     3: "First Canadian Taxes",
-    4: "Renting in Canada (GTA/Ontario)",
+    4: "Renting in Canada (Ontario)",
 }
 
 # Each lesson: slug, module, read_minutes, title, summary, content, quiz

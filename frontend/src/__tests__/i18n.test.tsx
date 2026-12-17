@@ -45,6 +45,14 @@ describe('locales', () => {
     expect(i18n.t('lessons.module.1.title')).toBe('Canadian Credit Scores')
   })
 
+  it('keeps transit/housing copy region-neutral for non-GTA cities (#41)', () => {
+    expect(i18n.t('checklist.research-transit-housing.title')).toBe('Research local transit and housing')
+    expect(i18n.t('checklist.research-transit-housing.desc')).toMatch(/Waterloo/)
+    expect(i18n.t('checklist.research-transit-housing.title')).not.toMatch(/GTA/)
+    expect(i18n.t('lessons.module.4.title')).toBe('Renting in Canada (Ontario)')
+    expect(i18n.t('lessons.module.4.title')).not.toMatch(/GTA/)
+  })
+
   it('serves translated backend content in every non-English language', async () => {
     await act(() => i18n.changeLanguage('fr'))
     expect(i18n.t('checklist.apply-for-sin.title')).toBe('Obtenez votre NAS (SIN) à Service Canada')
