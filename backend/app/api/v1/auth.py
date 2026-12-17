@@ -5,7 +5,11 @@ import json
 
 from fastapi import APIRouter, Depends, Request, Response, status
 
-from app.api.campus_limits import campus_pass_ip_limit_if_code, campus_pass_user_limit_if_code
+from app.api.campus_limits import (
+    campus_pass_ip_limit_if_code,
+    campus_pass_user_limit_if_code,
+    user_or_ip_key,
+)
 from app.api.deps import DB, CurrentUser
 from app.api.responses import AUTHED, ERR
 from app.core.config import get_settings
@@ -69,6 +73,13 @@ _refresh_session_limit = rate_limit(
 _refresh_ip_limit = rate_limit(
     "refresh-ip", lambda: get_settings().rate_limit_refresh_ip_per_minute, 60
 )
+# Same auth budget as login: guessing the current password must not be free.
+_change_password_limit = rate_limit(
+    "change-password",
+    lambda: get_settings().rate_limit_auth_per_minute,
+    60,
+    identity=user_or_ip_key,
+)
 
 
 def _cookie(request: Request) -> str | None:
@@ -128,11 +139,14 @@ async def me(user: CurrentUser, db: DB) -> User:
 @router.post(
     "/change-password",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses={401: ERR, 422: ERR},
+    dependencies=[Depends(_change_password_limit)],
+    responses={401: ERR, 422: ERR, 429: ERR},
 )
 async def change_password(
     body: ChangePasswordRequest, user: CurrentUser, db: DB,
 ) -> Response:
+    """Update the signed-in user's password.
+    Errors: `INVALID_CREDENTIALS` (401), `WEAK_PASSWORD` (422)."""
     await auth_service.change_password(
         db, user, body.current_password, body.new_password,
     )

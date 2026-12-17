@@ -107,7 +107,9 @@
         "short": "Le mot de passe est trop court.",
         "weak": "Le mot de passe est trop faible.",
         "wrongCurrent": "Le mot de passe actuel est incorrect.",
-        "error": "Impossible de modifier le mot de passe. Veuillez réessayer."
+        "error": "Impossible de modifier le mot de passe. Veuillez réessayer.",
+        "show": "Afficher le mot de passe",
+        "hide": "Masquer le mot de passe"
       }
     },
     "errors": {

@@ -85,6 +85,8 @@ function ChangePasswordForm() {
     } catch (err) {
       if (err instanceof ApiError && err.code === 'INVALID_CREDENTIALS') {
         inlineError(t('settingsPage.account.changePassword.wrongCurrent'))
+      } else if (err instanceof ApiError && err.code === 'WEAK_PASSWORD') {
+        inlineError(t('settingsPage.account.changePassword.weak'))
       } else {
         inlineError(t('settingsPage.account.changePassword.error'))
       }
@@ -105,7 +107,11 @@ function ChangePasswordForm() {
         endSlot={
           <button
             type="button"
-            aria-label={showCurrent ? 'Hide password' : 'Show password'}
+            aria-label={
+              showCurrent
+                ? t('settingsPage.account.changePassword.hide')
+                : t('settingsPage.account.changePassword.show')
+            }
             onClick={() => setShowCurrent((v) => !v)}
             className="text-muted-foreground"
           >
@@ -125,7 +131,11 @@ function ChangePasswordForm() {
         endSlot={
           <button
             type="button"
-            aria-label={showNew ? 'Hide password' : 'Show password'}
+            aria-label={
+              showNew
+                ? t('settingsPage.account.changePassword.hide')
+                : t('settingsPage.account.changePassword.show')
+            }
             onClick={() => setShowNew((v) => !v)}
             className="text-muted-foreground"
           >
@@ -146,7 +156,11 @@ function ChangePasswordForm() {
         endSlot={
           <button
             type="button"
-            aria-label={showConfirm ? 'Hide password' : 'Show password'}
+            aria-label={
+              showConfirm
+                ? t('settingsPage.account.changePassword.hide')
+                : t('settingsPage.account.changePassword.show')
+            }
             onClick={() => setShowConfirm((v) => !v)}
             className="text-muted-foreground"
           >

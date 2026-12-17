@@ -281,6 +281,7 @@
           "auth"
         ],
         "summary": "Change Password",
+        "description": "Update the signed-in user's password.\nErrors: `INVALID_CREDENTIALS` (401), `WEAK_PASSWORD` (422).",
         "operationId": "auth_change_password",
         "requestBody": {
           "content": {
@@ -308,6 +309,16 @@
           },
           "422": {
             "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
             "content": {
               "application/json": {
                 "schema": {

@@ -114,7 +114,12 @@ export const routes: MockRoute[] = [
       if (!record || record.password !== input.current_password) {
         fail(401, 'INVALID_CREDENTIALS', 'Current password is incorrect.')
       }
-      if (isWeakPassword(input.new_password)) {
+      if (
+        isWeakPassword(input.new_password, {
+          email: record.user.email,
+          name: record.user.name,
+        })
+      ) {
         fail(422, 'WEAK_PASSWORD', 'This password is too common or easy to guess')
       }
       record.password = input.new_password

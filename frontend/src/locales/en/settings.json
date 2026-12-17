@@ -107,7 +107,9 @@
         "short": "Password is too short.",
         "weak": "Password is too weak.",
         "wrongCurrent": "Current password is incorrect.",
-        "error": "Could not change password. Please try again."
+        "error": "Could not change password. Please try again.",
+        "show": "Show password",
+        "hide": "Hide password"
       }
     },
     "errors": {

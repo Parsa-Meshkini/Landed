@@ -134,7 +134,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Change Password */
+        /**
+         * Change Password
+         * @description Update the signed-in user's password.
+         *     Errors: `INVALID_CREDENTIALS` (401), `WEAK_PASSWORD` (422).
+         */
         post: operations["auth_change_password"];
         delete?: never;
         options?: never;
@@ -2067,6 +2071,15 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
