@@ -156,6 +156,17 @@ async def rotate_refresh(db: AsyncSession, token: str | None) -> RefreshGrant:
     return RefreshGrant(user=user, rotated=claims if first_use else None)
 
 
+async def change_password(db: AsyncSession, user: User, current_password: str, new_password: str) -> None:
+    if not verify_password(current_password, user.password_hash):
+        raise AppError(status.HTTP_401_UNAUTHORIZED, "INVALID_CREDENTIALS",
+                       "Current password is incorrect")
+    if is_weak_password(new_password, email=user.email, name=user.name):
+        raise AppError(status.HTTP_422_UNPROCESSABLE_CONTENT, "WEAK_PASSWORD",
+                       "This password is too common or easy to guess")
+    user.password_hash = hash_password(new_password)
+    await db.commit()
+
+
 async def logout(token: str | None) -> None:
     if not token:
         return

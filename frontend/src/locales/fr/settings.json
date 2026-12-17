@@ -93,7 +93,22 @@
       "title": "Confidentialité et compte",
       "privacy": "Centre de confidentialité",
       "privacyDesc": "Consentements, export des données et suppression du compte.",
-      "logout": "Se déconnecter"
+      "logout": "Se déconnecter",
+      "changePassword": {
+        "title": "Modifier le mot de passe",
+        "current": "Mot de passe actuel",
+        "new": "Nouveau mot de passe",
+        "newHint": "Au moins {{min}} caractères.",
+        "confirm": "Confirmer le nouveau mot de passe",
+        "submit": "Modifier le mot de passe",
+        "submitting": "Modification…",
+        "success": "Mot de passe modifié avec succès.",
+        "mismatch": "Les mots de passe ne correspondent pas.",
+        "short": "Le mot de passe est trop court.",
+        "weak": "Le mot de passe est trop faible.",
+        "wrongCurrent": "Le mot de passe actuel est incorrect.",
+        "error": "Impossible de modifier le mot de passe. Veuillez réessayer."
+      }
     },
     "errors": {
       "generic": "Une erreur s'est produite. Veuillez réessayer.",

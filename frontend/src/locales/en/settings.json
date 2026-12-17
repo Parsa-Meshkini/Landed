@@ -93,7 +93,22 @@
       "title": "Privacy and account",
       "privacy": "Privacy Center",
       "privacyDesc": "Consents, data export and account deletion.",
-      "logout": "Log out"
+      "logout": "Log out",
+      "changePassword": {
+        "title": "Change password",
+        "current": "Current password",
+        "new": "New password",
+        "newHint": "At least {{min}} characters.",
+        "confirm": "Confirm new password",
+        "submit": "Change password",
+        "submitting": "Changing…",
+        "success": "Password changed successfully.",
+        "mismatch": "Passwords do not match.",
+        "short": "Password is too short.",
+        "weak": "Password is too weak.",
+        "wrongCurrent": "Current password is incorrect.",
+        "error": "Could not change password. Please try again."
+      }
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",

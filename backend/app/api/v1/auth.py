@@ -10,7 +10,7 @@ from app.api.deps import DB, CurrentUser
 from app.api.responses import AUTHED, ERR
 from app.core.config import get_settings
 from app.core.rate_limit import client_ip, rate_limit
-from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, User
+from app.schemas.auth import ChangePasswordRequest, LoginRequest, RegisterRequest, TokenResponse, User
 from app.services import auth_service, plans
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -117,3 +117,9 @@ async def logout(request: Request) -> Response:
 @router.get("/me", response_model=User, responses=AUTHED)
 async def me(user: CurrentUser, db: DB) -> User:
     return await plans.user_out(db, user)
+
+
+@router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT, responses={401: ERR, 422: ERR})
+async def change_password(body: ChangePasswordRequest, user: CurrentUser, db: DB) -> Response:
+    await auth_service.change_password(db, user, body.current_password, body.new_password)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

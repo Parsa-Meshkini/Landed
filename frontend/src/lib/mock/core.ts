@@ -105,6 +105,23 @@ export const routes: MockRoute[] = [
       return undefined
     },
   ],
+  [
+    'POST',
+    /^\/auth\/change-password$/,
+    ({ body }) => {
+      const input = body as { current_password: string; new_password: string }
+      const record = db.session.userId ? db.users[db.session.userId] : undefined
+      if (!record || record.password !== input.current_password) {
+        fail(401, 'INVALID_CREDENTIALS', 'Current password is incorrect.')
+      }
+      if (isWeakPassword(input.new_password)) {
+        fail(422, 'WEAK_PASSWORD', 'This password is too common or easy to guess')
+      }
+      record.password = input.new_password
+      saveDb()
+      return undefined
+    },
+  ],
   ['GET', /^\/auth\/me$/, () => currentUser()],
   ['GET', /^\/profile$/, () => currentUser()],
   [
