@@ -93,6 +93,32 @@ Open **http://localhost:8088**. The stack runs Postgres, Redis, migrations and s
 Add `--profile stripe` to forward Stripe test webhooks to the API (needs the `STRIPE_*` values in `.env`),
 and run the backend tests inside the stack with `docker compose exec api pytest -q`.
 
+#### Stripe test mode
+
+For a hands-on demo of the Plus upgrade flow, fill in the four Stripe variables from
+[`.env.example`](./.env.example) before you build:
+
+| Variable | Where to get it |
+|---|---|
+| `STRIPE_SECRET_KEY` | Stripe Dashboard → Developers → API keys (Secret key, **test mode**) |
+| `STRIPE_WEBHOOK_SECRET` | Run `stripe listen --print-secret` (after installing the [Stripe CLI](https://stripe.com/docs/stripe-cli)); copy the signing secret it prints (`whsec_…`) |
+| `STRIPE_PLUS_PRICE_ID` | Stripe Dashboard → Products → **Landed Plus** ($5.99/mo) → copy the price ID (e.g. `price_xxx`) |
+| `VITE_STRIPE_PUBLISHABLE_KEY` | Stripe Dashboard → Developers → API keys (Publishable key, **test mode**) |
+
+Then run the full stack with Stripe forwarding:
+
+```bash
+docker compose --profile stripe up --build
+```
+
+The Stripe container injects `STRIPE_API_KEY` from the secret key and proxies test webhooks to the API.
+
+To test the Plus upgrade locally, use Stripe's test card number:
+
+> **4242 4242 4242 4242** — any future expiry date and any 3-digit CVC
+
+This simulates a successful card payment and subscription creation without charging real money.
+
 ### Without Docker
 
 <details>
