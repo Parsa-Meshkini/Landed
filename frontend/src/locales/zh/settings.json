@@ -93,7 +93,24 @@
       "title": "隐私与账户",
       "privacy": "隐私中心",
       "privacyDesc": "授权设置、数据导出与账户删除。",
-      "logout": "退出登录"
+      "logout": "退出登录",
+      "changePassword": {
+        "title": "更改密码",
+        "current": "当前密码",
+        "new": "新密码",
+        "newHint": "至少 {{min}} 个字符。",
+        "confirm": "确认新密码",
+        "submit": "更改密码",
+        "submitting": "正在更改…",
+        "success": "密码已成功更改。",
+        "mismatch": "密码不匹配。",
+        "short": "密码太短。",
+        "weak": "密码太弱。",
+        "wrongCurrent": "当前密码不正确。",
+        "error": "无法更改密码，请重试。",
+        "show": "显示密码",
+        "hide": "隐藏密码"
+      }
     },
     "errors": {
       "generic": "出错了，请重试。",

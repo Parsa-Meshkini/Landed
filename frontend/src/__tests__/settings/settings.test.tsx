@@ -174,4 +174,34 @@ describe('settings page', () => {
     await waitFor(async () => expect((await api.get<User>('/profile')).locale).toBe('fa'))
     await act(() => i18n.changeLanguage('en'))
   })
+
+  it('changes password successfully with correct current password', async () => {
+    const user = userEvent.setup()
+    await signedIn()
+    renderAppAt('/settings')
+    const current = await screen.findByLabelText('Current password')
+    const newPassword = screen.getByLabelText('New password')
+    const confirm = screen.getByLabelText('Confirm new password')
+
+    await user.type(current, 'correct-horse')
+    await user.type(newPassword, 'newSecureP4ss!')
+    await user.type(confirm, 'newSecureP4ss!')
+    await user.click(screen.getByRole('button', { name: /change password/i }))
+    expect(await screen.findByText(/password changed successfully/i)).toBeInTheDocument()
+  })
+
+  it('shows error when current password is wrong', async () => {
+    const user = userEvent.setup()
+    await signedIn()
+    renderAppAt('/settings')
+    const current = await screen.findByLabelText('Current password')
+    const newPassword = screen.getByLabelText('New password')
+    const confirm = screen.getByLabelText('Confirm new password')
+
+    await user.type(current, 'wrongpassword')
+    await user.type(newPassword, 'newSecureP4ss!')
+    await user.type(confirm, 'newSecureP4ss!')
+    await user.click(screen.getByRole('button', { name: /change password/i }))
+    expect(await screen.findByText(/current password is incorrect/i)).toBeInTheDocument()
+  })
 })

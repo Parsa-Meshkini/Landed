@@ -1,16 +1,26 @@
-"""Auth (K-1.1): register, login, refresh (rotating HttpOnly cookie), logout, me."""
+"""Auth (K-1.1): register, login, refresh, logout, me, change-password."""
 
 import hashlib
 import json
 
 from fastapi import APIRouter, Depends, Request, Response, status
 
-from app.api.campus_limits import campus_pass_ip_limit_if_code, campus_pass_user_limit_if_code
+from app.api.campus_limits import (
+    campus_pass_ip_limit_if_code,
+    campus_pass_user_limit_if_code,
+    user_or_ip_key,
+)
 from app.api.deps import DB, CurrentUser
 from app.api.responses import AUTHED, ERR
 from app.core.config import get_settings
 from app.core.rate_limit import client_ip, rate_limit
-from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, User
+from app.schemas.auth import (
+    ChangePasswordRequest,
+    LoginRequest,
+    RegisterRequest,
+    TokenResponse,
+    User,
+)
 from app.services import auth_service, plans
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -62,6 +72,13 @@ _refresh_session_limit = rate_limit(
 )
 _refresh_ip_limit = rate_limit(
     "refresh-ip", lambda: get_settings().rate_limit_refresh_ip_per_minute, 60
+)
+# Same auth budget as login: guessing the current password must not be free.
+_change_password_limit = rate_limit(
+    "change-password",
+    lambda: get_settings().rate_limit_auth_per_minute,
+    60,
+    identity=user_or_ip_key,
 )
 
 
@@ -117,3 +134,20 @@ async def logout(request: Request) -> Response:
 @router.get("/me", response_model=User, responses=AUTHED)
 async def me(user: CurrentUser, db: DB) -> User:
     return await plans.user_out(db, user)
+
+
+@router.post(
+    "/change-password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(_change_password_limit)],
+    responses={401: ERR, 422: ERR, 429: ERR},
+)
+async def change_password(
+    body: ChangePasswordRequest, user: CurrentUser, db: DB,
+) -> Response:
+    """Update the signed-in user's password.
+    Errors: `INVALID_CREDENTIALS` (401), `WEAK_PASSWORD` (422)."""
+    await auth_service.change_password(
+        db, user, body.current_password, body.new_password,
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

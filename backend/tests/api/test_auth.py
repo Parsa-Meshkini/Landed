@@ -321,3 +321,45 @@ async def test_refresh_ip_ceiling_covers_a_room_opening_the_app(
 async def test_admin_role_in_me(client: AsyncClient, make_user: MakeUser) -> None:
     admin = await make_user(role="ADMIN")
     assert (await client.get("/api/v1/auth/me", headers=admin.headers)).json()["role"] == "ADMIN"
+
+
+async def test_change_password_success(client: AsyncClient, make_user: MakeUser) -> None:
+    u = await make_user(email="changepass@example.com")
+    r = await client.post(
+        "/api/v1/auth/change-password",
+        json={
+            "current_password": TEST_PASSWORD,
+            "new_password": "new-strong-pass-1",
+        },
+        headers=u.headers,
+    )
+    assert r.status_code == 204, r.text
+    login = await client.post(
+        "/api/v1/auth/login",
+        json={"email": "changepass@example.com", "password": "new-strong-pass-1"},
+    )
+    assert login.status_code == 200
+
+
+async def test_change_password_wrong_current(
+    client: AsyncClient, make_user: MakeUser,
+) -> None:
+    u = await make_user(email="wrongcurrent@example.com")
+    r = await client.post(
+        "/api/v1/auth/change-password",
+        json={"current_password": "wrong", "new_password": "new-strong-pass-2"},
+        headers=u.headers,
+    )
+    assert r.status_code == 401
+    assert r.json()["detail"]["code"] == "INVALID_CREDENTIALS"
+
+
+async def test_change_password_weak_new(client: AsyncClient, make_user: MakeUser) -> None:
+    u = await make_user(email="weaknew@example.com")
+    r = await client.post(
+        "/api/v1/auth/change-password",
+        json={"current_password": TEST_PASSWORD, "new_password": "password"},
+        headers=u.headers,
+    )
+    assert r.status_code == 422
+    assert r.json()["detail"]["code"] == "WEAK_PASSWORD"

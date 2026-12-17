@@ -93,7 +93,24 @@
       "title": "Privacidad y cuenta",
       "privacy": "Centro de privacidad",
       "privacyDesc": "Consentimientos, exportación de datos y eliminación de la cuenta.",
-      "logout": "Cerrar sesión"
+      "logout": "Cerrar sesión",
+      "changePassword": {
+        "title": "Cambiar la contraseña",
+        "current": "Contraseña actual",
+        "new": "Nueva contraseña",
+        "newHint": "Al menos {{min}} caracteres.",
+        "confirm": "Confirmar la nueva contraseña",
+        "submit": "Cambiar la contraseña",
+        "submitting": "Cambiando…",
+        "success": "Contraseña cambiada con éxito.",
+        "mismatch": "Las contraseñas no coinciden.",
+        "short": "La contraseña es demasiado corta.",
+        "weak": "La contraseña es demasiado débil.",
+        "wrongCurrent": "La contraseña actual es incorrecta.",
+        "error": "No se pudo cambiar la contraseña. Inténtalo de nuevo.",
+        "show": "Mostrar contraseña",
+        "hide": "Ocultar contraseña"
+      }
     },
     "errors": {
       "generic": "Algo salió mal. Inténtalo de nuevo.",
