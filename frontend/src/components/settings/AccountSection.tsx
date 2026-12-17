@@ -41,6 +41,7 @@ export function AccountSection() {
 
 function ChangePasswordForm() {
   const { t } = useTranslation()
+  const { user } = useAuth()
   const [showCurrent, setShowCurrent] = useState(false)
   const [showNew, setShowNew] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
@@ -64,7 +65,7 @@ function ChangePasswordForm() {
     if (newPassword.length < MIN_PASSWORD_LENGTH) {
       return inlineError(t('settingsPage.account.changePassword.short'))
     }
-    if (isWeakPassword(newPassword)) {
+    if (isWeakPassword(newPassword, { email: user?.email, name: user?.name })) {
       return inlineError(t('settingsPage.account.changePassword.weak'))
     }
     if (newPassword !== confirmPassword) {
@@ -93,15 +94,21 @@ function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
+    <form onSubmit={(e) => void onSubmit(e)} noValidate className="space-y-3">
       <h3 className="text-sm font-medium">{t('settingsPage.account.changePassword.title')}</h3>
 
       <TextField
         id="cp-current"
         type={showCurrent ? 'text' : 'password'}
         label={t('settingsPage.account.changePassword.current')}
+        autoComplete="current-password"
         endSlot={
-          <button type="button" onClick={() => setShowCurrent((v) => !v)} className="text-muted-foreground">
+          <button
+            type="button"
+            aria-label={showCurrent ? 'Hide password' : 'Show password'}
+            onClick={() => setShowCurrent((v) => !v)}
+            className="text-muted-foreground"
+          >
             {showCurrent ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
           </button>
         }
@@ -114,8 +121,14 @@ function ChangePasswordForm() {
         id="cp-new"
         type={showNew ? 'text' : 'password'}
         label={t('settingsPage.account.changePassword.new')}
+        autoComplete="new-password"
         endSlot={
-          <button type="button" onClick={() => setShowNew((v) => !v)} className="text-muted-foreground">
+          <button
+            type="button"
+            aria-label={showNew ? 'Hide password' : 'Show password'}
+            onClick={() => setShowNew((v) => !v)}
+            className="text-muted-foreground"
+          >
             {showNew ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
           </button>
         }
@@ -129,8 +142,14 @@ function ChangePasswordForm() {
         id="cp-confirm"
         type={showConfirm ? 'text' : 'password'}
         label={t('settingsPage.account.changePassword.confirm')}
+        autoComplete="new-password"
         endSlot={
-          <button type="button" onClick={() => setShowConfirm((v) => !v)} className="text-muted-foreground">
+          <button
+            type="button"
+            aria-label={showConfirm ? 'Hide password' : 'Show password'}
+            onClick={() => setShowConfirm((v) => !v)}
+            className="text-muted-foreground"
+          >
             {showConfirm ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
           </button>
         }
@@ -139,11 +158,21 @@ function ChangePasswordForm() {
         required
       />
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      {success && <p className="text-sm text-muted-foreground">{t('settingsPage.account.changePassword.success')}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      {success && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t('settingsPage.account.changePassword.success')}
+        </p>
+      )}
 
       <Button type="submit" disabled={submitting}>
-        {submitting ? t('settingsPage.account.changePassword.submitting') : t('settingsPage.account.changePassword.submit')}
+        {submitting
+          ? t('settingsPage.account.changePassword.submitting')
+          : t('settingsPage.account.changePassword.submit')}
       </Button>
     </form>
   )
