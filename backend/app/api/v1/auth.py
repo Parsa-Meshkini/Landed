@@ -14,6 +14,7 @@ from app.api.deps import DB, CurrentUser
 from app.api.responses import AUTHED, ERR
 from app.core.config import get_settings
 from app.core.rate_limit import client_ip, rate_limit
+from app.core.store import get_store
 from app.schemas.auth import (
     ChangePasswordRequest,
     ForgotPasswordRequest,
@@ -82,24 +83,14 @@ _change_password_limit = rate_limit(
     60,
     identity=user_or_ip_key,
 )
-async def _reset_email_key(request: Request) -> str | None:
-    """One bucket per email address across all IPs, so the mail a victim gets is bounded."""
-    try:
-        payload = await request.json()
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        return None
-    raw = payload.get("email") if isinstance(payload, dict) else None
-    return _digest(raw.strip().lower()) if isinstance(raw, str) and raw.strip() else None
-
-
-# Per-IP first (like login), then per email. Reset guesses only face the IP ceiling: tokens
+# Per-IP first (like login), then per IP+email. Reset guesses only face the IP ceiling: tokens
 # are 256-bit random.
 _password_reset_limit = rate_limit(
     "password-reset-ip", lambda: get_settings().rate_limit_password_reset_ip_per_hour, 3600
 )
-_password_reset_email_limit = rate_limit(
-    "password-reset-email", lambda: get_settings().rate_limit_password_reset_per_hour, 3600,
-    identity=_reset_email_key,
+_password_reset_account_limit = rate_limit(
+    "password-reset-account", lambda: get_settings().rate_limit_password_reset_account_per_hour,
+    3600, identity=_login_account_key,
 )
 
 
@@ -177,7 +168,7 @@ async def change_password(
 @router.post(
     "/password/forgot",
     status_code=status.HTTP_202_ACCEPTED,
-    dependencies=[Depends(_password_reset_limit), Depends(_password_reset_email_limit)],
+    dependencies=[Depends(_password_reset_limit), Depends(_password_reset_account_limit)],
     responses={429: ERR},
 )
 async def forgot_password(
@@ -188,6 +179,9 @@ async def forgot_password(
     started = await auth_service.start_password_reset(db, body.email)
     if started is not None:
         user, token = started
+        sent, _ = await get_store().incr_window(f"mail:password-reset:{_digest(user.email)}", 3600)
+        if sent > get_settings().password_reset_mails_per_address_per_hour:
+            return {"accepted": True}  # silent cap: same answer, no email
         link = f"{get_settings().frontend_url.rstrip('/')}/reset-password?token={token}"
         subject, text = email_service.render_password_reset(user.locale.value, link)
         background.add_task(email_service.send_email, user.email, subject, text)

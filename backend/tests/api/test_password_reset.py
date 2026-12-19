@@ -111,12 +111,12 @@ async def test_reset_signs_out_existing_sessions_but_not_later_ones(
     assert (await client.post("/api/v1/auth/refresh")).status_code == 200
 
 
-async def test_forgot_is_rate_limited(client: AsyncClient, outbox: list) -> None:
+async def test_forgot_is_rate_limited_for_one_client(client: AsyncClient, outbox: list) -> None:
     codes = [
         (await client.post(FORGOT, json={"email": "spam@example.com"})).status_code
-        for _ in range(7)
+        for _ in range(12)
     ]
-    assert codes[:5] == [202] * 5 and codes[-1] == 429
+    assert codes[:10] == [202] * 10 and codes[-1] == 429
 
 
 def test_reset_email_is_translated_and_carries_the_link() -> None:
@@ -126,9 +126,15 @@ def test_reset_email_is_translated_and_carries_the_link() -> None:
     assert email_service.render_password_reset("xx", "l")[0] == "Reset your Landed password"
 
 
-async def test_forgot_email_cap_is_per_address(client: AsyncClient, outbox: list) -> None:
-    codes = []
-    for _ in range(7):
-        r = await client.post(FORGOT, json={"email": "victim@example.com"})
-        codes.append(r.status_code)
-    assert codes.count(429) >= 1
+async def test_mail_cap_per_address_is_silent(
+    client: AsyncClient, make_user: MakeUser, outbox: list,
+) -> None:
+    """Past the cap the answer is unchanged (202) but no more mail goes out, so nobody can
+    use the cap to block the owner of the address."""
+    await make_user(email="victim@example.com")
+    codes = [
+        (await client.post(FORGOT, json={"email": "victim@example.com"})).status_code
+        for _ in range(7)
+    ]
+    assert codes == [202] * 7
+    assert len(outbox) == 5
