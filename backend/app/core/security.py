@@ -34,6 +34,7 @@ class TokenClaims:
     token_type: TokenType
     jti: str
     expires_at: datetime
+    issued_at: int = 0  # unix seconds, read from "iat" when decoding
 
 
 def _encode(user_id: uuid.UUID, token_type: TokenType, lifetime: timedelta,
@@ -83,5 +84,6 @@ def decode_token(token: str, expected: TokenType) -> TokenClaims:
     except ValueError as exc:
         raise InvalidToken() from exc
     return TokenClaims(
-        user_id, expected, payload["jti"], datetime.fromtimestamp(payload["exp"], UTC)
+        user_id, expected, payload["jti"], datetime.fromtimestamp(payload["exp"], UTC),
+        int(payload.get("iat", 0)),
     )

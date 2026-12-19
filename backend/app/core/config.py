@@ -79,6 +79,17 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     frontend_url: str = "http://localhost:5173"
 
+    # Outgoing email. "log" prints the message instead of sending it (dev/tests; in production
+    # it never prints links). "smtp" works with Postmark, SES, Resend and any other SMTP relay.
+    email_backend: Literal["log", "smtp"] = "log"
+    email_from: str = "Landed <no-reply@landed.example>"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    password_reset_ttl_minutes: int = Field(30, ge=5, le=120)
+    rate_limit_password_reset_per_hour: int = 5
+
     stripe_secret_key: str = ""
     stripe_webhook_secret: str = ""
     stripe_plus_price_id: str = ""

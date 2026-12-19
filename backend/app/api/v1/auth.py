@@ -3,7 +3,7 @@
 import hashlib
 import json
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status
 
 from app.api.campus_limits import (
     campus_pass_ip_limit_if_code,
@@ -16,12 +16,14 @@ from app.core.config import get_settings
 from app.core.rate_limit import client_ip, rate_limit
 from app.schemas.auth import (
     ChangePasswordRequest,
+    ForgotPasswordRequest,
     LoginRequest,
     RegisterRequest,
+    ResetPasswordRequest,
     TokenResponse,
     User,
 )
-from app.services import auth_service, plans
+from app.services import auth_service, email_service, plans
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -79,6 +81,15 @@ _change_password_limit = rate_limit(
     lambda: get_settings().rate_limit_auth_per_minute,
     60,
     identity=user_or_ip_key,
+)
+# Both reset endpoints share one small hourly budget per address: each forgot call can send
+# an email, and each reset call is a guess at a token.
+_password_reset_limit = rate_limit(
+    "password-reset", lambda: get_settings().rate_limit_password_reset_per_hour, 3600
+)
+_password_reset_account_limit = rate_limit(
+    "password-reset-account", lambda: get_settings().rate_limit_password_reset_per_hour, 3600,
+    identity=_login_account_key,
 )
 
 
@@ -150,4 +161,37 @@ async def change_password(
     await auth_service.change_password(
         db, user, body.current_password, body.new_password,
     )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/password/forgot",
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(_password_reset_account_limit)],
+    responses={429: ERR},
+)
+async def forgot_password(
+    body: ForgotPasswordRequest, background: BackgroundTasks, db: DB,
+) -> dict[str, bool]:
+    """Always 202, whether or not the email has an account, so this can't be used to find
+    accounts. If it does, a single-use link is emailed in the background."""
+    started = await auth_service.start_password_reset(db, body.email)
+    if started is not None:
+        user, token = started
+        link = f"{get_settings().frontend_url.rstrip('/')}/reset-password?token={token}"
+        subject, text = email_service.render_password_reset(user.locale.value, link)
+        background.add_task(email_service.send_email, user.email, subject, text)
+    return {"accepted": True}
+
+
+@router.post(
+    "/password/reset",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(_password_reset_limit)],
+    responses={400: ERR, 422: ERR, 429: ERR},
+)
+async def reset_password(body: ResetPasswordRequest, db: DB) -> Response:
+    """Set a new password with the emailed token and sign the account out everywhere.
+    Errors: `INVALID_RESET_TOKEN` (400: unknown, used or expired), `WEAK_PASSWORD` (422)."""
+    await auth_service.reset_password(db, body.token, body.new_password)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

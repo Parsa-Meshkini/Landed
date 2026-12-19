@@ -1,6 +1,9 @@
 """Registration, login and refresh-token rotation."""
 
 import contextlib
+import hashlib
+import secrets
+import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -31,6 +34,18 @@ from app.services.codes import random_code
 
 def _revoked_key(jti: str) -> str:
     return f"revoked-refresh:{jti}"
+
+
+def _reset_key(token: str) -> str:
+    return f"pwreset:{hashlib.sha256(token.encode()).hexdigest()}"
+
+
+def _sessions_cutoff_key(user_id: object) -> str:
+    return f"sessions-revoked-at:{user_id}"
+
+
+def _password_fingerprint(user: User) -> str:
+    return hashlib.sha256(user.password_hash.encode()).hexdigest()[:16]
 
 
 def _grace_key(jti: str) -> str:
@@ -143,6 +158,9 @@ async def rotate_refresh(db: AsyncSession, token: str | None) -> RefreshGrant:
     except InvalidToken as exc:
         raise invalid from exc
     store = get_store()
+    cutoff = await store.get_value(_sessions_cutoff_key(claims.user_id))
+    if cutoff is not None and claims.issued_at <= int(cutoff):
+        raise invalid  # signed out everywhere by a password reset
     first_use = not await store.has_flag(_revoked_key(claims.jti))
     if not first_use:
         successor = await store.get_value(_grace_key(claims.jti))
@@ -173,6 +191,41 @@ async def change_password(
         )
     user.password_hash = hash_password(new_password)
     await db.commit()
+
+
+async def start_password_reset(db: AsyncSession, email: str) -> tuple[User, str] | None:
+    """Return (user, one-time token) for a known email, else None. The caller answers the
+    same either way. The token is bound to the current password hash, so using it (or any
+    other password change) makes it dead: no delete needed."""
+    user = await db.scalar(select(User).where(func.lower(User.email) == email.strip().lower()))
+    if user is None:
+        return None
+    token = secrets.token_urlsafe(32)
+    ttl = get_settings().password_reset_ttl_minutes * 60
+    await get_store().set_value(
+        _reset_key(token), f"{user.id}:{_password_fingerprint(user)}", ttl)
+    return user, token
+
+
+async def reset_password(db: AsyncSession, token: str, new_password: str) -> None:
+    invalid = AppError(status.HTTP_400_BAD_REQUEST, "INVALID_RESET_TOKEN",
+                       "This reset link is invalid or has expired")
+    stored = await get_store().get_value(_reset_key(token))
+    if stored is None:
+        raise invalid
+    user_id, _, fingerprint = stored.partition(":")
+    user = await db.get(User, uuid.UUID(user_id))
+    if user is None or fingerprint != _password_fingerprint(user):
+        raise invalid
+    if is_weak_password(new_password, email=user.email, name=user.name):
+        raise AppError(status.HTTP_422_UNPROCESSABLE_CONTENT, "WEAK_PASSWORD",
+                       "This password is too common or easy to guess")
+    user.password_hash = hash_password(new_password)
+    await db.commit()
+    # Every refresh token issued up to now stops working; later logins are unaffected.
+    await get_store().set_value(
+        _sessions_cutoff_key(user.id), str(int(datetime.now(UTC).timestamp())),
+        get_settings().jwt_refresh_expire_days * 86400)
 
 
 async def logout(token: str | None) -> None:

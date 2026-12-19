@@ -1,0 +1,126 @@
+import asyncio
+
+import pytest
+from httpx import AsyncClient
+
+from app.services import email_service
+from tests.conftest import TEST_PASSWORD, MakeUser
+
+FORGOT = "/api/v1/auth/password/forgot"
+RESET = "/api/v1/auth/password/reset"
+NEW_PASSWORD = "brand-new-strong-pass-1"
+
+
+@pytest.fixture
+def outbox(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str, str]]:
+    sent: list[tuple[str, str, str]] = []
+
+    async def fake_send(to: str, subject: str, body: str) -> None:
+        sent.append((to, subject, body))
+
+    monkeypatch.setattr(email_service, "send_email", fake_send)
+    return sent
+
+
+def _token(outbox: list[tuple[str, str, str]]) -> str:
+    return outbox[-1][2].split("token=")[1].split()[0]
+
+
+async def test_forgot_answers_the_same_for_known_and_unknown_email(
+    client: AsyncClient, make_user: MakeUser, outbox: list,
+) -> None:
+    await make_user(email="known@example.com")
+    known = await client.post(FORGOT, json={"email": "Known@Example.com"})
+    unknown = await client.post(FORGOT, json={"email": "nobody@example.com"})
+    assert known.status_code == unknown.status_code == 202
+    assert known.json() == unknown.json()
+    assert [m[0] for m in outbox] == ["known@example.com"]  # only the real account got mail
+
+
+async def test_reset_changes_password_once(
+    client: AsyncClient, make_user: MakeUser, outbox: list,
+) -> None:
+    await make_user(email="reset@example.com")
+    await client.post(FORGOT, json={"email": "reset@example.com"})
+    token = _token(outbox)
+
+    r = await client.post(RESET, json={"token": token, "new_password": NEW_PASSWORD})
+    assert r.status_code == 204, r.text
+    login = await client.post(
+        "/api/v1/auth/login", json={"email": "reset@example.com", "password": NEW_PASSWORD})
+    assert login.status_code == 200
+    old = await client.post(
+        "/api/v1/auth/login", json={"email": "reset@example.com", "password": TEST_PASSWORD})
+    assert old.status_code == 401
+
+    again = await client.post(RESET, json={"token": token, "new_password": "another-strong-pass-2"})
+    assert again.status_code == 400 and again.json()["detail"]["code"] == "INVALID_RESET_TOKEN"
+
+
+async def test_unknown_token_is_rejected(client: AsyncClient) -> None:
+    r = await client.post(RESET, json={"token": "x" * 43, "new_password": NEW_PASSWORD})
+    assert r.status_code == 400 and r.json()["detail"]["code"] == "INVALID_RESET_TOKEN"
+
+
+async def test_weak_password_keeps_the_token_usable(
+    client: AsyncClient, make_user: MakeUser, outbox: list,
+) -> None:
+    await make_user(email="weak@example.com")
+    await client.post(FORGOT, json={"email": "weak@example.com"})
+    token = _token(outbox)
+    weak = await client.post(RESET, json={"token": token, "new_password": "password123"})
+    assert weak.status_code == 422 and weak.json()["detail"]["code"] == "WEAK_PASSWORD"
+    ok = await client.post(RESET, json={"token": token, "new_password": NEW_PASSWORD})
+    assert ok.status_code == 204
+
+
+async def test_changing_password_kills_an_outstanding_reset_link(
+    client: AsyncClient, make_user: MakeUser, outbox: list,
+) -> None:
+    u = await make_user(email="stale@example.com")
+    await client.post(FORGOT, json={"email": "stale@example.com"})
+    token = _token(outbox)
+    changed = await client.post(
+        "/api/v1/auth/change-password", headers=u.headers,
+        json={"current_password": TEST_PASSWORD, "new_password": NEW_PASSWORD})
+    assert changed.status_code == 204
+    r = await client.post(RESET, json={"token": token, "new_password": "another-strong-pass-2"})
+    assert r.status_code == 400
+
+
+async def test_reset_signs_out_existing_sessions_but_not_later_ones(
+    client: AsyncClient, make_user: MakeUser, outbox: list,
+) -> None:
+    await make_user(email="signout@example.com")
+    creds = {"email": "signout@example.com", "password": TEST_PASSWORD}
+    old_session = (await client.post("/api/v1/auth/login", json=creds)).cookies["landed_refresh"]
+
+    await client.post(FORGOT, json={"email": "signout@example.com"})
+    await client.post(RESET, json={"token": _token(outbox), "new_password": NEW_PASSWORD})
+
+    client.cookies.clear()
+    client.cookies.set("landed_refresh", old_session, path="/api/v1/auth")
+    denied = await client.post("/api/v1/auth/refresh")
+    assert denied.status_code == 401
+
+    await asyncio.sleep(1.1)  # token timestamps are whole seconds
+    fresh = await client.post(
+        "/api/v1/auth/login", json={**creds, "password": NEW_PASSWORD})
+    client.cookies.clear()
+    client.cookies.set("landed_refresh", fresh.cookies["landed_refresh"], path="/api/v1/auth")
+    assert (await client.post("/api/v1/auth/refresh")).status_code == 200
+
+
+async def test_forgot_is_rate_limited(client: AsyncClient, outbox: list) -> None:
+    codes = [
+        (await client.post(FORGOT, json={"email": "spam@example.com"})).status_code
+        for _ in range(7)
+    ]
+    assert codes[:5] == [202] * 5 and codes[-1] == 429
+
+
+def test_reset_email_is_translated_and_carries_the_link() -> None:
+    for locale in ("en", "fr", "es", "zh", "hi", "fa"):
+        subject, body = email_service.render_password_reset(locale, "https://x.test/r?token=abc")
+        assert subject and "https://x.test/r?token=abc" in body and "{minutes}" not in body
+    assert email_service.render_password_reset("xx", "l")[0] == "Reset your Landed password"
