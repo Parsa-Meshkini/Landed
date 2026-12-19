@@ -6,6 +6,8 @@ import { matchPath, useLocation } from 'react-router'
 const TITLES: [pattern: string, key: string][] = [
   ['/login', 'auth.login.title'],
   ['/signup', 'auth.signup.title'],
+  ['/forgot-password', 'auth.forgot.title'],
+  ['/reset-password', 'auth.reset.title'],
   ['/onboarding', 'shell.pageTitle.onboarding'],
   ['/verify/:token', 'reportsPage.verify.kicker'],
   ['/dashboard', 'nav.dashboard'],
