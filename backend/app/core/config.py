@@ -88,7 +88,10 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     password_reset_ttl_minutes: int = Field(30, ge=5, le=120)
+    # Per email address (any IP, so rotating IPs can't flood one inbox) and per IP (a campus
+    # network shares one, so it is generous).
     rate_limit_password_reset_per_hour: int = 5
+    rate_limit_password_reset_ip_per_hour: int = 60
 
     stripe_secret_key: str = ""
     stripe_webhook_secret: str = ""

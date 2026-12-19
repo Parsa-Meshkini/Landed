@@ -82,14 +82,24 @@ _change_password_limit = rate_limit(
     60,
     identity=user_or_ip_key,
 )
-# Both reset endpoints share one small hourly budget per address: each forgot call can send
-# an email, and each reset call is a guess at a token.
+async def _reset_email_key(request: Request) -> str | None:
+    """One bucket per email address across all IPs, so the mail a victim gets is bounded."""
+    try:
+        payload = await request.json()
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    raw = payload.get("email") if isinstance(payload, dict) else None
+    return _digest(raw.strip().lower()) if isinstance(raw, str) and raw.strip() else None
+
+
+# Per-IP first (like login), then per email. Reset guesses only face the IP ceiling: tokens
+# are 256-bit random.
 _password_reset_limit = rate_limit(
-    "password-reset", lambda: get_settings().rate_limit_password_reset_per_hour, 3600
+    "password-reset-ip", lambda: get_settings().rate_limit_password_reset_ip_per_hour, 3600
 )
-_password_reset_account_limit = rate_limit(
-    "password-reset-account", lambda: get_settings().rate_limit_password_reset_per_hour, 3600,
-    identity=_login_account_key,
+_password_reset_email_limit = rate_limit(
+    "password-reset-email", lambda: get_settings().rate_limit_password_reset_per_hour, 3600,
+    identity=_reset_email_key,
 )
 
 
@@ -167,7 +177,7 @@ async def change_password(
 @router.post(
     "/password/forgot",
     status_code=status.HTTP_202_ACCEPTED,
-    dependencies=[Depends(_password_reset_account_limit)],
+    dependencies=[Depends(_password_reset_limit), Depends(_password_reset_email_limit)],
     responses={429: ERR},
 )
 async def forgot_password(

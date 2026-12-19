@@ -124,3 +124,11 @@ def test_reset_email_is_translated_and_carries_the_link() -> None:
         subject, body = email_service.render_password_reset(locale, "https://x.test/r?token=abc")
         assert subject and "https://x.test/r?token=abc" in body and "{minutes}" not in body
     assert email_service.render_password_reset("xx", "l")[0] == "Reset your Landed password"
+
+
+async def test_forgot_email_cap_is_per_address(client: AsyncClient, outbox: list) -> None:
+    codes = []
+    for _ in range(7):
+        r = await client.post(FORGOT, json={"email": "victim@example.com"})
+        codes.append(r.status_code)
+    assert codes.count(429) >= 1
