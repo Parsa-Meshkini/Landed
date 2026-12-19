@@ -99,6 +99,11 @@ export function LoginPage() {
           {busy ? t('auth.login.submitting') : t('auth.login.submit')}
         </Button>
       </form>
+      <p className="mt-4 text-sm">
+        <Link to="/forgot-password" className="font-medium text-accent underline underline-offset-4">
+          {t('auth.login.forgot')}
+        </Link>
+      </p>
       <p className="mt-6 text-sm">
         {t('auth.login.noAccount')}{' '}
         <Link to="/signup" className="font-medium text-accent underline underline-offset-4">

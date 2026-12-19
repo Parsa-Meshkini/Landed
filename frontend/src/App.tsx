@@ -10,8 +10,10 @@ import { AppShell } from '@/components/layout/AppShell'
 import { RouteFallback } from '@/components/layout/RouteFallback'
 import { ScrollToTop } from '@/components/layout/ScrollToTop'
 import { DashboardPage } from '@/pages/app/DashboardPage'
+import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { OnboardingPage } from '@/pages/auth/OnboardingPage'
+import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
 import { SignupPage } from '@/pages/auth/SignupPage'
 
 const ChecklistPage = lazy(() => import('@/pages/app/ChecklistPage').then((m) => ({ default: m.ChecklistPage })))
@@ -52,6 +54,8 @@ export default function App() {
               <Route path="/pricing" element={<PricingPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/verify/:token" element={<PublicVerifyPage />} />
 
               <Route element={<ProtectedRoute allowIncomplete />}>
