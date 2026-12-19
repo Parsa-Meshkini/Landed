@@ -79,6 +79,22 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     frontend_url: str = "http://localhost:5173"
 
+    # Outgoing email. "log" prints the message instead of sending it (dev/tests; in production
+    # it never prints links). "smtp" works with Postmark, SES, Resend and any other SMTP relay.
+    email_backend: Literal["log", "smtp"] = "log"
+    email_from: str = "Landed <no-reply@landed.example>"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    password_reset_ttl_minutes: int = Field(30, ge=5, le=120)
+    # 429s only hit the abusive client (per IP, and per IP+email). The mail cap per address is
+    # silent: over it we still answer 202 but send nothing, so an attacker can bound a victim's
+    # inbox but can never lock the owner out of recovery.
+    rate_limit_password_reset_ip_per_hour: int = 60
+    rate_limit_password_reset_account_per_hour: int = 10
+    password_reset_mails_per_address_per_hour: int = 5
+
     stripe_secret_key: str = ""
     stripe_webhook_secret: str = ""
     stripe_plus_price_id: str = ""
