@@ -212,7 +212,7 @@ async def test_delete_account_cascades_and_anonymizes(
     await db.commit()
     uid = owner.user.id
 
-    refresh, _ = create_refresh_token(uid)
+    refresh, _ = create_refresh_token(uid, owner.user.password_hash)
     cookie_name = get_settings().refresh_cookie_name
     r = await client.delete("/api/v1/privacy/account", headers={
         **owner.headers, "Cookie": f"{cookie_name}={refresh}"})

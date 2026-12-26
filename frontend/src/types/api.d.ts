@@ -136,7 +136,8 @@ export interface paths {
         put?: never;
         /**
          * Change Password
-         * @description Update the signed-in user's password.
+         * @description Update the signed-in user's password and sign out every other session. This browser gets
+         *     a new refresh cookie; its old access token stops working, so refresh to continue.
          *     Errors: `INVALID_CREDENTIALS` (401), `WEAK_PASSWORD` (422).
          */
         post: operations["auth_change_password"];

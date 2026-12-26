@@ -22,6 +22,7 @@ from app.core.security import (
     create_refresh_token,
     decode_token,
     hash_password,
+    password_fingerprint,
     verify_password,
 )
 from app.core.store import get_store
@@ -38,14 +39,6 @@ def _revoked_key(jti: str) -> str:
 
 def _reset_key(token: str) -> str:
     return f"pwreset:{hashlib.sha256(token.encode()).hexdigest()}"
-
-
-def _sessions_cutoff_key(user_id: object) -> str:
-    return f"sessions-revoked-at:{user_id}"
-
-
-def _password_fingerprint(user: User) -> str:
-    return hashlib.sha256(user.password_hash.encode()).hexdigest()[:16]
 
 
 def _grace_key(jti: str) -> str:
@@ -123,8 +116,8 @@ def clear_refresh_cookie(response: Response) -> None:
 
 async def issue_session(db: AsyncSession, user: User, response: Response,
                         rotated_from: TokenClaims | None = None) -> TokenResponse:
-    access, _ = create_access_token(user.id, user.role.value)
-    refresh, refresh_claims = create_refresh_token(user.id)
+    access, _ = create_access_token(user.id, user.role.value, user.password_hash)
+    refresh, refresh_claims = create_refresh_token(user.id, user.password_hash)
     grace = get_settings().refresh_reuse_grace_seconds
     if rotated_from is not None and grace > 0:
         await get_store().set_value(_grace_key(rotated_from.jti), refresh_claims.jti, grace)
@@ -140,13 +133,6 @@ async def revoke(claims: TokenClaims) -> None:
     ttl = int((claims.expires_at - datetime.now(UTC)).total_seconds())
     if ttl > 0:
         await get_store().set_flag(_revoked_key(claims.jti), ttl)
-
-
-async def signed_out_everywhere(claims: TokenClaims) -> bool:
-    """True when a password reset ended every session up to a moment at or after this token's
-    issue time. Applies to access and refresh tokens alike."""
-    cutoff = await get_store().get_value(_sessions_cutoff_key(claims.user_id))
-    return cutoff is not None and claims.issued_at <= int(cutoff)
 
 
 async def rotate_refresh(db: AsyncSession, token: str | None) -> RefreshGrant:
@@ -165,15 +151,13 @@ async def rotate_refresh(db: AsyncSession, token: str | None) -> RefreshGrant:
     except InvalidToken as exc:
         raise invalid from exc
     store = get_store()
-    if await signed_out_everywhere(claims):
-        raise invalid
     first_use = not await store.has_flag(_revoked_key(claims.jti))
     if not first_use:
         successor = await store.get_value(_grace_key(claims.jti))
         if successor is None or await store.has_flag(_revoked_key(successor)):
             raise invalid
     user = await db.get(User, claims.user_id)
-    if user is None:
+    if user is None or not claims.matches_password(user.password_hash):
         raise invalid
     if first_use:
         await revoke(claims)
@@ -182,7 +166,8 @@ async def rotate_refresh(db: AsyncSession, token: str | None) -> RefreshGrant:
 
 async def _replace_password(db: AsyncSession, user: User, new_password: str) -> bool:
     """Compare-and-swap on the hash the caller just validated against. False means another
-    request changed the password in between, so that validation no longer holds."""
+    request changed the password in between, so that validation no longer holds.
+    Success ends every session: tokens carry a fingerprint of the old hash."""
     result = await db.execute(
         update(User)
         .where(User.id == user.id, User.password_hash == user.password_hash)
@@ -222,7 +207,7 @@ async def start_password_reset(db: AsyncSession, email: str) -> tuple[User, str]
     token = secrets.token_urlsafe(32)
     ttl = get_settings().password_reset_ttl_minutes * 60
     await get_store().set_value(
-        _reset_key(token), f"{user.id}:{_password_fingerprint(user)}", ttl)
+        _reset_key(token), f"{user.id}:{password_fingerprint(user.password_hash)}", ttl)
     return user, token
 
 
@@ -234,17 +219,13 @@ async def reset_password(db: AsyncSession, token: str, new_password: str) -> Non
         raise invalid
     user_id, _, fingerprint = stored.partition(":")
     user = await db.get(User, uuid.UUID(user_id))
-    if user is None or fingerprint != _password_fingerprint(user):
+    if user is None or fingerprint != password_fingerprint(user.password_hash):
         raise invalid
     if is_weak_password(new_password, email=user.email, name=user.name):
         raise AppError(status.HTTP_422_UNPROCESSABLE_CONTENT, "WEAK_PASSWORD",
                        "This password is too common or easy to guess")
     if not await _replace_password(db, user, new_password):
         raise invalid
-    # Every access and refresh token issued up to now stops working; later logins are unaffected.
-    await get_store().set_value(
-        _sessions_cutoff_key(user.id), str(int(datetime.now(UTC).timestamp())),
-        get_settings().jwt_refresh_expire_days * 86400)
 
 
 async def logout(token: str | None) -> None:
