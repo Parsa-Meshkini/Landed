@@ -98,8 +98,10 @@ _password_reset_account_limit = rate_limit(
 
 async def _may_mail(kind: str, address: str) -> bool:
     """Silent per-address cap: over it the answer stays the same but nothing is sent."""
-    sent, _ = await get_store().incr_window(f"mail:{kind}:{_digest(address)}", 3600)
-    return sent <= get_settings().password_reset_mails_per_address_per_hour
+    s = get_settings()
+    sent, _ = await get_store().incr_window(
+        f"mail:{kind}:{_digest(address)}", s.password_reset_ttl_minutes * 60)
+    return sent <= s.password_reset_mails_per_address
 
 
 def _cookie(request: Request) -> str | None:

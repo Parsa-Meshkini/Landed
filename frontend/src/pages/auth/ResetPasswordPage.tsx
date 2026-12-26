@@ -9,6 +9,9 @@ import { MIN_PASSWORD_LENGTH, isWeakPassword } from '@/components/auth/validatio
 import { Button } from '@/components/ui/button'
 import { ApiError, api } from '@/lib/api-client'
 
+/** The API rejects anything shorter, e.g. a link a mail client cut off. */
+const MIN_TOKEN_LENGTH = 20
+
 type Errors = Partial<Record<'password' | 'confirm', string>>
 
 export function ResetPasswordPage() {
@@ -21,7 +24,7 @@ export function ResetPasswordPage() {
   const [confirm, setConfirm] = useState('')
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState<string | null>(null)
-  const [invalidLink, setInvalidLink] = useState(!token)
+  const [invalidLink, setInvalidLink] = useState(token.length < MIN_TOKEN_LENGTH)
   const [done, setDone] = useState(false)
   const [busy, setBusy] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
