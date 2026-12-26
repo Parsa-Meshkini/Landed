@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { TextField } from '@/components/auth/TextField'
+import { ChangeEmailForm } from '@/components/settings/ChangeEmailForm'
 import { isWeakPassword, MIN_PASSWORD_LENGTH } from '@/components/auth/validation'
 import { api, ApiError } from '@/lib/api-client'
 import { useAuth } from '@/hooks/useAuth'
@@ -20,6 +21,7 @@ export function AccountSection() {
 
   return (
     <div className="max-w-xl space-y-4">
+      <ChangeEmailForm />
       <ChangePasswordForm />
       <Link
         to="/settings/privacy"

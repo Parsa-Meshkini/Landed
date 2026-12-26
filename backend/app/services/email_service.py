@@ -56,8 +56,58 @@ _RESET: dict[str, tuple[str, str, str, str]] = {
 }
 
 
+_EMAIL_CHANGE: dict[str, tuple[str, str, str, str]] = {
+    "en": (
+        "Confirm your new Landed email",
+        "Open this link to use this address for your Landed account:",
+        "The link works once and expires in {minutes} minutes.",
+        "If you didn't ask for this, ignore this email. Nothing will change.",
+    ),
+    "fr": (
+        "Confirmez votre nouveau courriel Landed",
+        "Ouvrez ce lien pour utiliser cette adresse avec votre compte Landed :",
+        "Le lien ne fonctionne qu'une fois et expire dans {minutes} minutes.",
+        "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message. Rien ne changera.",
+    ),
+    "es": (
+        "Confirma tu nuevo correo de Landed",
+        "Abre este enlace para usar esta dirección en tu cuenta de Landed:",
+        "El enlace funciona una sola vez y caduca en {minutes} minutos.",
+        "Si no lo pediste, ignora este correo. No cambiará nada.",
+    ),
+    "zh": (
+        "确认你的 Landed 新邮箱",
+        "请打开此链接，将此邮箱用于你的 Landed 账户：",
+        "该链接只能使用一次，{minutes} 分钟后失效。",
+        "如果这不是你本人的操作，请忽略此邮件，不会有任何更改。",
+    ),
+    "hi": (
+        "अपने नए Landed ईमेल की पुष्टि करें",
+        "अपने Landed खाते के लिए इस पते का उपयोग करने के लिए यह लिंक खोलें:",
+        "यह लिंक केवल एक बार काम करता है और {minutes} मिनट में समाप्त हो जाता है।",
+        "अगर यह अनुरोध आपने नहीं किया, तो इस ईमेल को अनदेखा करें। कुछ नहीं बदलेगा।",
+    ),
+    "fa": (
+        "ایمیل جدید Landed خود را تأیید کنید",
+        "برای استفاده از این نشانی در حساب Landed خود، این پیوند را باز کنید:",
+        "این پیوند فقط یک بار کار می‌کند و پس از {minutes} دقیقه منقضی می‌شود.",
+        "اگر این درخواست از طرف شما نبوده، این ایمیل را نادیده بگیرید. چیزی تغییر نمی‌کند.",
+    ),
+}
+
+
 def render_password_reset(locale: str, link: str) -> tuple[str, str]:
-    subject, intro, expiry, ignore = _RESET.get(locale, _RESET["en"])
+    return _render(_RESET, locale, link)
+
+
+def render_email_change(locale: str, link: str) -> tuple[str, str]:
+    return _render(_EMAIL_CHANGE, locale, link)
+
+
+def _render(
+    texts: dict[str, tuple[str, str, str, str]], locale: str, link: str,
+) -> tuple[str, str]:
+    subject, intro, expiry, ignore = texts.get(locale, texts["en"])
     minutes = get_settings().password_reset_ttl_minutes
     return subject, f"{intro}\n\n{link}\n\n{expiry.format(minutes=minutes)}\n{ignore}\n"
 

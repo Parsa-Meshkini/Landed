@@ -7,6 +7,7 @@ PLANNED = {
     ("post", "/api/v1/auth/register"), ("post", "/api/v1/auth/login"),
     ("post", "/api/v1/auth/refresh"), ("post", "/api/v1/auth/logout"),
     ("get", "/api/v1/auth/me"), ("post", "/api/v1/auth/change-password"),
+    ("post", "/api/v1/auth/change-email"), ("post", "/api/v1/auth/email/confirm"),
     ("post", "/api/v1/auth/password/forgot"), ("post", "/api/v1/auth/password/reset"),
     ("get", "/api/v1/profile"), ("patch", "/api/v1/profile"),
     ("get", "/api/v1/checklist"), ("patch", "/api/v1/checklist/{item_id}"),

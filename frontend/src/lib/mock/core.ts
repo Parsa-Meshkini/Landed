@@ -127,6 +127,28 @@ export const routes: MockRoute[] = [
       return undefined
     },
   ],
+  [
+    'POST',
+    /^\/auth\/change-email$/,
+    ({ body }) => {
+      const input = body as { current_password: string }
+      const record = db.session.userId ? db.users[db.session.userId] : undefined
+      if (!record || record.password !== input.current_password) {
+        fail(401, 'INVALID_CREDENTIALS', 'Current password is incorrect.')
+      }
+      return { accepted: true }
+    },
+  ],
+  [
+    'POST',
+    /^\/auth\/email\/confirm$/,
+    ({ body }) => {
+      if ((body as { token: string }).token.startsWith('invalid')) {
+        fail(400, 'INVALID_EMAIL_TOKEN', 'This confirmation link is invalid or has expired')
+      }
+      return undefined
+    },
+  ],
   ['POST', /^\/auth\/password\/forgot$/, () => ({ accepted: true })],
   [
     'POST',

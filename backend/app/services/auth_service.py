@@ -22,7 +22,6 @@ from app.core.security import (
     create_refresh_token,
     decode_token,
     hash_password,
-    password_fingerprint,
     verify_password,
 )
 from app.core.store import get_store
@@ -39,6 +38,15 @@ def _revoked_key(jti: str) -> str:
 
 def _reset_key(token: str) -> str:
     return f"pwreset:{hashlib.sha256(token.encode()).hexdigest()}"
+
+
+def _email_change_key(token: str) -> str:
+    return f"emailchange:{hashlib.sha256(token.encode()).hexdigest()}"
+
+
+def _credentials_fingerprint(user: User) -> str:
+    """Binds an emailed link to the current email and password: changing either kills it."""
+    return hashlib.sha256(f"{user.email}:{user.password_hash}".encode()).hexdigest()[:16]
 
 
 def _grace_key(jti: str) -> str:
@@ -164,14 +172,17 @@ async def rotate_refresh(db: AsyncSession, token: str | None) -> RefreshGrant:
     return RefreshGrant(user=user, rotated=claims if first_use else None)
 
 
-async def _replace_password(db: AsyncSession, user: User, new_password: str) -> bool:
-    """Compare-and-swap on the hash the caller just validated against. False means another
-    request changed the password in between, so that validation no longer holds.
-    Success ends every session: tokens carry a fingerprint of the old hash."""
+async def _update_if_unchanged(db: AsyncSession, user: User, **values: str) -> bool:
+    """Compare-and-swap on the credentials the caller just validated against. False means
+    another request changed them in between, so that validation no longer holds.
+    A new password ends every session: tokens carry a fingerprint of the old hash."""
     result = await db.execute(
         update(User)
-        .where(User.id == user.id, User.password_hash == user.password_hash)
-        .values(password_hash=hash_password(new_password))
+        .where(
+            User.id == user.id, User.email == user.email,
+            User.password_hash == user.password_hash,
+        )
+        .values(**values)
     )
     await db.commit()
     return result.rowcount == 1
@@ -193,21 +204,57 @@ async def change_password(
             "WEAK_PASSWORD",
             "This password is too common or easy to guess",
         )
-    if not await _replace_password(db, user, new_password):
+    if not await _update_if_unchanged(db, user, password_hash=hash_password(new_password)):
         raise wrong_password
+
+
+async def start_email_change(
+    db: AsyncSession, user: User, current_password: str, new_email: str,
+) -> str | None:
+    """Return a one-time token to send to the new address, or None if that address already
+    has an account. The caller answers the same either way. Nothing changes until confirmed."""
+    if not verify_password(current_password, user.password_hash):
+        raise AppError(status.HTTP_401_UNAUTHORIZED, "INVALID_CREDENTIALS",
+                       "Current password is incorrect")
+    if await db.scalar(select(User.id).where(func.lower(User.email) == new_email)):
+        return None
+    token = secrets.token_urlsafe(32)
+    await get_store().set_value(
+        _email_change_key(token), f"{user.id}:{_credentials_fingerprint(user)}:{new_email}",
+        get_settings().password_reset_ttl_minutes * 60)
+    return token
+
+
+async def confirm_email_change(db: AsyncSession, token: str) -> None:
+    invalid = AppError(status.HTTP_400_BAD_REQUEST, "INVALID_EMAIL_TOKEN",
+                       "This confirmation link is invalid or has expired")
+    stored = await get_store().get_value(_email_change_key(token))
+    if stored is None:
+        raise invalid
+    user_id, fingerprint, new_email = stored.split(":", 2)
+    user = await db.get(User, uuid.UUID(user_id))
+    if user is None or fingerprint != _credentials_fingerprint(user):
+        raise invalid
+    try:
+        changed = await _update_if_unchanged(db, user, email=new_email)
+    except IntegrityError as exc:  # someone registered the address after the link was sent
+        await db.rollback()
+        raise invalid from exc
+    if not changed:
+        raise invalid
 
 
 async def start_password_reset(db: AsyncSession, email: str) -> tuple[User, str] | None:
     """Return (user, one-time token) for a known email, else None. The caller answers the
-    same either way. The token is bound to the current password hash, so using it (or any
-    other password change) makes it dead: no delete needed."""
+    same either way. The token is bound to the current email and password, so using it (or
+    changing either any other way) makes it dead: no delete needed."""
     user = await db.scalar(select(User).where(func.lower(User.email) == email.strip().lower()))
     if user is None:
         return None
     token = secrets.token_urlsafe(32)
     ttl = get_settings().password_reset_ttl_minutes * 60
     await get_store().set_value(
-        _reset_key(token), f"{user.id}:{password_fingerprint(user.password_hash)}", ttl)
+        _reset_key(token), f"{user.id}:{_credentials_fingerprint(user)}", ttl)
     return user, token
 
 
@@ -219,12 +266,12 @@ async def reset_password(db: AsyncSession, token: str, new_password: str) -> Non
         raise invalid
     user_id, _, fingerprint = stored.partition(":")
     user = await db.get(User, uuid.UUID(user_id))
-    if user is None or fingerprint != password_fingerprint(user.password_hash):
+    if user is None or fingerprint != _credentials_fingerprint(user):
         raise invalid
     if is_weak_password(new_password, email=user.email, name=user.name):
         raise AppError(status.HTTP_422_UNPROCESSABLE_CONTENT, "WEAK_PASSWORD",
                        "This password is too common or easy to guess")
-    if not await _replace_password(db, user, new_password):
+    if not await _update_if_unchanged(db, user, password_hash=hash_password(new_password)):
         raise invalid
 
 

@@ -8,6 +8,7 @@ const TITLES: [pattern: string, key: string][] = [
   ['/signup', 'auth.signup.title'],
   ['/forgot-password', 'auth.forgot.title'],
   ['/reset-password', 'auth.reset.title'],
+  ['/confirm-email', 'auth.confirmEmail.title'],
   ['/onboarding', 'shell.pageTitle.onboarding'],
   ['/verify/:token', 'reportsPage.verify.kicker'],
   ['/dashboard', 'nav.dashboard'],

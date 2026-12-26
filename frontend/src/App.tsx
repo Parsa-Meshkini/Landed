@@ -10,6 +10,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { RouteFallback } from '@/components/layout/RouteFallback'
 import { ScrollToTop } from '@/components/layout/ScrollToTop'
 import { DashboardPage } from '@/pages/app/DashboardPage'
+import { ConfirmEmailPage } from '@/pages/auth/ConfirmEmailPage'
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { OnboardingPage } from '@/pages/auth/OnboardingPage'
@@ -56,6 +57,7 @@ export default function App() {
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/confirm-email" element={<ConfirmEmailPage />} />
               <Route path="/verify/:token" element={<PublicVerifyPage />} />
 
               <Route element={<ProtectedRoute allowIncomplete />}>

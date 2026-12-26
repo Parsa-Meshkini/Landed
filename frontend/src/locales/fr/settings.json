@@ -110,6 +110,18 @@
         "error": "Impossible de modifier le mot de passe. Veuillez réessayer.",
         "show": "Afficher le mot de passe",
         "hide": "Masquer le mot de passe"
+      },
+      "changeEmail": {
+        "title": "Changer de courriel",
+        "hint": "Votre courriel est {{email}}. Nous enverrons un lien à la nouvelle adresse et rien ne change tant que vous ne l'ouvrez pas.",
+        "new": "Nouveau courriel",
+        "password": "Votre mot de passe",
+        "submit": "Envoyer le lien de confirmation",
+        "submitting": "Envoi…",
+        "sent": "Si cette adresse peut être utilisée, un lien de confirmation est en route. Il expire dans 30 minutes.",
+        "same": "C'est déjà votre courriel.",
+        "wrongPassword": "Votre mot de passe est incorrect.",
+        "error": "Impossible de changer votre courriel. Veuillez réessayer."
       }
     },
     "errors": {
