@@ -55,6 +55,9 @@ playwright/.cache/
 *.swo
 *~
 
+# Local agent state
+.omc/
+
 # OS files
 .DS_Store
 Thumbs.db

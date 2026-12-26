@@ -73,6 +73,7 @@ or run the workflow manually, or `git checkout <sha>` and re-run the compose com
 | `FRONTEND_URL`, `CORS_ORIGINS` | yes | `https://<your-domain>`; used for Stripe redirects, verify links and referral links |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | yes | the demo admin; the password is never overwritten on re-seed, and a placeholder like `change-me-admin` is refused |
 | `STRIPE_SECRET_KEY`, `STRIPE_PLUS_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | for billing | without them, billing endpoints return 503 `BILLING_NOT_CONFIGURED` |
+| `EMAIL_BACKEND`, `EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | for password reset | set `EMAIL_BACKEND=smtp` and a sender on a verified domain; with the default `log`, production sends nothing |
 | `WEB_CONCURRENCY` | no | uvicorn workers (default 2) |
 | `LOG_LEVEL`, `LOG_FORMAT` | no | `INFO`; `json` by default outside dev/test |
 
