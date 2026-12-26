@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from fastapi import Response, status
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -142,6 +142,13 @@ async def revoke(claims: TokenClaims) -> None:
         await get_store().set_flag(_revoked_key(claims.jti), ttl)
 
 
+async def signed_out_everywhere(claims: TokenClaims) -> bool:
+    """True when a password reset ended every session up to a moment at or after this token's
+    issue time. Applies to access and refresh tokens alike."""
+    cutoff = await get_store().get_value(_sessions_cutoff_key(claims.user_id))
+    return cutoff is not None and claims.issued_at <= int(cutoff)
+
+
 async def rotate_refresh(db: AsyncSession, token: str | None) -> RefreshGrant:
     """Validate the refresh cookie and revoke it (rotation).
 
@@ -158,9 +165,8 @@ async def rotate_refresh(db: AsyncSession, token: str | None) -> RefreshGrant:
     except InvalidToken as exc:
         raise invalid from exc
     store = get_store()
-    cutoff = await store.get_value(_sessions_cutoff_key(claims.user_id))
-    if cutoff is not None and claims.issued_at <= int(cutoff):
-        raise invalid  # signed out everywhere by a password reset
+    if await signed_out_everywhere(claims):
+        raise invalid
     first_use = not await store.has_flag(_revoked_key(claims.jti))
     if not first_use:
         successor = await store.get_value(_grace_key(claims.jti))
@@ -174,23 +180,36 @@ async def rotate_refresh(db: AsyncSession, token: str | None) -> RefreshGrant:
     return RefreshGrant(user=user, rotated=claims if first_use else None)
 
 
+async def _replace_password(db: AsyncSession, user: User, new_password: str) -> bool:
+    """Compare-and-swap on the hash the caller just validated against. False means another
+    request changed the password in between, so that validation no longer holds."""
+    result = await db.execute(
+        update(User)
+        .where(User.id == user.id, User.password_hash == user.password_hash)
+        .values(password_hash=hash_password(new_password))
+    )
+    await db.commit()
+    return result.rowcount == 1
+
+
 async def change_password(
     db: AsyncSession, user: User, current_password: str, new_password: str,
 ) -> None:
+    wrong_password = AppError(
+        status.HTTP_401_UNAUTHORIZED,
+        "INVALID_CREDENTIALS",
+        "Current password is incorrect",
+    )
     if not verify_password(current_password, user.password_hash):
-        raise AppError(
-            status.HTTP_401_UNAUTHORIZED,
-            "INVALID_CREDENTIALS",
-            "Current password is incorrect",
-        )
+        raise wrong_password
     if is_weak_password(new_password, email=user.email, name=user.name):
         raise AppError(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "WEAK_PASSWORD",
             "This password is too common or easy to guess",
         )
-    user.password_hash = hash_password(new_password)
-    await db.commit()
+    if not await _replace_password(db, user, new_password):
+        raise wrong_password
 
 
 async def start_password_reset(db: AsyncSession, email: str) -> tuple[User, str] | None:
@@ -220,9 +239,9 @@ async def reset_password(db: AsyncSession, token: str, new_password: str) -> Non
     if is_weak_password(new_password, email=user.email, name=user.name):
         raise AppError(status.HTTP_422_UNPROCESSABLE_CONTENT, "WEAK_PASSWORD",
                        "This password is too common or easy to guess")
-    user.password_hash = hash_password(new_password)
-    await db.commit()
-    # Every refresh token issued up to now stops working; later logins are unaffected.
+    if not await _replace_password(db, user, new_password):
+        raise invalid
+    # Every access and refresh token issued up to now stops working; later logins are unaffected.
     await get_store().set_value(
         _sessions_cutoff_key(user.id), str(int(datetime.now(UTC).timestamp())),
         get_settings().jwt_refresh_expire_days * 86400)
