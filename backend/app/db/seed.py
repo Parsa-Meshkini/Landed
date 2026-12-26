@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-from sqlalchemy import select, update
+from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -109,9 +109,11 @@ async def _unique_referral_code(session: AsyncSession) -> str:
 async def seed_admin(session: AsyncSession) -> bool:
     settings = get_settings()
     email = settings.seed_admin_email.lower()
-    user = await session.scalar(select(User).where(User.email == email))
-    if user is not None:
-        user.role = Role.ADMIN  # never overwrite an existing password
+    # Emails are changeable and signup doesn't verify them, so holding the seed address proves
+    # nothing: never promote its owner, and never add a second admin with the seed password.
+    if await session.scalar(
+        select(User.id).where(or_(User.role == Role.ADMIN, User.email == email)).limit(1)
+    ):
         return False
     user = User(
         email=email,

@@ -41,12 +41,25 @@ async def test_email_changes_only_after_the_new_address_confirms(
 
     token = _token(outbox)
     assert (await client.post(CONFIRM, json={"token": token})).status_code == 204
+    assert outbox[-1][:2] == ("old@example.com", "Your Landed email was changed")
     creds = {"password": TEST_PASSWORD}
     assert (await client.post(LOGIN, json={"email": "new@example.com", **creds})).status_code == 200
     assert (await client.post(LOGIN, json={"email": "old@example.com", **creds})).status_code == 401
 
     again = await client.post(CONFIRM, json={"token": token})
     assert again.status_code == 400 and again.json()["detail"]["code"] == "INVALID_EMAIL_TOKEN"
+
+
+async def test_used_link_stays_dead_after_changing_the_email_back(
+    client: AsyncClient, make_user: MakeUser, outbox: list,
+) -> None:
+    u = await make_user(email="a@example.com")
+    await client.post(CHANGE, headers=u.headers, json=_body("b@example.com"))
+    first = _token(outbox)
+    assert (await client.post(CONFIRM, json={"token": first})).status_code == 204
+    await client.post(CHANGE, headers=u.headers, json=_body("a@example.com"))
+    assert (await client.post(CONFIRM, json={"token": _token(outbox)})).status_code == 204
+    assert (await client.post(CONFIRM, json={"token": first})).status_code == 400
 
 
 async def test_wrong_password_and_signed_out_are_refused(
@@ -120,6 +133,16 @@ async def test_mail_to_one_address_is_capped_silently(
     assert len(outbox) == 5
 
 
+async def test_one_account_cannot_mail_many_strangers(
+    client: AsyncClient, make_user: MakeUser, outbox: list,
+) -> None:
+    u = await make_user()
+    for i in range(7):
+        r = await client.post(CHANGE, headers=u.headers, json=_body(f"stranger{i}@example.com"))
+        assert r.status_code == 202
+    assert len(outbox) == 5
+
+
 def test_confirmation_email_is_translated_and_carries_the_link() -> None:
     subjects = set()
     for locale in ("en", "fr", "es", "zh", "hi", "fa"):
@@ -127,3 +150,4 @@ def test_confirmation_email_is_translated_and_carries_the_link() -> None:
         assert "https://x.test/c?token=abc" in body and "{minutes}" not in body
         subjects.add(subject)
     assert len(subjects) == 6
+    assert len({email_service.render_email_changed(x)[1] for x in email_service._RESET}) == 6

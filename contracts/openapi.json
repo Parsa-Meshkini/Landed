@@ -412,7 +412,7 @@
           "auth"
         ],
         "summary": "Confirm Email",
-        "description": "Apply an email change with the emailed token. No session needed: the link may be opened\non another device. Errors: `INVALID_EMAIL_TOKEN` (400: unknown, used or expired).",
+        "description": "Apply an email change with the emailed token. No session needed: the link may be opened\non another device. The previous address gets a notice.\nErrors: `INVALID_EMAIL_TOKEN` (400: unknown, used or expired).",
         "operationId": "auth_confirm_email",
         "requestBody": {
           "content": {

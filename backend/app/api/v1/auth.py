@@ -192,7 +192,12 @@ async def change_email(
     Errors: `INVALID_CREDENTIALS` (401)."""
     new_email = body.new_email.lower()
     token = await auth_service.start_email_change(db, user, body.current_password, new_email)
-    if token is not None and await _may_mail("change-email", new_email):
+    # Capped per sender too, so one account can't mail many strangers.
+    if (
+        token is not None
+        and await _may_mail("change-email-from", str(user.id))
+        and await _may_mail("change-email", new_email)
+    ):
         link = f"{get_settings().frontend_url.rstrip('/')}/confirm-email?token={token}"
         subject, text = email_service.render_email_change(user.locale.value, link)
         background.add_task(email_service.send_email, new_email, subject, text)
@@ -205,10 +210,15 @@ async def change_email(
     dependencies=[Depends(_password_reset_limit)],
     responses={400: ERR, 429: ERR},
 )
-async def confirm_email(body: ConfirmEmailRequest, db: DB) -> Response:
+async def confirm_email(
+    body: ConfirmEmailRequest, background: BackgroundTasks, db: DB,
+) -> Response:
     """Apply an email change with the emailed token. No session needed: the link may be opened
-    on another device. Errors: `INVALID_EMAIL_TOKEN` (400: unknown, used or expired)."""
-    await auth_service.confirm_email_change(db, body.token)
+    on another device. The previous address gets a notice.
+    Errors: `INVALID_EMAIL_TOKEN` (400: unknown, used or expired)."""
+    old_email, locale = await auth_service.confirm_email_change(db, body.token)
+    subject, text = email_service.render_email_changed(locale)
+    background.add_task(email_service.send_email, old_email, subject, text)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

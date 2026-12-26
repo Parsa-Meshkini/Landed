@@ -181,7 +181,8 @@ export interface paths {
         /**
          * Confirm Email
          * @description Apply an email change with the emailed token. No session needed: the link may be opened
-         *     on another device. Errors: `INVALID_EMAIL_TOKEN` (400: unknown, used or expired).
+         *     on another device. The previous address gets a notice.
+         *     Errors: `INVALID_EMAIL_TOKEN` (400: unknown, used or expired).
          */
         post: operations["auth_confirm_email"];
         delete?: never;

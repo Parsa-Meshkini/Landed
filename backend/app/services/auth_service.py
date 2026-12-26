@@ -225,16 +225,18 @@ async def start_email_change(
     return token
 
 
-async def confirm_email_change(db: AsyncSession, token: str) -> None:
+async def confirm_email_change(db: AsyncSession, token: str) -> tuple[str, str]:
+    """Apply the change. Returns (previous email, locale) so the caller can warn that address."""
     invalid = AppError(status.HTTP_400_BAD_REQUEST, "INVALID_EMAIL_TOKEN",
                        "This confirmation link is invalid or has expired")
-    stored = await get_store().get_value(_email_change_key(token))
+    stored = await get_store().pop_value(_email_change_key(token))
     if stored is None:
         raise invalid
     user_id, fingerprint, new_email = stored.split(":", 2)
     user = await db.get(User, uuid.UUID(user_id))
     if user is None or fingerprint != _credentials_fingerprint(user):
         raise invalid
+    old_email, locale = user.email, user.locale.value
     try:
         changed = await _update_if_unchanged(db, user, email=new_email)
     except IntegrityError as exc:  # someone registered the address after the link was sent
@@ -242,6 +244,7 @@ async def confirm_email_change(db: AsyncSession, token: str) -> None:
         raise invalid from exc
     if not changed:
         raise invalid
+    return old_email, locale
 
 
 async def start_password_reset(db: AsyncSession, email: str) -> tuple[User, str] | None:

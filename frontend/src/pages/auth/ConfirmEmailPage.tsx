@@ -7,6 +7,9 @@ import { rateLimitMessage } from '@/components/auth/rate-limit-message'
 import { Button } from '@/components/ui/button'
 import { ApiError, api } from '@/lib/api-client'
 
+/** The API rejects anything shorter, e.g. a link a mail client cut off. */
+const MIN_TOKEN_LENGTH = 20
+
 /** Confirms on a click, not on load, so a mail scanner that opens the link can't use it up. */
 export function ConfirmEmailPage() {
   const { t } = useTranslation()
@@ -14,7 +17,7 @@ export function ConfirmEmailPage() {
   const [, setParams] = useSearchParams()
   // Held in state, so drop it from the address bar and history right away.
   useEffect(() => setParams({}, { replace: true }), [setParams])
-  const [state, setState] = useState<'ready' | 'busy' | 'done' | 'invalid'>(token ? 'ready' : 'invalid')
+  const [state, setState] = useState<'ready' | 'busy' | 'done' | 'invalid'>(token.length < MIN_TOKEN_LENGTH ? 'invalid' : 'ready')
   const [error, setError] = useState<string | null>(null)
 
   async function onConfirm() {

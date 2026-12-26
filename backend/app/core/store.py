@@ -24,6 +24,9 @@ class Store(Protocol):
 
     async def get_value(self, key: str) -> str | None: ...
 
+    async def pop_value(self, key: str) -> str | None:
+        """Read and delete in one step, so only one caller ever gets the value."""
+
     async def ping(self) -> bool: ...
 
 
@@ -63,6 +66,11 @@ class MemoryStore:
             return None
         return item[0]
 
+    async def pop_value(self, key: str) -> str | None:
+        value = await self.get_value(key)
+        self._values.pop(key, None)
+        return value
+
     async def ping(self) -> bool:
         return True
 
@@ -94,6 +102,10 @@ class RedisStore:
 
     async def get_value(self, key: str) -> str | None:
         value = await self._r.get(key)
+        return None if value is None else str(value)
+
+    async def pop_value(self, key: str) -> str | None:
+        value = await self._r.getdel(key)
         return None if value is None else str(value)
 
     async def ping(self) -> bool:
