@@ -1,4 +1,4 @@
-import { ApiError, getAccessToken, USE_MOCKS } from './api-client'
+import { ApiError, getAccessToken, refreshTokens, USE_MOCKS } from './api-client'
 
 /** Saves a Blob through a temporary <a download>, then releases the object URL. */
 export function saveBlob(blob: Blob, filename: string) {
@@ -27,11 +27,16 @@ export async function downloadAuthenticated(path: string, filename: string): Pro
   }
 
   const base = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api/v1'
-  const token = getAccessToken()
-  const response = await fetch(new URL(`${base}${path}`, window.location.origin).toString(), {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    credentials: 'include',
-  })
+  const attempt = () => {
+    const token = getAccessToken()
+    return fetch(new URL(`${base}${path}`, window.location.origin).toString(), {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      credentials: 'include',
+    })
+  }
+  let response = await attempt()
+  // Expired, or ended by a password change: refresh once, like the JSON client does.
+  if (response.status === 401 && (await refreshTokens())) response = await attempt()
   if (!response.ok) {
     let code = 'UNKNOWN_ERROR'
     let message = response.statusText || 'Download failed'

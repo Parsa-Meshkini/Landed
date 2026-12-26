@@ -1,5 +1,6 @@
 import smtplib
 import ssl
+import time
 
 import pytest
 from httpx import AsyncClient
@@ -186,6 +187,21 @@ async def test_mail_cap_per_address_is_silent(
     ]
     assert codes == [202] * 7
     assert len(outbox) == 5
+
+
+async def test_mail_cap_never_outlives_the_links_it_counted(
+    client: AsyncClient, make_user: MakeUser, outbox: list, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    await make_user(email="patient@example.com")
+    for _ in range(6):
+        await client.post(FORGOT, json={"email": "patient@example.com"})
+    assert len(outbox) == 5
+    later = time.monotonic() + get_settings().password_reset_ttl_minutes * 60 + 1
+    monkeypatch.setattr("app.core.store.time.monotonic", lambda: later)
+    dead = await client.post(RESET, json={"token": _token(outbox), "new_password": NEW_PASSWORD})
+    assert dead.status_code == 400  # links expire
+    await client.post(FORGOT, json={"email": "patient@example.com"})
+    assert len(outbox) == 6
 
 
 async def test_smtp_verifies_the_relay_certificate(monkeypatch: pytest.MonkeyPatch) -> None:

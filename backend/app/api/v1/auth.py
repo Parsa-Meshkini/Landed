@@ -182,8 +182,10 @@ async def forgot_password(
     started = await auth_service.start_password_reset(db, body.email)
     if started is not None:
         user, token = started
-        sent, _ = await get_store().incr_window(f"mail:password-reset:{_digest(user.email)}", 3600)
-        if sent > get_settings().password_reset_mails_per_address_per_hour:
+        sent, _ = await get_store().incr_window(
+            f"mail:password-reset:{_digest(user.email)}",
+            get_settings().password_reset_ttl_minutes * 60)
+        if sent > get_settings().password_reset_mails_per_address:
             return {"accepted": True}  # silent cap: same answer, no email
         link = f"{get_settings().frontend_url.rstrip('/')}/reset-password?token={token}"
         subject, text = email_service.render_password_reset(user.locale.value, link)
