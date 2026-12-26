@@ -3,7 +3,9 @@ import asyncio
 import pytest
 from httpx import AsyncClient
 
-from app.services import email_service
+from app.core.errors import AppError
+from app.models import User
+from app.services import auth_service, email_service
 from tests.conftest import TEST_PASSWORD, MakeUser
 
 FORGOT = "/api/v1/auth/password/forgot"
@@ -88,10 +90,52 @@ async def test_changing_password_kills_an_outstanding_reset_link(
     assert r.status_code == 400
 
 
+async def test_only_one_of_two_concurrent_resets_wins(
+    client: AsyncClient, make_user: MakeUser, session_factory,
+) -> None:
+    """Both requests validate against the same password before either one writes: the second
+    session already holds the user row, as it would when the first commits in between."""
+    u = await make_user(email="race@example.com")
+    async with session_factory() as winner, session_factory() as loser:
+        started = await auth_service.start_password_reset(winner, "race@example.com")
+        assert started is not None
+        stale = await loser.get(User, u.user.id)  # keep the reference: sessions hold rows weakly
+        assert stale is not None
+
+        await auth_service.reset_password(winner, started[1], NEW_PASSWORD)
+        with pytest.raises(AppError) as exc:
+            await auth_service.reset_password(loser, started[1], "attacker-strong-pass-2")
+        assert exc.value.detail["code"] == "INVALID_RESET_TOKEN"
+
+    login = await client.post(
+        "/api/v1/auth/login", json={"email": "race@example.com", "password": NEW_PASSWORD})
+    assert login.status_code == 200
+
+
+async def test_change_password_cannot_overwrite_a_concurrent_reset(
+    client: AsyncClient, make_user: MakeUser, session_factory,
+) -> None:
+    u = await make_user(email="race2@example.com")
+    async with session_factory() as owner, session_factory() as intruder:
+        started = await auth_service.start_password_reset(owner, "race2@example.com")
+        assert started is not None
+        stale = await intruder.get(User, u.user.id)
+
+        await auth_service.reset_password(owner, started[1], NEW_PASSWORD)
+        with pytest.raises(AppError) as exc:
+            await auth_service.change_password(
+                intruder, stale, TEST_PASSWORD, "attacker-strong-pass-2")
+        assert exc.value.detail["code"] == "INVALID_CREDENTIALS"
+
+    login = await client.post(
+        "/api/v1/auth/login", json={"email": "race2@example.com", "password": NEW_PASSWORD})
+    assert login.status_code == 200
+
+
 async def test_reset_signs_out_existing_sessions_but_not_later_ones(
     client: AsyncClient, make_user: MakeUser, outbox: list,
 ) -> None:
-    await make_user(email="signout@example.com")
+    old_access = (await make_user(email="signout@example.com")).headers
     creds = {"email": "signout@example.com", "password": TEST_PASSWORD}
     old_session = (await client.post("/api/v1/auth/login", json=creds)).cookies["landed_refresh"]
 
@@ -102,10 +146,13 @@ async def test_reset_signs_out_existing_sessions_but_not_later_ones(
     client.cookies.set("landed_refresh", old_session, path="/api/v1/auth")
     denied = await client.post("/api/v1/auth/refresh")
     assert denied.status_code == 401
+    assert (await client.get("/api/v1/auth/me", headers=old_access)).status_code == 401
 
     await asyncio.sleep(1.1)  # token timestamps are whole seconds
     fresh = await client.post(
         "/api/v1/auth/login", json={**creds, "password": NEW_PASSWORD})
+    new_access = {"Authorization": f"Bearer {fresh.json()['access_token']}"}
+    assert (await client.get("/api/v1/auth/me", headers=new_access)).status_code == 200
     client.cookies.clear()
     client.cookies.set("landed_refresh", fresh.cookies["landed_refresh"], path="/api/v1/auth")
     assert (await client.post("/api/v1/auth/refresh")).status_code == 200
