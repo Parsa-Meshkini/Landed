@@ -63,6 +63,11 @@ describe('reset password', () => {
     expect(screen.getByRole('link', { name: 'Request a new link' })).toHaveAttribute('href', '/forgot-password')
   })
 
+  it('treats a cut-off link as invalid', async () => {
+    renderAppAt('/reset-password?token=abc')
+    expect(await screen.findByText('This reset link is invalid or has expired.')).toBeInTheDocument()
+  })
+
   it('shows the invalid-link state when the server rejects the token', async () => {
     const user = userEvent.setup()
     renderAppAt('/reset-password?token=invalid-token-0000000000')
