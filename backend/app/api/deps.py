@@ -19,7 +19,7 @@ from app.db.base import utcnow
 from app.db.session import get_db
 from app.models import User
 from app.models.enums import Role
-from app.services import auth_service, plans
+from app.services import plans
 
 bearer_scheme = HTTPBearer(auto_error=False, description="JWT access token")
 
@@ -46,10 +46,8 @@ async def get_current_user(
     except InvalidToken as exc:
         message = "Access token expired" if exc.code == "TOKEN_EXPIRED" else "Invalid token"
         raise _unauthorized(exc.code, message) from exc
-    if await auth_service.signed_out_everywhere(claims):
-        raise _unauthorized("INVALID_TOKEN", "Invalid token")
     user = await db.get(User, claims.user_id)
-    if user is None:
+    if user is None or not claims.matches_password(user.password_hash):
         raise _unauthorized("INVALID_TOKEN", "Invalid token")
     now = utcnow()
     last = plans._aware(user.last_active_at)

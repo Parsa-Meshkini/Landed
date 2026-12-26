@@ -116,7 +116,8 @@ async def test_expired_access_token_is_401_token_expired(
     u = await make_user()
     from app.db.base import utcnow
     token = jwt.encode(
-        {"sub": str(u.user.id), "type": "access", "jti": "x", "exp": utcnow() - timedelta(1)},
+        {"sub": str(u.user.id), "type": "access", "jti": "x", "pwf": "x",
+         "exp": utcnow() - timedelta(1)},
         get_settings().jwt_secret, algorithm="HS256",
     )
     r = await client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
@@ -339,6 +340,31 @@ async def test_change_password_success(client: AsyncClient, make_user: MakeUser)
         json={"email": "changepass@example.com", "password": "new-strong-pass-1"},
     )
     assert login.status_code == 200
+
+
+async def test_change_password_keeps_this_browser_and_signs_out_the_others(
+    client: AsyncClient, make_user: MakeUser,
+) -> None:
+    await make_user(email="devices@example.com")
+    creds = {"email": "devices@example.com", "password": TEST_PASSWORD}
+    other = (await client.post("/api/v1/auth/login", json=creds)).cookies["landed_refresh"]
+    client.cookies.clear()
+    here = (await client.post("/api/v1/auth/login", json=creds)).json()["access_token"]
+    headers = {"Authorization": f"Bearer {here}"}
+    changed = await client.post(
+        "/api/v1/auth/change-password", headers=headers,
+        json={"current_password": TEST_PASSWORD, "new_password": "new-strong-pass-1"})
+    assert changed.status_code == 204
+    assert (await client.get("/api/v1/auth/me", headers=headers)).status_code == 401
+
+    refreshed = await client.post("/api/v1/auth/refresh")  # the cookie set by change-password
+    assert refreshed.status_code == 200
+    fresh = {"Authorization": f"Bearer {refreshed.json()['access_token']}"}
+    assert (await client.get("/api/v1/auth/me", headers=fresh)).status_code == 200
+
+    client.cookies.clear()
+    client.cookies.set("landed_refresh", other, path="/api/v1/auth")
+    assert (await client.post("/api/v1/auth/refresh")).status_code == 401
 
 
 async def test_change_password_wrong_current(

@@ -281,7 +281,7 @@
           "auth"
         ],
         "summary": "Change Password",
-        "description": "Update the signed-in user's password.\nErrors: `INVALID_CREDENTIALS` (401), `WEAK_PASSWORD` (422).",
+        "description": "Update the signed-in user's password and sign out every other session. This browser gets\na new refresh cookie; its old access token stops working, so refresh to continue.\nErrors: `INVALID_CREDENTIALS` (401), `WEAK_PASSWORD` (422).",
         "operationId": "auth_change_password",
         "requestBody": {
           "content": {

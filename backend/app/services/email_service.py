@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 from app.core.config import get_settings
@@ -67,7 +68,8 @@ def _send_smtp(to: str, subject: str, body: str) -> None:
     msg["From"], msg["To"], msg["Subject"] = s.email_from, to, subject
     msg.set_content(body)
     with smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=10) as smtp:
-        smtp.starttls()
+        # Without a context smtplib skips certificate checks.
+        smtp.starttls(context=ssl.create_default_context())
         if s.smtp_user:
             smtp.login(s.smtp_user, s.smtp_password)
         smtp.send_message(msg)

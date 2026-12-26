@@ -1,8 +1,10 @@
-import asyncio
+import smtplib
+import ssl
 
 import pytest
 from httpx import AsyncClient
 
+from app.core.config import get_settings
 from app.core.errors import AppError
 from app.models import User
 from app.services import auth_service, email_service
@@ -148,7 +150,6 @@ async def test_reset_signs_out_existing_sessions_but_not_later_ones(
     assert denied.status_code == 401
     assert (await client.get("/api/v1/auth/me", headers=old_access)).status_code == 401
 
-    await asyncio.sleep(1.1)  # token timestamps are whole seconds
     fresh = await client.post(
         "/api/v1/auth/login", json={**creds, "password": NEW_PASSWORD})
     new_access = {"Authorization": f"Bearer {fresh.json()['access_token']}"}
@@ -185,3 +186,21 @@ async def test_mail_cap_per_address_is_silent(
     ]
     assert codes == [202] * 7
     assert len(outbox) == 5
+
+
+async def test_smtp_verifies_the_relay_certificate(monkeypatch: pytest.MonkeyPatch) -> None:
+    contexts: list[ssl.SSLContext] = []
+
+    class FakeSMTP:
+        def __init__(self, *_: object, **__: object) -> None: ...
+        def __enter__(self) -> "FakeSMTP":
+            return self
+        def __exit__(self, *_: object) -> None: ...
+        def starttls(self, *, context: ssl.SSLContext) -> None:
+            contexts.append(context)
+        def send_message(self, _: object) -> None: ...
+
+    monkeypatch.setattr(smtplib, "SMTP", FakeSMTP)
+    monkeypatch.setattr(get_settings(), "email_backend", "smtp")
+    await email_service.send_email("a@example.com", "s", "b")
+    assert contexts[0].verify_mode == ssl.CERT_REQUIRED and contexts[0].check_hostname

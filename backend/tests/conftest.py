@@ -144,7 +144,7 @@ def make_user(session_factory) -> MakeUser:
             s.add(ConsentPreference(user_id=user.id))
             await s.commit()
             await s.refresh(user)
-        token, _ = create_access_token(user.id, user.role.value)
+        token, _ = create_access_token(user.id, user.role.value, user.password_hash)
         return TestUser(user, token)
 
     return _make

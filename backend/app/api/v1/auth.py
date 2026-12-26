@@ -157,12 +157,15 @@ async def me(user: CurrentUser, db: DB) -> User:
 async def change_password(
     body: ChangePasswordRequest, user: CurrentUser, db: DB,
 ) -> Response:
-    """Update the signed-in user's password.
+    """Update the signed-in user's password and sign out every other session. This browser gets
+    a new refresh cookie; its old access token stops working, so refresh to continue.
     Errors: `INVALID_CREDENTIALS` (401), `WEAK_PASSWORD` (422)."""
     await auth_service.change_password(
         db, user, body.current_password, body.new_password,
     )
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    await auth_service.issue_session(db, user, response)
+    return response
 
 
 @router.post(
