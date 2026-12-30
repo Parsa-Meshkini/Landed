@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, setAccessToken } from '@/lib/api-client'
+import { api, ApiError, setAccessToken } from '@/lib/api-client'
 import i18n from '@/lib/i18n'
 import { db, setPlan } from '@/lib/mock/db'
 import type { User } from '@/types/models'
@@ -203,5 +203,18 @@ describe('settings page', () => {
     await user.type(confirm, 'newSecureP4ss!')
     await user.click(screen.getByRole('button', { name: /change password/i }))
     expect(await screen.findByText(/current password is incorrect/i)).toBeInTheDocument()
+  })
+
+  it('tells you how long to wait after too many password attempts', async () => {
+    const user = userEvent.setup()
+    await signedIn()
+    renderAppAt('/settings')
+    await user.type(await screen.findByLabelText('Current password'), 'correct-horse')
+    await user.type(screen.getByLabelText('New password'), 'newSecureP4ss!')
+    await user.type(screen.getByLabelText('Confirm new password'), 'newSecureP4ss!')
+    const post = vi.spyOn(api, 'post').mockRejectedValueOnce(new ApiError(429, 'RATE_LIMITED', 'Slow down', 42))
+    await user.click(screen.getByRole('button', { name: /change password/i }))
+    expect(await screen.findByText(/42 seconds/)).toBeInTheDocument()
+    post.mockRestore()
   })
 })
