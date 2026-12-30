@@ -3,6 +3,16 @@
 # cross-site CORS is needed:  /api/*, /docs → FastAPI   ·   everything else → frontend.
 {
 	admin off
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>uri delete
+				request>headers>Referer delete
+				resp_headers>Location delete
+			}
+		}
+	}
 }
 
 :80 {

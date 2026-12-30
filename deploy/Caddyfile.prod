@@ -2,6 +2,16 @@
 {
 	email {$ACME_EMAIL}
 	admin off
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>uri delete
+				request>headers>Referer delete
+				resp_headers>Location delete
+			}
+		}
+	}
 	# Behind a reverse proxy on the same host (Option C): trust its X-Forwarded-* so the API sees
 	# the real client IP (rate limits). Public clients are never in these ranges, so this is a
 	# no-op when Caddy is exposed directly (Option A).
