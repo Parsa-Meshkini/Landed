@@ -5,7 +5,8 @@ import { AuthContext, type AuthContextValue, type AuthStatus } from '@/lib/auth-
 import type { AppUser, LoginRequest, ProfileUpdate, RegisterRequest, TokenResponse } from '@/types/models'
 
 /** Pages anyone can open. Without a session hint they skip the restore attempt (#68). */
-const PUBLIC_PATH = /^\/(?:pricing|login|signup|verify\/[^/]+)?\/?$/
+const PUBLIC_PATH =
+  /^\/(?:pricing|login|signup|forgot-password|reset-password|confirm-email|verify\/[^/]+)?\/?$/
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
