@@ -147,11 +147,17 @@ let pendingInMemory = false
 let logoutAttempt: Promise<void> | null = null
 
 export function logoutPending(): boolean {
+  let stored = false
   try {
-    return localStorage.getItem(LOGOUT_PENDING) === '1'
+    stored = localStorage.getItem(LOGOUT_PENDING) === '1'
   } catch {
-    return pendingInMemory || document.cookie.split('; ').includes(`${LOGOUT_PENDING}=1`)
+    // The in-memory and cookie flags also cover blocked storage.
   }
+  return stored || pendingInMemory || document.cookie.split('; ').includes(`${LOGOUT_PENDING}=1`)
+}
+
+export function clearLogoutPending() {
+  setLogoutPending(false)
 }
 
 function setLogoutPending(pending: boolean) {
@@ -160,9 +166,9 @@ function setLogoutPending(pending: boolean) {
     if (pending) localStorage.setItem(LOGOUT_PENDING, '1')
     else localStorage.removeItem(LOGOUT_PENDING)
   } catch {
-    // Some browsers allow first-party cookies even when local storage is disabled.
-    document.cookie = `${LOGOUT_PENDING}=1; Path=/; SameSite=Strict; Max-Age=${pending ? 31536000 : 0}`
+    // Keep a first-party cookie even when storage is readable but cannot be written.
   }
+  document.cookie = `${LOGOUT_PENDING}=1; Path=/; SameSite=Strict; Max-Age=${pending ? 31536000 : 0}`
 }
 
 export function retryLogout(): Promise<void> {

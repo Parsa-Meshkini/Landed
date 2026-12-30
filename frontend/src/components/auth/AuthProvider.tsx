@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { startTransition, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  api, hasSessionHint, LOGOUT_PENDING, refreshTokens, retryLogout, setAccessToken,
+  api, clearLogoutPending, hasSessionHint, LOGOUT_PENDING, refreshTokens, retryLogout, setAccessToken,
   setSessionExpiredHandler, setSessionHint, signOut,
 } from '@/lib/api-client'
 import { AuthContext, type AuthContextValue, type AuthStatus } from '@/lib/auth-context'
@@ -41,7 +41,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const retry = () => void retryLogout()
     function onStorage(event: StorageEvent) {
-      if (event.key === LOGOUT_PENDING && event.newValue === '1') endSession()
+      if (event.key !== LOGOUT_PENDING) return
+      if (event.newValue === '1') endSession()
+      else clearLogoutPending()
     }
     retry()
     window.addEventListener('online', retry)

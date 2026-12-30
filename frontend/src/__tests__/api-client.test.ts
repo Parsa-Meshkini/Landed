@@ -400,3 +400,27 @@ it('discards an in-flight restore on sign-out and allows an explicit login after
   await api.post('/auth/login', {}, { auth: false })
   expect(logoutPending()).toBe(false)
 })
+
+it('sends logout when storage reads work but writes fail, and survives reload', async () => {
+  const { signOut, logoutPending, LOGOUT_PENDING } = await loadClient(false)
+  document.cookie = LOGOUT_PENDING + '=; Path=/; Max-Age=0'
+  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('full', 'QuotaExceededError')
+  })
+  const fetchMock = vi.fn().mockRejectedValue(new TypeError('offline'))
+  vi.stubGlobal('fetch', fetchMock)
+  try {
+    await signOut()
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect(logoutPending()).toBe(true)
+    const reloaded = await loadClient(false)
+    expect(reloaded.logoutPending()).toBe(true)
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+    await reloaded.retryLogout()
+    expect(reloaded.logoutPending()).toBe(false)
+    expect(document.cookie).not.toContain(LOGOUT_PENDING)
+  } finally {
+    write.mockRestore()
+    document.cookie = LOGOUT_PENDING + '=; Path=/; Max-Age=0'
+  }
+})

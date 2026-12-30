@@ -177,3 +177,22 @@ it('stays signed out after a failed logout and retries when connectivity returns
     post.mockRestore()
   }
 })
+
+it('clears the local fallback when another tab finishes sign-out', async () => {
+  const { api, LOGOUT_PENDING, logoutPending } = await import('@/lib/api-client')
+  await seedSession(true)
+  render(tree())
+  await screen.findByText('authenticated')
+  const post = vi.spyOn(api, 'post').mockRejectedValue(new TypeError('offline'))
+  try {
+    await userEvent.click(screen.getByRole('button', { name: 'logout' }))
+    await screen.findByText('anonymous')
+    expect(logoutPending()).toBe(true)
+    localStorage.removeItem(LOGOUT_PENDING)
+    act(() => window.dispatchEvent(new StorageEvent('storage', { key: LOGOUT_PENDING, newValue: null })))
+    expect(logoutPending()).toBe(false)
+    expect(document.cookie).not.toContain(LOGOUT_PENDING)
+  } finally {
+    post.mockRestore()
+  }
+})
