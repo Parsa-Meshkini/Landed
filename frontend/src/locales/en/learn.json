@@ -57,6 +57,11 @@
       "retry": "Try again",
       "next": "Next lesson: {{title}}",
       "finished": "Back to all lessons"
+    },
+    "listen": {
+      "start": "Listen to this lesson",
+      "stop": "Stop",
+      "noVoice": "Your device has no voice for this language. You can add one in its text-to-speech settings."
     }
   }
 }

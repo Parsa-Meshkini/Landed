@@ -57,6 +57,11 @@
       "retry": "Réessayer",
       "next": "Leçon suivante : {{title}}",
       "finished": "Retour à toutes les leçons"
+    },
+    "listen": {
+      "start": "Écouter cette leçon",
+      "stop": "Arrêter",
+      "noVoice": "Votre appareil n'a pas de voix pour cette langue. Vous pouvez en ajouter une dans ses réglages de synthèse vocale."
     }
   }
 }
