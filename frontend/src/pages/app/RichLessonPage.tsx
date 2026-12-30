@@ -6,6 +6,7 @@ import { ReferenceBlocks } from '@/components/rich-lessons/ReferenceBlocks'
 import { RichQuiz } from '@/components/rich-lessons/RichQuiz'
 import { SectionBody } from '@/components/rich-lessons/SectionBody'
 import { SectionNav } from '@/components/rich-lessons/SectionNav'
+import { ShareLesson } from '@/components/learn/ShareLesson'
 import { Button } from '@/components/ui/button'
 import { useRichLessonProgress } from '@/hooks/useRichLessonProgress'
 import { getRichLesson, type RichLesson } from '@/lib/rich-lessons'
@@ -82,6 +83,7 @@ function Guide({ lesson }: { lesson: RichLesson }) {
           <p className="mt-6 max-w-[65ch] text-sm text-muted-foreground">{t('richLesson.finishHint')}</p>
           <ReferenceBlocks lesson={lesson} />
           <RichQuiz lesson={lesson} bestScore={progress.bestScore} onScored={recordScore} />
+          <ShareLesson title={lesson.title} summary={lesson.summary} />
         </div>
       </div>
     </div>

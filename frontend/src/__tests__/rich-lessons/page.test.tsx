@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RichLessonPage } from '@/pages/app/RichLessonPage'
 import { GuidedLessons } from '@/components/rich-lessons/GuidedLessons'
 import { ChecklistItemRow } from '@/components/checklist/ChecklistItemRow'
+import { AuthContext, type AuthContextValue } from '@/lib/auth-context'
 import type { ChecklistItem } from '@/types/models'
 import i18n from '@/lib/i18n'
 import { RICH_PROGRESS_KEY } from '@/hooks/useRichLessonProgress'
@@ -17,12 +18,14 @@ const SLUG = 'sin-and-cra-basics'
 
 function renderPage(path = `/learn/guide/${SLUG}`) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/learn/guide/:slug" element={<RichLessonPage />} />
-        <Route path="/learn" element={<GuidedLessons />} />
-      </Routes>
-    </MemoryRouter>,
+    <AuthContext.Provider value={{ user: null } as AuthContextValue}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/learn/guide/:slug" element={<RichLessonPage />} />
+          <Route path="/learn" element={<GuidedLessons />} />
+        </Routes>
+      </MemoryRouter>
+    </AuthContext.Provider>,
   )
 }
 

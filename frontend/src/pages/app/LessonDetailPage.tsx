@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { LessonBody } from '@/components/learn/LessonBody'
 import { Quiz } from '@/components/learn/Quiz'
 import { readRange } from '@/components/learn/readTime'
+import { ShareLesson } from '@/components/learn/ShareLesson'
 import { ErrorPanel, LessonSkeleton } from '@/components/learn/Skeletons'
 import { Badge } from '@/components/ui/badge'
 import { lessonAfter, useLesson, useLessons } from '@/hooks/useLessons'
@@ -74,6 +75,7 @@ export function LessonDetailPage() {
       </p>
       <LessonBody text={t(data.content_key)} />
       <Quiz key={data.slug} lesson={data} next={lessonAfter(list.data, data.slug)} />
+      <ShareLesson title={t(data.title_key)} summary={t(data.summary_key)} />
     </article>
   )
 }

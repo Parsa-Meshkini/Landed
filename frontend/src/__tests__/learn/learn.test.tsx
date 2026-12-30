@@ -161,5 +161,27 @@ describe('Lesson detail and quiz', () => {
     expect(score.textContent).toMatch(/نمره شما [۰-۳] از ۳ است/)
     expect(score.textContent).not.toMatch(/[0-9]/)
   })
-})
 
+  it.each(['/learn/credit-scores-101', '/learn/guide/sin-and-cra-basics'])(
+    'shares the summary of %s on WhatsApp with my sign-up link (#101)',
+    async (path) => {
+      const { user: me } = await registerAisha(true)
+      setAccessToken(null)
+      renderAppAt(path)
+      const title = (await screen.findByRole('heading', { level: 1 })).textContent as string
+      const href = screen.getByRole('link', { name: /Share on WhatsApp/ }).getAttribute('href') as string
+      const text = new URL(href).searchParams.get('text') as string
+      expect(text.startsWith(`${title}\n`)).toBe(true)
+      expect(text).toContain(`${window.location.origin}/signup?ref=${me.referral_code}`)
+    },
+  )
+
+  it('shares the lesson in the language on screen', async () => {
+    await signedIn()
+    renderAppAt('/learn/credit-scores-101')
+    await screen.findByRole('link', { name: /Share on WhatsApp/ })
+    await act(() => i18n.changeLanguage('fa'))
+    const href = document.querySelector<HTMLAnchorElement>('a[href^="https://wa.me/"]')?.href as string
+    expect(new URL(href).searchParams.get('text')).toContain(i18n.t('lesson.credit-scores-101.summary'))
+  })
+})
