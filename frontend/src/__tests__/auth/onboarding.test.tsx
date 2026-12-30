@@ -216,7 +216,7 @@ describe('onboarding wizard', () => {
     await user.type(field, 'NOSUCH99')
     await user.click(screen.getByRole('button', { name: 'Finish' }))
     expect(await screen.findByText(/That referral code doesn't exist/)).toBeInTheDocument()
-    expect(field).toHaveFocus()
+    await waitFor(() => expect(field).toHaveFocus())
 
     const own = (await api.get<User>('/profile')).referral_code
     expect(res.user.referral_code).toBe(own)
