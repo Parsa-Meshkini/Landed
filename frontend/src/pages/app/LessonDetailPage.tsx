@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { LessonBody } from '@/components/learn/LessonBody'
+import { ListenButton } from '@/components/learn/ListenButton'
 import { Quiz } from '@/components/learn/Quiz'
 import { readRange } from '@/components/learn/readTime'
 import { ErrorPanel, LessonSkeleton } from '@/components/learn/Skeletons'
@@ -10,7 +11,7 @@ import { lessonAfter, useLesson, useLessons } from '@/hooks/useLessons'
 import { ApiError } from '@/lib/api-client'
 
 export function LessonDetailPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { slug } = useParams()
   const lesson = useLesson(slug)
   const list = useLessons()
@@ -72,6 +73,7 @@ export function LessonDetailPage() {
         <span className="tabular">{t('learnPage.lesson.readTime', { from, to })}</span>
         {data.completed && <Badge variant="success">{t('learnPage.lesson.completed')}</Badge>}
       </p>
+      <ListenButton key={t(data.content_key)} text={t(data.content_key)} lang={i18n.resolvedLanguage ?? 'en'} />
       <LessonBody text={t(data.content_key)} />
       <Quiz key={data.slug} lesson={data} next={lessonAfter(list.data, data.slug)} />
     </article>

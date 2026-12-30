@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
+import { ListenButton } from '@/components/learn/ListenButton'
 import { ReferenceBlocks } from '@/components/rich-lessons/ReferenceBlocks'
 import { RichQuiz } from '@/components/rich-lessons/RichQuiz'
 import { SectionBody } from '@/components/rich-lessons/SectionBody'
@@ -29,6 +30,7 @@ function Guide({ lesson }: { lesson: RichLesson }) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const moved = useRef(false)
   const last = lesson.sections.length - 1
+  const { heading, body, doThis } = lesson.sections[current]
 
   // A section counts as seen once the reader reaches it.
   useEffect(() => {
@@ -68,6 +70,8 @@ function Guide({ lesson }: { lesson: RichLesson }) {
       <div className="mt-8 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
         <SectionNav sections={lesson.sections} current={current} seen={progress.sectionsSeen} onSelect={go} />
         <div className="min-w-0">
+          {/* Guided lessons are English only. */}
+          <ListenButton key={current} text={[heading, body, doThis].join('\n')} lang="en" />
           <SectionBody section={lesson.sections[current]} headingRef={headingRef} />
           <div className="mt-6 flex max-w-[65ch] items-center justify-between gap-3">
             <Button variant="outline" onClick={() => go(current - 1)} disabled={current === 0}>
