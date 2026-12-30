@@ -62,6 +62,25 @@ async def test_used_link_stays_dead_after_changing_the_email_back(
     assert (await client.post(CONFIRM, json={"token": first})).status_code == 400
 
 
+async def test_unused_links_stay_dead_after_changing_the_email_back(
+    client: AsyncClient, make_user: MakeUser, outbox: list,
+) -> None:
+    u = await make_user(email="a@example.com")
+    await client.post("/api/v1/auth/password/forgot", json={"email": "a@example.com"})
+    unused_reset = _token(outbox)
+    await client.post(CHANGE, headers=u.headers, json=_body("unused@example.com"))
+    unused_confirm = _token(outbox)
+    for address in ("b@example.com", "a@example.com"):
+        await client.post(CHANGE, headers=u.headers, json=_body(address))
+        assert (await client.post(CONFIRM, json={"token": _token(outbox)})).status_code == 204
+
+    reset = await client.post(
+        "/api/v1/auth/password/reset", json={"token": unused_reset, "new_password": NEW_PASSWORD})
+    assert reset.status_code == 400 and reset.json()["detail"]["code"] == "INVALID_RESET_TOKEN"
+    confirm = await client.post(CONFIRM, json={"token": unused_confirm})
+    assert confirm.status_code == 400 and confirm.json()["detail"]["code"] == "INVALID_EMAIL_TOKEN"
+
+
 async def test_wrong_password_and_signed_out_are_refused(
     client: AsyncClient, make_user: MakeUser, outbox: list,
 ) -> None:

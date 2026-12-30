@@ -44,11 +44,6 @@ def _email_change_key(token: str) -> str:
     return f"emailchange:{hashlib.sha256(token.encode()).hexdigest()}"
 
 
-def _credentials_fingerprint(user: User) -> str:
-    """Binds an emailed link to the current email and password: changing either kills it."""
-    return hashlib.sha256(f"{user.email}:{user.password_hash}".encode()).hexdigest()[:16]
-
-
 def _grace_key(jti: str) -> str:
     """Rotated token jti -> its successor's jti, kept for `refresh_reuse_grace_seconds`."""
     return f"refresh-grace:{jti}"
@@ -175,14 +170,13 @@ async def rotate_refresh(db: AsyncSession, token: str | None) -> RefreshGrant:
 async def _update_if_unchanged(db: AsyncSession, user: User, **values: str) -> bool:
     """Compare-and-swap on the credentials the caller just validated against. False means
     another request changed them in between, so that validation no longer holds.
+    The revision only goes up, so links issued before any change stay dead even if the old
+    email comes back.
     A new password ends every session: tokens carry a fingerprint of the old hash."""
     result = await db.execute(
         update(User)
-        .where(
-            User.id == user.id, User.email == user.email,
-            User.password_hash == user.password_hash,
-        )
-        .values(**values)
+        .where(User.id == user.id, User.credential_revision == user.credential_revision)
+        .values(credential_revision=User.credential_revision + 1, **values)
     )
     await db.commit()
     return result.rowcount == 1
@@ -220,7 +214,7 @@ async def start_email_change(
         return None
     token = secrets.token_urlsafe(32)
     await get_store().set_value(
-        _email_change_key(token), f"{user.id}:{_credentials_fingerprint(user)}:{new_email}",
+        _email_change_key(token), f"{user.id}:{user.credential_revision}:{new_email}",
         get_settings().password_reset_ttl_minutes * 60)
     return token
 
@@ -232,9 +226,9 @@ async def confirm_email_change(db: AsyncSession, token: str) -> tuple[str, str]:
     stored = await get_store().pop_value(_email_change_key(token))
     if stored is None:
         raise invalid
-    user_id, fingerprint, new_email = stored.split(":", 2)
+    user_id, revision, new_email = stored.split(":", 2)
     user = await db.get(User, uuid.UUID(user_id))
-    if user is None or fingerprint != _credentials_fingerprint(user):
+    if user is None or revision != str(user.credential_revision):
         raise invalid
     old_email, locale = user.email, user.locale.value
     try:
@@ -249,15 +243,15 @@ async def confirm_email_change(db: AsyncSession, token: str) -> tuple[str, str]:
 
 async def start_password_reset(db: AsyncSession, email: str) -> tuple[User, str] | None:
     """Return (user, one-time token) for a known email, else None. The caller answers the
-    same either way. The token is bound to the current email and password, so using it (or
-    changing either any other way) makes it dead: no delete needed."""
+    same either way. The token is bound to the current credential revision, so using it (or
+    changing the email or password any other way) makes it dead: no delete needed."""
     user = await db.scalar(select(User).where(func.lower(User.email) == email.strip().lower()))
     if user is None:
         return None
     token = secrets.token_urlsafe(32)
     ttl = get_settings().password_reset_ttl_minutes * 60
     await get_store().set_value(
-        _reset_key(token), f"{user.id}:{_credentials_fingerprint(user)}", ttl)
+        _reset_key(token), f"{user.id}:{user.credential_revision}", ttl)
     return user, token
 
 
@@ -267,9 +261,9 @@ async def reset_password(db: AsyncSession, token: str, new_password: str) -> Non
     stored = await get_store().get_value(_reset_key(token))
     if stored is None:
         raise invalid
-    user_id, _, fingerprint = stored.partition(":")
+    user_id, _, revision = stored.partition(":")
     user = await db.get(User, uuid.UUID(user_id))
-    if user is None or fingerprint != _credentials_fingerprint(user):
+    if user is None or revision != str(user.credential_revision):
         raise invalid
     if is_weak_password(new_password, email=user.email, name=user.name):
         raise AppError(status.HTTP_422_UNPROCESSABLE_CONTENT, "WEAK_PASSWORD",
