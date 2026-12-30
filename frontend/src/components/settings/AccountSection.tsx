@@ -1,9 +1,10 @@
-import { ChevronRight, LogOut, Eye, EyeOff } from 'lucide-react'
+import { ChevronRight, LogOut } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { TextField } from '@/components/auth/TextField'
+import { PasswordField } from '@/components/auth/PasswordField'
+import { rateLimitMessage } from '@/components/auth/rate-limit-message'
 import { ChangeEmailForm } from '@/components/settings/ChangeEmailForm'
 import { isWeakPassword, MIN_PASSWORD_LENGTH } from '@/components/auth/validation'
 import { api, ApiError } from '@/lib/api-client'
@@ -21,8 +22,10 @@ export function AccountSection() {
 
   return (
     <div className="max-w-xl space-y-4">
-      <ChangeEmailForm />
-      <ChangePasswordForm />
+      <div className="mb-8 space-y-8">
+        <ChangeEmailForm />
+        <ChangePasswordForm />
+      </div>
       <Link
         to="/settings/privacy"
         className="flex min-h-11 items-center justify-between gap-3 rounded-lg border bg-card p-4 hover:bg-muted"
@@ -44,9 +47,6 @@ export function AccountSection() {
 function ChangePasswordForm() {
   const { t } = useTranslation()
   const { user } = useAuth()
-  const [showCurrent, setShowCurrent] = useState(false)
-  const [showNew, setShowNew] = useState(false)
-  const [showConfirm, setShowConfirm] = useState(false)
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -89,6 +89,8 @@ function ChangePasswordForm() {
         inlineError(t('settingsPage.account.changePassword.wrongCurrent'))
       } else if (err instanceof ApiError && err.code === 'WEAK_PASSWORD') {
         inlineError(t('settingsPage.account.changePassword.weak'))
+      } else if (err instanceof ApiError && err.code === 'RATE_LIMITED') {
+        inlineError(rateLimitMessage(t, err))
       } else {
         inlineError(t('settingsPage.account.changePassword.error'))
       }
@@ -99,81 +101,33 @@ function ChangePasswordForm() {
 
   return (
     <form onSubmit={(e) => void onSubmit(e)} noValidate className="space-y-3">
-      <h3 className="text-sm font-medium">{t('settingsPage.account.changePassword.title')}</h3>
+      <h3 className="text-base font-semibold">{t('settingsPage.account.changePassword.title')}</h3>
 
-      <TextField
+      <PasswordField
         id="cp-current"
-        type={showCurrent ? 'text' : 'password'}
         label={t('settingsPage.account.changePassword.current')}
         autoComplete="current-password"
-        endSlot={
-          <button
-            type="button"
-            aria-label={
-              showCurrent
-                ? t('settingsPage.account.changePassword.hide')
-                : t('settingsPage.account.changePassword.show')
-            }
-            onClick={() => setShowCurrent((v) => !v)}
-            className="text-muted-foreground"
-          >
-            {showCurrent ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
-          </button>
-        }
         value={currentPassword}
         onChange={(e) => setCurrentPassword(e.target.value)}
         required
       />
-
-      <TextField
+      <PasswordField
         id="cp-new"
-        type={showNew ? 'text' : 'password'}
         label={t('settingsPage.account.changePassword.new')}
         autoComplete="new-password"
-        endSlot={
-          <button
-            type="button"
-            aria-label={
-              showNew
-                ? t('settingsPage.account.changePassword.hide')
-                : t('settingsPage.account.changePassword.show')
-            }
-            onClick={() => setShowNew((v) => !v)}
-            className="text-muted-foreground"
-          >
-            {showNew ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
-          </button>
-        }
         value={newPassword}
         onChange={(e) => setNewPassword(e.target.value)}
         required
         hint={t('settingsPage.account.changePassword.newHint', { min: MIN_PASSWORD_LENGTH })}
       />
-
-      <TextField
+      <PasswordField
         id="cp-confirm"
-        type={showConfirm ? 'text' : 'password'}
         label={t('settingsPage.account.changePassword.confirm')}
         autoComplete="new-password"
-        endSlot={
-          <button
-            type="button"
-            aria-label={
-              showConfirm
-                ? t('settingsPage.account.changePassword.hide')
-                : t('settingsPage.account.changePassword.show')
-            }
-            onClick={() => setShowConfirm((v) => !v)}
-            className="text-muted-foreground"
-          >
-            {showConfirm ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
-          </button>
-        }
         value={confirmPassword}
         onChange={(e) => setConfirmPassword(e.target.value)}
         required
       />
-
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}

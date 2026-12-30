@@ -42,7 +42,7 @@ export function ChangeEmailForm() {
 
   return (
     <form onSubmit={(e) => void onSubmit(e)} noValidate className="space-y-3">
-      <h3 className="text-sm font-medium">{t('settingsPage.account.changeEmail.title')}</h3>
+      <h3 className="text-base font-semibold">{t('settingsPage.account.changeEmail.title')}</h3>
       <p className="break-words text-sm text-muted-foreground">
         {t('settingsPage.account.changeEmail.hint', { email: user?.email })}
       </p>
