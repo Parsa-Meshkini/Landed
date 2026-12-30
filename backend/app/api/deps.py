@@ -47,7 +47,7 @@ async def get_current_user(
         message = "Access token expired" if exc.code == "TOKEN_EXPIRED" else "Invalid token"
         raise _unauthorized(exc.code, message) from exc
     user = await db.get(User, claims.user_id)
-    if user is None:
+    if user is None or not claims.matches_password(user.password_hash):
         raise _unauthorized("INVALID_TOKEN", "Invalid token")
     now = utcnow()
     last = plans._aware(user.last_active_at)
