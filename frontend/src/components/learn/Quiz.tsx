@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useSubmitQuiz } from '@/hooks/useLessons'
+import { useOffline } from '@/lib/offline'
 import { cn } from '@/lib/utils'
 import type { LessonDetail, LessonSummary, QuizResult } from '@/types/models'
 
@@ -15,6 +16,7 @@ interface QuizProps {
 export function Quiz({ lesson, next }: QuizProps) {
   const { t } = useTranslation()
   const submit = useSubmitQuiz(lesson.slug)
+  const offline = useOffline()
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [result, setResult] = useState<QuizResult | null>(null)
   const summaryRef = useRef<HTMLDivElement>(null)
@@ -180,10 +182,14 @@ export function Quiz({ lesson, next }: QuizProps) {
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={!allAnswered || submit.isPending}>
+            <Button type="submit" disabled={!allAnswered || submit.isPending || offline}>
               {submit.isPending ? t('learnPage.quiz.submitting') : t('learnPage.quiz.submit')}
             </Button>
-            {!allAnswered && <p className="text-sm text-muted-foreground">{t('learnPage.quiz.unanswered')}</p>}
+            {offline ? (
+              <p className="text-sm text-muted-foreground">{t('shell.offline.quiz')}</p>
+            ) : (
+              !allAnswered && <p className="text-sm text-muted-foreground">{t('learnPage.quiz.unanswered')}</p>
+            )}
           </div>
         </form>
       )}

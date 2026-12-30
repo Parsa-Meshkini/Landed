@@ -35,7 +35,12 @@ const PublicVerifyPage = lazy(() =>
 )
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
+  defaultOptions: {
+    // networkMode 'always': try even when the browser says it's offline, so pages show the saved copy
+    // or an error instead of loading forever, and nothing is silently sent later.
+    queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false, networkMode: 'always', refetchOnReconnect: true },
+    mutations: { networkMode: 'always' },
+  },
 })
 
 /*

@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, api } from '@/lib/api-client'
-import type { LessonDetail, LessonListResponse, LessonSummary, QuizResult } from '@/types/models'
+import { fetchLesson, fetchLessons } from '@/lib/offline'
+import type { LessonListResponse, LessonSummary, QuizResult } from '@/types/models'
 
 export const lessonsKey = ['lessons'] as const
 
 export function useLessons() {
-  return useQuery({ queryKey: lessonsKey, queryFn: () => api.get<LessonListResponse>('/lessons') })
+  return useQuery({ queryKey: lessonsKey, queryFn: fetchLessons })
 }
 
 /** First lesson (by sort order across modules) that is not completed yet, or null. */
@@ -26,7 +27,7 @@ export function lessonCount(data: LessonListResponse | undefined): number {
 export function useLesson(slug: string | undefined) {
   return useQuery({
     queryKey: [...lessonsKey, slug] as const,
-    queryFn: () => api.get<LessonDetail>(`/lessons/${slug}`),
+    queryFn: () => fetchLesson(slug!),
     enabled: Boolean(slug),
     retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 2,
   })
