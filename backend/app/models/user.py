@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, CreatedAtMixin, UUIDPkMixin, utcnow
@@ -16,6 +16,8 @@ class User(UUIDPkMixin, CreatedAtMixin, Base):
 
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
     password_hash: Mapped[str | None] = mapped_column(String(255))
+    # Goes up with every email or password change; emailed links are bound to it.
+    credential_revision: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     name: Mapped[str] = mapped_column(String(120))
     role: Mapped[Role] = mapped_column(str_enum(Role), default=Role.USER)
     locale: Mapped[Locale] = mapped_column(str_enum(Locale), default=Locale.EN)

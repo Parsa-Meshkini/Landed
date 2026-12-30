@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import verify_password
 from app.db import seed_data as D
-from app.db.seed import run_seed
+from app.db.seed import run_seed, seed_admin
 from app.models import CampusCode, ChecklistItem, Lesson, PartnerOffer, Subscription, User
 from app.models.enums import Milestone, Role
 
@@ -98,3 +98,22 @@ def test_transit_housing_copy_is_region_neutral() -> None:
     assert "local" in title.lower()
     assert "Toronto" in desc and "Waterloo" in desc
     assert module == "Renting in Canada (Ontario)"
+
+
+async def test_reseed_after_the_admin_changed_email_creates_no_second_admin(
+    db: AsyncSession,
+) -> None:
+    await seed_admin(db)
+    admin = await db.scalar(select(User))
+    admin.email = "moved@example.com"
+    await db.commit()
+    assert await seed_admin(db) is False
+    assert (await db.scalars(select(User.email))).all() == ["moved@example.com"]
+
+    # Someone else then takes the vacated seed address: the next deploy must not promote them.
+    db.add(User(email="admin@example.com", name="X", password_hash="x", role=Role.USER,
+                referral_code="SQUATTER"))
+    await db.commit()
+    await seed_admin(db)
+    squatter = await db.scalar(select(User).where(User.email == "admin@example.com"))
+    assert squatter.role == Role.USER

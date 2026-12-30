@@ -110,6 +110,18 @@
         "error": "No se pudo cambiar la contraseña. Inténtalo de nuevo.",
         "show": "Mostrar contraseña",
         "hide": "Ocultar contraseña"
+      },
+      "changeEmail": {
+        "title": "Cambiar correo",
+        "hint": "Tu correo es {{email}}. Enviaremos un enlace a la nueva dirección y nada cambia hasta que lo abras.",
+        "new": "Nuevo correo",
+        "password": "Tu contraseña",
+        "submit": "Enviar enlace de confirmación",
+        "submitting": "Enviando…",
+        "sent": "Si esa dirección se puede usar, el enlace de confirmación va en camino. Caduca en 30 minutos.",
+        "same": "Ese ya es tu correo.",
+        "wrongPassword": "Tu contraseña es incorrecta.",
+        "error": "No se pudo cambiar tu correo. Inténtalo de nuevo."
       }
     },
     "errors": {

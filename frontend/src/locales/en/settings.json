@@ -110,6 +110,18 @@
         "error": "Could not change password. Please try again.",
         "show": "Show password",
         "hide": "Hide password"
+      },
+      "changeEmail": {
+        "title": "Change email",
+        "hint": "Your email is {{email}}. We'll send a link to the new address, and nothing changes until you open it.",
+        "new": "New email",
+        "password": "Your password",
+        "submit": "Send confirmation link",
+        "submitting": "Sending…",
+        "sent": "If that address can be used, a confirmation link is on its way. It expires in 30 minutes.",
+        "same": "That is already your email.",
+        "wrongPassword": "Your password is incorrect.",
+        "error": "Could not change your email. Please try again."
       }
     },
     "errors": {

@@ -16,7 +16,9 @@ from app.core.config import get_settings
 from app.core.rate_limit import client_ip, rate_limit
 from app.core.store import get_store
 from app.schemas.auth import (
+    ChangeEmailRequest,
     ChangePasswordRequest,
+    ConfirmEmailRequest,
     ForgotPasswordRequest,
     LoginRequest,
     RegisterRequest,
@@ -94,6 +96,14 @@ _password_reset_account_limit = rate_limit(
 )
 
 
+async def _may_mail(kind: str, address: str) -> bool:
+    """Silent per-address cap: over it the answer stays the same but nothing is sent."""
+    s = get_settings()
+    sent, _ = await get_store().incr_window(
+        f"mail:{kind}:{_digest(address)}", s.password_reset_ttl_minutes * 60)
+    return sent <= s.password_reset_mails_per_address
+
+
 def _cookie(request: Request) -> str | None:
     return request.cookies.get(get_settings().refresh_cookie_name)
 
@@ -169,6 +179,50 @@ async def change_password(
 
 
 @router.post(
+    "/change-email",
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(_change_password_limit)],
+    responses={401: ERR, 429: ERR},
+)
+async def change_email(
+    body: ChangeEmailRequest, background: BackgroundTasks, user: CurrentUser, db: DB,
+) -> dict[str, bool]:
+    """Email a confirmation link to the new address; the email changes only once it is opened.
+    202 even when the address is taken, so this can't be used to find accounts.
+    Errors: `INVALID_CREDENTIALS` (401)."""
+    new_email = body.new_email.lower()
+    token = await auth_service.start_email_change(db, user, body.current_password, new_email)
+    # Capped per sender too, so one account can't mail many strangers.
+    if (
+        token is not None
+        and await _may_mail("change-email-from", str(user.id))
+        and await _may_mail("change-email", new_email)
+    ):
+        link = f"{get_settings().frontend_url.rstrip('/')}/confirm-email?token={token}"
+        subject, text = email_service.render_email_change(user.locale.value, link)
+        background.add_task(email_service.send_email, new_email, subject, text)
+    return {"accepted": True}
+
+
+@router.post(
+    "/email/confirm",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(_password_reset_limit)],
+    responses={400: ERR, 429: ERR},
+)
+async def confirm_email(
+    body: ConfirmEmailRequest, background: BackgroundTasks, db: DB,
+) -> Response:
+    """Apply an email change with the emailed token. No session needed: the link may be opened
+    on another device. The previous address gets a notice.
+    Errors: `INVALID_EMAIL_TOKEN` (400: unknown, used or expired)."""
+    old_email, locale = await auth_service.confirm_email_change(db, body.token)
+    subject, text = email_service.render_email_changed(locale)
+    background.add_task(email_service.send_email, old_email, subject, text)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
     "/password/forgot",
     status_code=status.HTTP_202_ACCEPTED,
     dependencies=[Depends(_password_reset_limit), Depends(_password_reset_account_limit)],
@@ -182,11 +236,8 @@ async def forgot_password(
     started = await auth_service.start_password_reset(db, body.email)
     if started is not None:
         user, token = started
-        sent, _ = await get_store().incr_window(
-            f"mail:password-reset:{_digest(user.email)}",
-            get_settings().password_reset_ttl_minutes * 60)
-        if sent > get_settings().password_reset_mails_per_address:
-            return {"accepted": True}  # silent cap: same answer, no email
+        if not await _may_mail("password-reset", user.email):
+            return {"accepted": True}
         link = f"{get_settings().frontend_url.rstrip('/')}/reset-password?token={token}"
         subject, text = email_service.render_password_reset(user.locale.value, link)
         background.add_task(email_service.send_email, user.email, subject, text)
