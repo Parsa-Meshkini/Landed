@@ -127,6 +127,22 @@ export const routes: MockRoute[] = [
       return undefined
     },
   ],
+  ['POST', /^\/auth\/password\/forgot$/, () => ({ accepted: true })],
+  [
+    'POST',
+    /^\/auth\/password\/reset$/,
+    ({ body }) => {
+      const input = body as { token: string; new_password: string }
+      // Mock links carry no real token: anything starting with "invalid" plays an expired link.
+      if (input.token.startsWith('invalid')) {
+        fail(400, 'INVALID_RESET_TOKEN', 'This reset link is invalid or has expired')
+      }
+      if (isWeakPassword(input.new_password)) {
+        fail(422, 'WEAK_PASSWORD', 'This password is too common or easy to guess')
+      }
+      return undefined
+    },
+  ],
   ['GET', /^\/auth\/me$/, () => currentUser()],
   ['GET', /^\/profile$/, () => currentUser()],
   [
