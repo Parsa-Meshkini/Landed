@@ -12,9 +12,14 @@ FROM base AS deps
 COPY requirements.lock .
 RUN pip install --prefix=/install --require-hashes -r requirements.lock
 
+# CVE-2026-137940: ReportLab needs Pillow but Landed does not use ImageMath.
+# Remove the vulnerable extension before copying dependencies into the runtime.
+RUN rm /install/lib/python3.12/site-packages/PIL/_imagingmath*.so
+
 FROM base AS runtime
 RUN groupadd --system landed && useradd --system --gid landed --home /app landed
 COPY --from=deps /install /usr/local
+RUN python -c "import importlib.util; assert importlib.util.find_spec('PIL._imagingmath') is None"
 COPY --chown=landed:landed . .
 USER landed
 EXPOSE 8000
