@@ -36,6 +36,12 @@ describe('LandingPage', () => {
     expect(screen.getByText(/Group 9 \(ENTR 3400\)/)).toBeInTheDocument()
     expect(screen.getByText(/never store your SIN\. Landed follows PIPEDA/)).toBeInTheDocument()
   })
+
+  it('does not claim to report to credit bureaus in the comparison (#110)', () => {
+    renderAt(<LandingPage />)
+    const row = screen.getByRole('row', { name: /credit bureaus/i })
+    expect(within(row).getAllByRole('cell')[0]).toHaveTextContent(/^Not yet/)
+  })
 })
 
 describe('PricingPage', () => {
@@ -71,6 +77,11 @@ describe('PricingPage', () => {
     const plus = screen.getByText('Landed Plus').closest('li')!
     expect(plus.textContent?.replace(/\s/g, ' ')).toContain('5,99 $CA')
     expect(plus).not.toHaveTextContent(/CAD/)
+  })
+
+  it('says before signup that payments are not sent to credit bureaus (#110)', () => {
+    renderAt(<PricingPage />)
+    expect(screen.getByText('Landed Plus').closest('li')).toHaveTextContent(/not sent to credit bureaus yet/)
   })
 
   it('states the simulated reporting caveat in the FAQ', () => {
