@@ -161,6 +161,14 @@ async function refreshSession(): Promise<boolean> {
   return (await refreshTokens()) !== null
 }
 
+/**
+ * A 401 for a mistyped password (change password or email) is an answer, not an expired session.
+ * Retrying it would send the wrong password twice and use up the rate limit twice as fast.
+ */
+async function isWrongPassword(response: Response): Promise<boolean> {
+  return (await toApiError(response.clone())).code === 'INVALID_CREDENTIALS'
+}
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const result = await perform<T>(path, options)
   // Keep the session hint (#68) in step whoever signs in or out: the auth provider, a test, a script.
@@ -177,7 +185,12 @@ async function perform<T>(path: string, options: RequestOptions): Promise<T> {
 
   let response = await send(path, options)
 
-  if (response.status === 401 && options.auth !== false && path !== '/auth/refresh') {
+  if (
+    response.status === 401 &&
+    options.auth !== false &&
+    path !== '/auth/refresh' &&
+    !(await isWrongPassword(response))
+  ) {
     if (await refreshSession()) {
       response = await send(path, options)
     } else {
