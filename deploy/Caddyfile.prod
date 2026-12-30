@@ -47,6 +47,13 @@
 
 	log {
 		output stdout
-		format json
+		format filter {
+			wrap json
+			fields {
+				request>uri delete
+				request>headers>Referer delete
+				resp_headers>Location delete
+			}
+		}
 	}
 }

@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 
 from fastapi import FastAPI, Request, Response
 
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 
 request_id_var: contextvars.ContextVar[str] = contextvars.ContextVar("request_id", default="-")
 _SAFE_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
@@ -66,6 +66,8 @@ def configure_logging(settings: Settings) -> None:
 
 
 def install_request_context(app: FastAPI) -> None:
+    prefix = get_settings().api_v1_prefix
+
     @app.middleware("http")
     async def _request_context(request: Request, call_next) -> Response:
         incoming = request.headers.get("x-request-id", "")
@@ -79,12 +81,18 @@ def install_request_context(app: FastAPI) -> None:
             response.headers["X-Request-ID"] = rid
             return response
         finally:
-            if request.url.path != "/api/v1/health":  # keep health-check noise out
+            # Log the matched route only. Raw URLs can contain private link values.
+            path = getattr(request.scope.get("route"), "path", "<unmatched>")
+            # Included routers can expose their local template without the API prefix.
+            if (path != "<unmatched>" and request.url.path.startswith(f"{prefix}/")
+                    and not path.startswith(f"{prefix}/")):
+                path = prefix + path
+            if path != f"{prefix}/health":  # keep health-check noise out
                 access_logger.info(
-                    "%s %s %s", request.method, request.url.path, status_code,
+                    "%s %s %s", request.method, path, status_code,
                     extra={
                         "method": request.method,
-                        "path": request.url.path,
+                        "path": path,
                         "status": status_code,
                         "duration_ms": round((time.perf_counter() - start) * 1000, 1),
                         "client_ip": request.client.host if request.client else None,
