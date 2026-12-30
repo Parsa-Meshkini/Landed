@@ -40,12 +40,20 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.lock
       - run: pip install --require-hashes -r requirements.lock
+      - name: Apply the API image mitigation for CVE-2026-137940
+        run: |
+          rm "$(python -c "import PIL._imagingmath as module; print(module.__file__)")"
+          python -c "import importlib.util; assert importlib.util.find_spec('PIL._imagingmath') is None"
       - name: Ruff
         run: ruff check .
       - name: Pytest (coverage ≥ 90%)
         run: pytest -q --cov --cov-report=term
       - name: Dependency vulnerability audit
-        run: pip-audit -r requirements.lock --require-hashes --disable-pip --progress-spinner off
+        # Remove this exception and the ImageMath removal once Pillow ships
+        # https://github.com/python-pillow/Pillow/pull/10641 in a release.
+        run: >-
+          pip-audit -r requirements.lock --require-hashes --disable-pip --progress-spinner off
+          --ignore-vuln CVE-2026-137940
       - name: OpenAPI contract is up to date
         run: python -m app.scripts.export_openapi --check
       - name: Alembic upgrade / drift check / downgrade round-trip (PostgreSQL)
