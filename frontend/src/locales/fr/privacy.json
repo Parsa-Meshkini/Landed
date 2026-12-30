@@ -49,7 +49,9 @@
         "deleting": "Suppression…",
         "error": "Impossible de supprimer votre compte. Rien n'a été modifié. Réessayez."
       },
-      "notice": "Votre compte a été supprimé."
+      "notice": "Votre compte a été supprimé.",
+      "noticeCancelled": "Votre compte a été supprimé et votre abonnement Landed Plus est annulé.",
+      "noticePending": "Votre compte a été supprimé. Nous n'avons pas encore pu confirmer l'annulation de votre abonnement Landed Plus. Nous réessaierons automatiquement jusqu'à ce qu'elle soit confirmée."
     },
     "transparency": {
       "title": "Comment nous traitons vos données",

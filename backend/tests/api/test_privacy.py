@@ -1,5 +1,5 @@
 from datetime import timedelta
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 import stripe
@@ -23,6 +23,7 @@ from app.models import (
     PartnerClick,
     PartnerOffer,
     Referral,
+    StripeCancellation,
     Subscription,
     User,
     UserChecklistProgress,
@@ -36,6 +37,7 @@ from app.models.enums import (
     PaymentStatus,
     ReferralStatus,
 )
+from app.services import cancellation_service
 from tests.conftest import MakeUser
 
 
@@ -216,7 +218,8 @@ async def test_delete_account_cascades_and_anonymizes(
     cookie_name = get_settings().refresh_cookie_name
     r = await client.delete("/api/v1/privacy/account", headers={
         **owner.headers, "Cookie": f"{cookie_name}={refresh}"})
-    assert r.status_code == 204, r.text
+    assert r.status_code == 200, r.text
+    assert r.json() == {"subscription_cancellation": "none"}
     set_cookie = r.headers.get("set-cookie", "")
     assert f"{cookie_name}=" in set_cookie and "Max-Age=0" in set_cookie
     # Refresh token revoked.
@@ -261,6 +264,17 @@ async def _make_paid(db: AsyncSession, u: cf.TestUser) -> None:
     await db.commit()
 
 
+async def _delete(client: AsyncClient, u: cf.TestUser) -> str:
+    r = await client.delete("/api/v1/privacy/account", headers=u.headers)
+    assert r.status_code == 200, r.text
+    return r.json()["subscription_cancellation"]
+
+
+async def _owed(db: AsyncSession) -> list[StripeCancellation]:
+    db.expire_all()
+    return list(await db.scalars(select(StripeCancellation)))
+
+
 async def test_delete_cancels_stripe_subscription(
     client: AsyncClient, make_user: MakeUser, db: AsyncSession,
     stripe_cancel: MagicMock, monkeypatch: pytest.MonkeyPatch,
@@ -268,39 +282,87 @@ async def test_delete_cancels_stripe_subscription(
     monkeypatch.setattr(get_settings(), "stripe_secret_key", "sk_test_x")
     u = await make_user()
     await _make_paid(db, u)
-    r = await client.delete("/api/v1/privacy/account", headers=u.headers)
-    assert r.status_code == 204
-    stripe_cancel.assert_called_once()
-    assert stripe_cancel.call_args.args == (f"sub_{u.user.id.hex[:8]}",)
-    assert stripe_cancel.call_args.kwargs["api_key"] == "sk_test_x"
+    assert await _delete(client, u) == "confirmed"
+    stripe_cancel.assert_called_once_with(f"sub_{u.user.id.hex[:8]}", api_key="sk_test_x")
+    assert await _owed(db) == []
 
 
-async def test_delete_proceeds_when_stripe_fails(
-    client: AsyncClient, make_user: MakeUser, db: AsyncSession,
+async def test_delete_during_stripe_outage_keeps_the_cancellation_until_it_succeeds(
+    client: AsyncClient, make_user: MakeUser, db: AsyncSession, session_factory,
     stripe_cancel: MagicMock, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(get_settings(), "stripe_secret_key", "sk_test_x")
     stripe_cancel.side_effect = stripe.APIConnectionError("stripe down")
     u = await make_user()
     await _make_paid(db, u)
-    r = await client.delete("/api/v1/privacy/account", headers=u.headers)
-    assert r.status_code == 204
-    stripe_cancel.assert_called_once()
-    db.expire_all()
+    assert await _delete(client, u) == "pending"
+    (row,) = await _owed(db)
     assert await db.get(User, u.user.id) is None
+    assert (row.stripe_sub_id, row.attempts) == (f"sub_{u.user.id.hex[:8]}", 1)
+    assert row.last_error == "APIConnectionError"
+
+    # Not due yet: nothing is sent.
+    assert await cancellation_service.retry_due(session_factory) == 0
+    assert stripe_cancel.call_count == 1
+
+    stripe_cancel.side_effect = None
+    later = utcnow() + timedelta(minutes=6)
+    assert await cancellation_service.retry_due(session_factory, later) == 1
+    assert stripe_cancel.call_count == 2
+    assert await _owed(db) == []
 
 
-async def test_delete_skips_stripe_without_key_or_sub(
+async def test_delete_without_stripe_key_stays_pending(
     client: AsyncClient, make_user: MakeUser, db: AsyncSession,
     stripe_cancel: MagicMock, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(get_settings(), "stripe_secret_key", "")
     paid = await make_user()
     await _make_paid(db, paid)
-    assert (await client.delete("/api/v1/privacy/account",
-                                headers=paid.headers)).status_code == 204
-    monkeypatch.setattr(get_settings(), "stripe_secret_key", "sk_test_x")
-    free = await make_user()
-    assert (await client.delete("/api/v1/privacy/account",
-                                headers=free.headers)).status_code == 204
+    assert await _delete(client, paid) == "pending"
+    assert len(await _owed(db)) == 1
+    assert await _delete(client, await make_user()) == "none"
     stripe_cancel.assert_not_called()
+
+
+@pytest.mark.parametrize(("state", "result"), [("canceled", "confirmed"), ("active", "pending")])
+async def test_refused_cancel_only_counts_when_stripe_shows_it_ended(
+    client: AsyncClient, make_user: MakeUser, db: AsyncSession, state: str, result: str,
+    stripe_cancel: MagicMock, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Already cancelled is fine; a wrong key or test/live mix-up must not look like success."""
+    monkeypatch.setattr(get_settings(), "stripe_secret_key", "sk_test_x")
+    stripe_cancel.side_effect = stripe.InvalidRequestError("No such subscription", "id")
+    monkeypatch.setattr(stripe.Subscription, "retrieve", MagicMock(
+        return_value=MagicMock(status=state)))
+    u = await make_user()
+    await _make_paid(db, u)
+    assert await _delete(client, u) == result
+
+
+async def test_repeated_failures_alert_maintainers_and_back_off(
+    db: AsyncSession, session_factory, stripe_cancel: MagicMock,
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.setattr(get_settings(), "stripe_secret_key", "sk_test_x")
+    monkeypatch.setattr(get_settings(), "alert_email", "ops@example.com")
+    stripe_cancel.side_effect = stripe.APIConnectionError("stripe down")
+    send = AsyncMock()
+    monkeypatch.setattr(cancellation_service.email_service, "send_email", send)
+    cancellation_service.queue(db, "sub_stuck")
+    await db.commit()
+
+    now = utcnow() + timedelta(days=1)
+    for attempt in range(1, 8):
+        (row,) = await _owed(db)
+        row.next_attempt_at = utcnow()
+        await db.commit()
+        await cancellation_service.retry_due(session_factory, utcnow())
+        # The third failure warns a person, then about once a day.
+        assert send.await_count == (0 if attempt < 3 else 1 if attempt < 7 else 2)
+    assert send.await_args.args[0] == "ops@example.com"
+    assert "sub_stuck" in send.await_args.args[2]
+    assert "cancel it in the Stripe dashboard" in caplog.text
+    (row,) = await _owed(db)
+    assert row.attempts == 7
+    assert row.next_attempt_at.replace(tzinfo=None) <= now.replace(tzinfo=None)

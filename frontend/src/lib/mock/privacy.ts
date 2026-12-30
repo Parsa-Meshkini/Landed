@@ -6,7 +6,7 @@
  * The export bundles whatever other mock modules keep in `featureState` bags for this user,
  * read defensively (missing or oddly shaped state becomes an empty list).
  */
-import type { ConsentOut, ConsentUpdate, PrivacyExport } from '@/types/models'
+import type { AccountDeleted, ConsentOut, ConsentUpdate, PrivacyExport } from '@/types/models'
 import { currentUser, db, featureState, saveDb, type MockRoute } from './db'
 
 type ConsentState = Record<string, ConsentOut> // userId -> consents
@@ -90,8 +90,8 @@ export const routes: MockRoute[] = [
   [
     'DELETE',
     /^\/privacy\/account$/,
-    () => {
-      const { id } = currentUser()
+    (): AccountDeleted => {
+      const { id, tier } = currentUser()
       delete db.users[id]
       // Every per-user bag keyed by user id goes with the account.
       for (const bag of Object.values(db.feature)) {
@@ -99,7 +99,7 @@ export const routes: MockRoute[] = [
       }
       db.session.userId = null
       saveDb()
-      return undefined
+      return { subscription_cancellation: tier === 'PLUS' ? 'confirmed' : 'none' }
     },
   ],
 ]

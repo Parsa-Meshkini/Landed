@@ -14,13 +14,20 @@ import { ApiError } from '@/lib/api-client'
 
 type Errors = Partial<Record<'email' | 'password', string>>
 
+/** What happened to a paid subscription when the account was deleted (#109). */
+const DELETED_NOTICE = {
+  none: 'privacyPage.delete.notice',
+  confirmed: 'privacyPage.delete.noticeCancelled',
+  pending: 'privacyPage.delete.noticePending',
+} as const
+
 export function LoginPage() {
   const { t } = useTranslation()
   const { login } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
-  const [accountDeleted] = useState(() =>
-    Boolean((location.state as { accountDeleted?: boolean } | null)?.accountDeleted),
+  const [accountDeleted] = useState(
+    () => (location.state as { accountDeleted?: keyof typeof DELETED_NOTICE } | null)?.accountDeleted,
   )
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -73,7 +80,7 @@ export function LoginPage() {
           className="mt-6 rounded-md border bg-card px-4 py-3 text-sm"
           data-testid="account-deleted-banner"
         >
-          {t('privacyPage.delete.notice')}
+          {t(DELETED_NOTICE[accountDeleted])}
         </p>
       ) : null}
       <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-8 space-y-5">

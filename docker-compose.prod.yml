@@ -28,6 +28,8 @@ x-api-env: &api-env
   SMTP_PORT: ${SMTP_PORT:-587}
   SMTP_USER: ${SMTP_USER:-}
   SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  # Where to warn maintainers, e.g. when Stripe keeps refusing to cancel a deleted account's plan.
+  ALERT_EMAIL: ${ALERT_EMAIL:-}
   SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:?set SEED_ADMIN_EMAIL}
   SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?set SEED_ADMIN_PASSWORD}
   WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}

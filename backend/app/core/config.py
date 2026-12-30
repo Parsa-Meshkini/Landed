@@ -87,6 +87,8 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
+    # Maintainer address for problems that need a person, e.g. a subscription Stripe won't cancel.
+    alert_email: str = ""
     password_reset_ttl_minutes: int = Field(30, ge=5, le=120)
     # 429s only hit the abusive client (per IP, and per IP+email). The mail cap per address is
     # silent: over it we still answer 202 but send nothing. Its window is the link lifetime, so

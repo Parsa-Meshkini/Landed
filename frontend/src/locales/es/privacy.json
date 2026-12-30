@@ -49,7 +49,9 @@
         "deleting": "Eliminando…",
         "error": "No pudimos eliminar tu cuenta. No se cambió nada. Inténtalo de nuevo."
       },
-      "notice": "Tu cuenta fue eliminada."
+      "notice": "Tu cuenta fue eliminada.",
+      "noticeCancelled": "Tu cuenta fue eliminada y tu suscripción a Landed Plus está cancelada.",
+      "noticePending": "Tu cuenta fue eliminada. Todavía no pudimos confirmar la cancelación de tu suscripción a Landed Plus. Lo seguiremos intentando automáticamente hasta lograrlo."
     },
     "transparency": {
       "title": "Cómo tratamos tus datos",

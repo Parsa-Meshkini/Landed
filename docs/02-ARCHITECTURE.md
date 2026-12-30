@@ -48,7 +48,7 @@ Landed/
 │   │   │   ├── session.py             # Async SQLAlchemy engine & get_db dependency
 │   │   │   ├── base.py                # Declarative Base
 │   │   │   └── seed.py                # Seeds checklist, lessons, campus codes, partners, admin
-│   │   ├── models/                    # SQLAlchemy 2.0 ORM models (15 tables)
+│   │   ├── models/                    # SQLAlchemy 2.0 ORM models (16 tables)
 │   │   ├── schemas/                   # Pydantic v2 request/response DTOs (source for OpenAPI)
 │   │   ├── services/                  # Business logic layer
 │   │   │   ├── auth_service.py
@@ -148,6 +148,7 @@ Owned by **Kiarash** in `backend/app/models/`:
 | `partner_offers` | `id`, `name`, `category` (`BANK`\|`TELECOM`\|`LANDLORD`), `tagline_key`, `cta_url`, `featured`, `active` | Vetted bank-agnostic partner offers |
 | `partner_clicks` | `id`, `offer_id`, `user_id`, `clicked_at` | B2B referral attribution analytics |
 | `consent_preferences` | `id`, `user_id`, `analytics_opt_in`, `partner_offers_opt_in`, `email_reminders`, `updated_at` | PIPEDA consent management |
+| `stripe_cancellations` | `id`, `stripe_sub_id`, `attempts`, `next_attempt_at`, `last_error`, `created_at` | Subscriptions of deleted accounts still to be cancelled in Stripe; retried until confirmed |
 
 ---
 

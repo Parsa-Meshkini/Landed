@@ -1,5 +1,8 @@
 """Landed FastAPI application entrypoint: `uvicorn app.main:app`."""
 
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
 from typing import Any
 
 from fastapi import FastAPI, Request, Response
@@ -11,6 +14,8 @@ from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, install_request_context
+from app.db.session import SessionLocal
+from app.services import cancellation_service
 
 
 def _operation_id(route: APIRoute) -> str:
@@ -80,6 +85,15 @@ def _install_security_headers(app: FastAPI, hsts: bool) -> None:
         return response
 
 
+@asynccontextmanager
+async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
+    retries = asyncio.create_task(cancellation_service.run_retries(SessionLocal))
+    yield
+    retries.cancel()
+    with suppress(asyncio.CancelledError):
+        await retries
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings)
@@ -91,6 +105,7 @@ def create_app() -> FastAPI:
         docs_url=None if settings.is_production else "/docs",
         redoc_url=None,
         generate_unique_id_function=_operation_id,
+        lifespan=_lifespan,
     )
     app.add_middleware(
         CORSMiddleware,
