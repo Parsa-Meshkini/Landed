@@ -31,9 +31,9 @@ function DeleteDialog({ email, onClose }: { email: string; onClose: () => void }
     event.preventDefault()
     if (!matches || remove.isPending) return
     remove.mutate(undefined, {
-      onSuccess: () => {
+      onSuccess: ({ subscription_cancellation }) => {
         // Leave first so the protected route never flashes, then clear the local session.
-        navigate('/login', { replace: true, state: { accountDeleted: true } })
+        navigate('/login', { replace: true, state: { accountDeleted: subscription_cancellation } })
         void logout().catch(() => undefined)
       },
     })

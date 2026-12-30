@@ -49,7 +49,9 @@
         "deleting": "正在删除…",
         "error": "无法删除你的账户，未做任何更改。请重试。"
       },
-      "notice": "你的账户已删除。"
+      "notice": "你的账户已删除。",
+      "noticeCancelled": "你的账户已删除，Landed Plus 订阅已取消。",
+      "noticePending": "你的账户已删除。我们暂时无法确认你的 Landed Plus 订阅是否已取消，系统会自动重试，直到确认取消为止。"
     },
     "transparency": {
       "title": "我们如何处理你的数据",

@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -58,3 +59,10 @@ class PrivacyExport(BaseModel):
     budget_entries: list[BudgetEntryOut]
     referrals: list[ReferralEntry]
     partner_clicks: list[PartnerClickExport]
+
+
+SubscriptionCancellation = Literal["none", "confirmed", "pending"]
+
+
+class AccountDeleted(BaseModel):
+    subscription_cancellation: SubscriptionCancellation

@@ -2312,11 +2312,18 @@
           "privacy"
         ],
         "summary": "Delete Account",
-        "description": "Deletes/anonymizes all PII and clears the refresh cookie.",
+        "description": "Deletes/anonymizes all PII and clears the refresh cookie. `subscription_cancellation` is `none` (nothing to cancel), `confirmed` by Stripe, or `pending` (not confirmed yet, retried automatically).",
         "operationId": "privacy_delete_account",
         "responses": {
-          "204": {
-            "description": "Successful Response"
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeleted"
+                }
+              }
+            }
           },
           "401": {
             "description": "Unauthorized",
@@ -2386,6 +2393,24 @@
   },
   "components": {
     "schemas": {
+      "AccountDeleted": {
+        "properties": {
+          "subscription_cancellation": {
+            "type": "string",
+            "enum": [
+              "none",
+              "confirmed",
+              "pending"
+            ],
+            "title": "Subscription Cancellation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subscription_cancellation"
+        ],
+        "title": "AccountDeleted"
+      },
       "AdminKpis": {
         "properties": {
           "generated_at": {

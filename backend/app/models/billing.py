@@ -60,3 +60,18 @@ class Referral(UUIDPkMixin, CreatedAtMixin, Base):
         str_enum(ReferralStatus), default=ReferralStatus.PENDING
     )
     reward_months: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class StripeCancellation(UUIDPkMixin, CreatedAtMixin, Base):
+    """A Stripe subscription that must end because its account was deleted (#109).
+
+    Written in the same transaction as the deletion and removed once Stripe confirms, so an
+    outage can never leave someone paying for an account that is gone. Holds no user data.
+    """
+
+    __tablename__ = "stripe_cancellations"
+
+    stripe_sub_id: Mapped[str] = mapped_column(String(64), unique=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    last_error: Mapped[str | None] = mapped_column(String(120))
