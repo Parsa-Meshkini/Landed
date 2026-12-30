@@ -43,7 +43,7 @@
       },
       "credit": {
         "title": "Outil de crédit et rapport pour propriétaires",
-        "body": "Déclarez de petites habitudes, comme un paiement mensuel et votre facture de téléphone, et voyez grandir un rapport de progression à remettre à un propriétaire."
+        "body": "Notez de petites habitudes, comme un paiement mensuel et votre facture de téléphone, et voyez grandir un rapport de progression à remettre à un propriétaire."
       }
     },
     "how": {
@@ -92,8 +92,8 @@
         "apps": "Rarement"
       },
       "r4": {
-        "label": "Bâtit un crédit canadien",
-        "landed": "Oui",
+        "label": "Déclare aux bureaux de crédit",
+        "landed": "Pas encore : suit vos paiements pour votre rapport au propriétaire",
         "banks": "Parfois",
         "apps": "Non"
       },
@@ -159,7 +159,7 @@
         "name": "Landed Plus",
         "price": "{{price, cad}}",
         "period": "par mois. Annulez à tout moment.",
-        "blurb": "Pour bâtir votre crédit et louer avec une preuve.",
+        "blurb": "Pour louer avec une preuve. Les paiements sont suivis dans Landed et ne sont pas encore envoyés aux bureaux de crédit.",
         "features": [
           "Tout ce qui est gratuit",
           "Suivi de création de crédit",

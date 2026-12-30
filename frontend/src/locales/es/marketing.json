@@ -43,7 +43,7 @@
       },
       "credit": {
         "title": "Constructor de crédito e informe para arrendadores",
-        "body": "Reporta hábitos pequeños, como un pago mensual y tu factura de teléfono, y mira crecer un informe de progreso que puedes entregar a un arrendador."
+        "body": "Registra hábitos pequeños, como un pago mensual y tu factura de teléfono, y mira crecer un informe de progreso que puedes entregar a un arrendador."
       }
     },
     "how": {
@@ -92,8 +92,8 @@
         "apps": "Rara vez"
       },
       "r4": {
-        "label": "Construye crédito canadiense",
-        "landed": "Sí",
+        "label": "Reporta a los burós de crédito",
+        "landed": "Todavía no: registra tus pagos para tu informe al arrendador",
         "banks": "A veces",
         "apps": "No"
       },
@@ -159,7 +159,7 @@
         "name": "Landed Plus",
         "price": "{{price, cad}}",
         "period": "al mes. Cancela cuando quieras.",
-        "blurb": "Para construir crédito y alquilar con pruebas.",
+        "blurb": "Para alquilar con pruebas. Los pagos se registran en Landed y todavía no se envían a los burós de crédito.",
         "features": [
           "Todo lo del plan Gratis",
           "Seguimiento para construir crédito",
