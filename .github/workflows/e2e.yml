@@ -53,12 +53,7 @@ jobs:
           pip install "pytest>=8.3" "httpx>=0.28"
           pytest -q -p no:cacheprovider --noconftest tests/e2e
 
-      - name: Detect Playwright suite
-        id: pw
-        run: echo "present=$([ -f e2e/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-
       - name: Wait for frontend through the proxy
-        if: steps.pw.outputs.present == 'true'
         run: |
           for i in $(seq 1 90); do
             if curl -fsS -o /dev/null "$E2E_BASE_URL/"; then exit 0; fi
@@ -67,12 +62,10 @@ jobs:
           docker compose logs frontend; exit 1
 
       - uses: actions/setup-node@v7
-        if: steps.pw.outputs.present == 'true'
         with:
           node-version: 22
 
       - name: Playwright (e2e/)
-        if: steps.pw.outputs.present == 'true'
         working-directory: e2e
         run: |
           npm ci
@@ -82,7 +75,7 @@ jobs:
           BASE_URL: ${{ env.E2E_BASE_URL }}
 
       - name: Upload Playwright report
-        if: failure() && steps.pw.outputs.present == 'true'
+        if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
