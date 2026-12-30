@@ -151,3 +151,29 @@ describe('ProtectedRoute', () => {
     expect(await screen.findByText('secret content')).toBeInTheDocument()
   })
 })
+
+it('stays signed out after a failed logout and retries when connectivity returns', async () => {
+  const { api, logoutPending } = await import('@/lib/api-client')
+  window.history.replaceState({}, '', '/dashboard')
+  await seedSession(true)
+  const first = render(tree())
+  await screen.findByText('authenticated')
+  const post = vi.spyOn(api, 'post').mockRejectedValue(new TypeError('offline'))
+  try {
+    await userEvent.click(screen.getByRole('button', { name: 'logout' }))
+    await screen.findByText('anonymous')
+    first.unmount()
+    const second = render(tree())
+    await screen.findByText('anonymous')
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2))
+    post.mockRestore()
+    window.dispatchEvent(new Event('online'))
+    await waitFor(() => expect(logoutPending()).toBe(false))
+    second.unmount()
+    render(tree())
+    await screen.findByText('anonymous')
+  } finally {
+    window.history.replaceState({}, '', '/')
+    post.mockRestore()
+  }
+})

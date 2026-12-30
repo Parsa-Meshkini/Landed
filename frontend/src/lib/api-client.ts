@@ -135,25 +135,73 @@ async function postRefresh(): Promise<TokenResponse | null> {
   }
 }
 
-async function withRefreshLock(task: () => Promise<TokenResponse | null>): Promise<TokenResponse | null> {
+async function withSessionLock<T>(task: () => Promise<T>): Promise<T> {
   const locks = typeof navigator === 'undefined' ? undefined : navigator.locks
   if (!locks?.request) return task() // older browsers and jsdom
   return await locks.request(REFRESH_LOCK, task)
 }
 
+// Persist only the sign-out intent. The server owns the HttpOnly cookie.
+export const LOGOUT_PENDING = 'landed.logout-pending'
+let pendingInMemory = false
+let logoutAttempt: Promise<void> | null = null
+
+export function logoutPending(): boolean {
+  try {
+    return localStorage.getItem(LOGOUT_PENDING) === '1'
+  } catch {
+    return pendingInMemory || document.cookie.split('; ').includes(`${LOGOUT_PENDING}=1`)
+  }
+}
+
+function setLogoutPending(pending: boolean) {
+  pendingInMemory = pending
+  try {
+    if (pending) localStorage.setItem(LOGOUT_PENDING, '1')
+    else localStorage.removeItem(LOGOUT_PENDING)
+  } catch {
+    // Some browsers allow first-party cookies even when local storage is disabled.
+    document.cookie = `${LOGOUT_PENDING}=1; Path=/; SameSite=Strict; Max-Age=${pending ? 31536000 : 0}`
+  }
+}
+
+export function retryLogout(): Promise<void> {
+  if (!logoutPending()) return Promise.resolve()
+  logoutAttempt ??= withSessionLock(async () => {
+    // Without Web Locks, wait for this tab's cookie rotation to settle first.
+    if (!navigator.locks) await refreshing
+    // A different tab may have finished while we waited for the lock.
+    if (!logoutPending()) return
+    await api.post('/auth/logout', undefined, { auth: false, signal: AbortSignal.timeout(10000) })
+    setLogoutPending(false)
+  }).catch(() => {
+    // Keep restoration disabled until the next online event or page load.
+  }).finally(() => {
+    logoutAttempt = null
+  })
+  return logoutAttempt
+}
+
+export function signOut(): Promise<void> {
+  setLogoutPending(true)
+  return retryLogout()
+}
+
 /** Exchange the refresh cookie for a new access token. Resolves `null` when there is no valid session. */
 export function refreshTokens(): Promise<TokenResponse | null> {
-  refreshing ??= withRefreshLock(postRefresh)
-    .then((tokens) => {
-      if (tokens) {
-        accessToken = tokens.access_token
-        setSessionHint(true)
-      }
-      return tokens
-    })
-    .finally(() => {
-      refreshing = null
-    })
+  if (logoutPending()) return Promise.resolve(null)
+  refreshing ??= withSessionLock(async () => {
+    if (logoutPending()) return null
+    const tokens = await postRefresh()
+    if (logoutPending()) return null
+    if (tokens) {
+      accessToken = tokens.access_token
+      setSessionHint(true)
+    }
+    return tokens
+  }).finally(() => {
+    refreshing = null
+  })
   return refreshing
 }
 
@@ -162,10 +210,18 @@ async function refreshSession(): Promise<boolean> {
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (path === '/auth/login' || path === '/auth/register') {
+    // A delayed logout response must never clear a new login cookie.
+    await logoutAttempt
+    return withSessionLock(async () => {
+      const result = await perform<T>(path, options)
+      setLogoutPending(false)
+      setSessionHint(true)
+      return result
+    })
+  }
   const result = await perform<T>(path, options)
-  // Keep the session hint (#68) in step whoever signs in or out: the auth provider, a test, a script.
-  if (path === '/auth/login' || path === '/auth/register') setSessionHint(true)
-  else if (path === '/auth/logout') setSessionHint(false)
+  if (path === '/auth/logout') setSessionHint(false)
   return result
 }
 

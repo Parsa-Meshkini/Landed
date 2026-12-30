@@ -375,3 +375,28 @@ describe('real client (VITE_USE_MOCKS=false)', () => {
     await expect(api.post('/auth/logout')).resolves.toBeUndefined()
   })
 })
+
+it('discards an in-flight restore on sign-out and allows an explicit login after an outage', async () => {
+  const { api, getAccessToken, logoutPending, refreshTokens, signOut } = await loadClient(false)
+  let finishRefresh!: (response: Response) => void
+  const response = new Promise<Response>((resolve) => { finishRefresh = resolve })
+  const fetchMock = vi.fn()
+    .mockReturnValueOnce(response)
+    .mockRejectedValueOnce(new TypeError('offline'))
+    .mockResolvedValueOnce(Response.json({ access_token: 'new-session' }))
+  vi.stubGlobal('fetch', fetchMock)
+
+  const restore = refreshTokens()
+  await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce())
+  const logout = signOut()
+  finishRefresh(Response.json({ access_token: 'old-session' }))
+  await expect(restore).resolves.toBeNull()
+  await logout
+  expect(getAccessToken()).toBeNull()
+  expect(logoutPending()).toBe(true)
+  await expect(refreshTokens()).resolves.toBeNull()
+  expect(fetchMock).toHaveBeenCalledTimes(2)
+
+  await api.post('/auth/login', {}, { auth: false })
+  expect(logoutPending()).toBe(false)
+})
