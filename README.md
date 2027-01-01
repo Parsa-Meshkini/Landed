@@ -162,8 +162,20 @@ cd frontend && npm test           # components, pages and i18n
 ```
 
 Every pull request runs lint, type checks, both test suites, an OpenAPI contract check and a full-stack Docker
-run with the API journey tests in `backend/tests/e2e/`. A browser Playwright suite (`e2e/`) isn't in the repo yet;
-the workflow skips that step until it exists.
+run with the API journeys in `backend/tests/e2e/` and the Chromium journey in `e2e/`.
+
+To run the browser test locally, start the Compose stack with a fresh test database and seed data.
+The test creates a disposable account and uses a seeded Campus Pass. Use Node 22.
+
+```bash
+cd e2e
+npm ci
+npx playwright install chromium
+npx playwright test
+```
+
+The default target is `http://localhost:8088`. Set `BASE_URL` to use a different test proxy.
+Run `npx playwright show-report` to inspect the result.
 
 ---
 
