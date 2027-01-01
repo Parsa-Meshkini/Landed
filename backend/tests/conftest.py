@@ -162,7 +162,10 @@ def backdate_account(session_factory) -> BackdateAccount:
         async with session_factory() as s:
             account = await s.get(CreditAccount, uuid.UUID(account_id))
             assert account is not None
-            account.started_at = utcnow() - timedelta(days=31 * months)
+            # Calendar months: a fixed number of days lands in the wrong month on some dates.
+            now = utcnow()
+            year, month = divmod(now.year * 12 + now.month - 1 - months, 12)
+            account.started_at = now.replace(year=year, month=month + 1, day=1)
             await s.commit()
 
     return _backdate
