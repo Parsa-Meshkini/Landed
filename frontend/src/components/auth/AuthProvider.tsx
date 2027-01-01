@@ -4,11 +4,14 @@ import {
   api, clearLogoutPending, hasSessionHint, LOGOUT_PENDING, refreshTokens, retryLogout, setAccessToken,
   setSessionExpiredHandler, setSessionHint, signOut,
 } from '@/lib/api-client'
+import { useOfflineSync } from '@/hooks/useOfflineSync'
+import { clearOfflineCopy, openOfflineCopy, restoreOfflineUser } from '@/lib/offline'
 import { AuthContext, type AuthContextValue, type AuthStatus } from '@/lib/auth-context'
 import type { AppUser, LoginRequest, ProfileUpdate, RegisterRequest, TokenResponse } from '@/types/models'
 
 /** Pages anyone can open. Without a session hint they skip the restore attempt (#68). */
-const PUBLIC_PATH = /^\/(?:pricing|login|signup|verify\/[^/]+)?\/?$/
+const PUBLIC_PATH =
+  /^\/(?:pricing|login|signup|forgot-password|reset-password|confirm-email|verify\/[^/]+)?\/?$/
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
@@ -23,6 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const startSession = useCallback((response: TokenResponse) => {
     setAccessToken(response.access_token)
     setSessionHint(true)
+    openOfflineCopy(response.user)
     setUser(response.user)
     setStatus('authenticated')
     return response.user
@@ -31,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const endSession = useCallback(() => {
     setAccessToken(null)
     setSessionHint(false)
+    clearOfflineCopy()
     setUser(null)
     setStatus('anonymous')
     // Drop every cached query so the next person to sign in on this browser can never see
@@ -62,8 +67,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     void refreshTokens().then((refreshed) => {
       if (cancelled) return
-      if (refreshed) startSession(refreshed)
-      else endSession()
+      if (refreshed) return startSession(refreshed)
+      // No connection: carry on with the saved lessons and checklist (#71).
+      const saved = restoreOfflineUser()
+      if (!saved) return endSession()
+      setUser(saved)
+      setStatus('authenticated')
     })
     return () => {
       cancelled = true
@@ -75,6 +84,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessionExpiredHandler(endSession)
     return () => setSessionExpiredHandler(null)
   }, [endSession])
+
+  useOfflineSync(status === 'authenticated', startSession, endSession)
 
   const login = useCallback(
     async (input: LoginRequest) => startSession(await api.post<TokenResponse>('/auth/login', input, { auth: false })),
@@ -95,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updateProfile = useCallback(async (changes: ProfileUpdate) => {
     const updated = await api.patch<AppUser>('/profile', changes)
+    openOfflineCopy(updated)
     setUser(updated)
     return updated
   }, [])

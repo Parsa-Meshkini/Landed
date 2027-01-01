@@ -74,6 +74,7 @@ or run the workflow manually, or `git checkout <sha>` and re-run the compose com
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | yes | the demo admin; the password is never overwritten on re-seed, and a placeholder like `change-me-admin` is refused |
 | `STRIPE_SECRET_KEY`, `STRIPE_PLUS_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | for billing | without them, billing endpoints return 503 `BILLING_NOT_CONFIGURED` |
 | `EMAIL_BACKEND`, `EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | for password reset | set `EMAIL_BACKEND=smtp` and a sender on a verified domain; with the default `log`, production sends nothing |
+| `ALERT_EMAIL` | recommended | maintainer address warned when Stripe won't cancel a deleted account's subscription; needs `EMAIL_BACKEND=smtp` |
 | `WEB_CONCURRENCY` | no | uvicorn workers (default 2) |
 | `LOG_LEVEL`, `LOG_FORMAT` | no | `INFO`; `json` by default outside dev/test |
 
@@ -84,6 +85,11 @@ or run the workflow manually, or `git checkout <sha>` and re-run the compose com
    `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`
    and `customer.subscription.deleted`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
 3. Enable the Customer Portal (Billing → Customer portal) so `POST /billing/portal` works.
+
+**Deleted accounts.** Deleting an account cancels its subscription. If Stripe can't confirm, the cancellation
+stays in the `stripe_cancellations` table and the API retries it (after 5 minutes, then less often, at most
+6 hours apart). From the third failure it logs an error with the subscription id and emails `ALERT_EMAIL`:
+cancel that subscription in the Stripe dashboard. The row disappears once Stripe shows it as ended.
 
 ## Visitor stats (Umami)
 

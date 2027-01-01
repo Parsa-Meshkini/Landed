@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api-client'
 import { isoDate, saveJson } from '@/lib/save-file'
-import type { ConsentOut, ConsentUpdate, PrivacyExport } from '@/types/models'
+import type { AccountDeleted, ConsentOut, ConsentUpdate, PrivacyExport } from '@/types/models'
 
 export const CONSENTS_KEY = ['privacy', 'consents'] as const
 
@@ -50,5 +50,5 @@ export function useExportData() {
 }
 
 export function useDeleteAccount() {
-  return useMutation({ mutationFn: () => api.delete('/privacy/account') })
+  return useMutation({ mutationFn: () => api.delete<AccountDeleted>('/privacy/account') })
 }

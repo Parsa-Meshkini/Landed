@@ -1,5 +1,9 @@
 {
   "shell": {
+    "offline": {
+      "banner": "Estás sin conexión. Las lecciones y tu lista siguen funcionando, y lo que marques se guarda aquí hasta que te vuelvas a conectar.",
+      "quiz": "Conéctate a internet para enviar. Tus respuestas se quedan aquí."
+    },
     "skipToContent": "Saltar al contenido",
     "nav": {
       "primary": "Navegación principal",

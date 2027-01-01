@@ -241,6 +241,25 @@ describe('real client (VITE_USE_MOCKS=false)', () => {
     expect(getAccessToken()).toBe('fresh')
   })
 
+  it('sends a wrong password once, without refreshing or ending the session', async () => {
+    const { api, setAccessToken, getAccessToken, setSessionExpiredHandler } = await loadClient(false)
+    const expired = vi.fn()
+    setSessionExpiredHandler(expired)
+    setAccessToken('good')
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(json(401, { detail: { code: 'INVALID_CREDENTIALS', message: 'Wrong password' } }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(
+      api.post('/auth/change-password', { current_password: 'typo', new_password: 'correct-horse' }),
+    ).rejects.toMatchObject({ status: 401, code: 'INVALID_CREDENTIALS' })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(getAccessToken()).toBe('good')
+    expect(expired).not.toHaveBeenCalled()
+  })
+
   it('shares one refresh between parallel 401s', async () => {
     const { api, setAccessToken } = await loadClient(false)
     let refreshes = 0

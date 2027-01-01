@@ -4,6 +4,7 @@ import { Outlet } from 'react-router'
 import { cn } from '@/lib/utils'
 import { Footer } from './Footer'
 import { MobileNav } from './MobileNav'
+import { OfflineBanner } from './OfflineBanner'
 import { RouteFallback } from './RouteFallback'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
@@ -50,6 +51,7 @@ export function AppShell() {
         )}
       >
         <Topbar />
+        <OfflineBanner />
         <main
           id="main"
           tabIndex={-1}

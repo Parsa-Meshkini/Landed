@@ -767,7 +767,7 @@ export interface paths {
         post?: never;
         /**
          * Delete Account
-         * @description Deletes/anonymizes all PII and clears the refresh cookie.
+         * @description Deletes/anonymizes all PII and clears the refresh cookie. `subscription_cancellation` is `none` (nothing to cancel), `confirmed` by Stripe, or `pending` (not confirmed yet, retried automatically).
          */
         delete: operations["privacy_delete_account"];
         options?: never;
@@ -799,6 +799,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountDeleted */
+        AccountDeleted: {
+            /**
+             * Subscription Cancellation
+             * @enum {string}
+             */
+            subscription_cancellation: "none" | "confirmed" | "pending";
+        };
         /**
          * AdminKpis
          * @description Group 9 Year-1 SMART KPIs.
@@ -3714,11 +3722,13 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AccountDeleted"];
+                };
             };
             /** @description Unauthorized */
             401: {

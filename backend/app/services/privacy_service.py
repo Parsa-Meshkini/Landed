@@ -3,10 +3,8 @@
 Queries other domains' models directly (read-only) to stay decoupled from their services.
 """
 
-import asyncio
 import logging
 
-import stripe
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -37,10 +35,11 @@ from app.schemas.privacy import (
     LessonProgressExport,
     PartnerClickExport,
     PrivacyExport,
+    SubscriptionCancellation,
 )
 from app.schemas.referrals import ReferralEntry
 from app.schemas.reports import LandlordReportOut, ReportSnapshot
-from app.services import plans
+from app.services import cancellation_service, plans
 
 logger = logging.getLogger(__name__)
 _aware = plans._aware
@@ -186,27 +185,25 @@ async def build_export(db: AsyncSession, user: User) -> PrivacyExport:
 
 
 # --------------------------------------------------------------------------- erasure
-async def _cancel_stripe_subscription(stripe_sub_id: str) -> None:
-    key = get_settings().stripe_secret_key
-    if not key:
-        return
-    try:
-        await asyncio.to_thread(stripe.Subscription.cancel, stripe_sub_id, api_key=key)
-    except Exception:  # noqa: BLE001 - never block erasure on a Stripe outage
-        logger.exception("Stripe cancel failed for subscription %s during account deletion",
-                         stripe_sub_id)
-
-
-async def delete_account(db: AsyncSession, user: User) -> None:
+async def delete_account(db: AsyncSession, user: User) -> SubscriptionCancellation:
     """Erase the user. DB FKs cascade every user-owned row (subscription, consents, progress,
     credit, reports, budget, referrals); partner_clicks.user_id is SET NULL, so B2B click counts
-    survive anonymized; other users' referred_by_id is SET NULL."""
+    survive anonymized; other users' referred_by_id is SET NULL.
+
+    A paid subscription is queued for cancellation in the same transaction, so a Stripe outage
+    neither blocks the erasure nor leaves the subscription running unnoticed (#109)."""
     stripe_sub_id = await db.scalar(
         select(Subscription.stripe_sub_id).where(Subscription.user_id == user.id)
     )
-    if stripe_sub_id:
-        await _cancel_stripe_subscription(stripe_sub_id)
+    owed = cancellation_service.queue(db, stripe_sub_id) if stripe_sub_id else None
     uid = user.id
     db.expunge(user)
     await db.execute(delete(User).where(User.id == uid))
     await db.commit()
+    if owed is None:
+        return "none"
+    try:
+        return "confirmed" if await cancellation_service.process(db, owed) else "pending"
+    except Exception:  # the account is already gone: report pending, the retry loop has the row
+        logger.exception("Could not record the Stripe cancellation attempt")
+        return "pending"

@@ -43,7 +43,7 @@
       },
       "credit": {
         "title": "Credit Builder and Landlord Report",
-        "body": "Report small habits, like a monthly payment and your phone bill, and watch a progress report grow that you can hand to a landlord."
+        "body": "Log small habits, like a monthly payment and your phone bill, and watch a progress report grow that you can hand to a landlord."
       }
     },
     "how": {
@@ -92,8 +92,8 @@
         "apps": "Rarely"
       },
       "r4": {
-        "label": "Builds Canadian credit",
-        "landed": "Yes",
+        "label": "Reports to credit bureaus",
+        "landed": "Not yet: tracks payments for your landlord report",
         "banks": "Sometimes",
         "apps": "No"
       },
@@ -159,7 +159,7 @@
         "name": "Landed Plus",
         "price": "{{price, cad}}",
         "period": "per month. Cancel anytime.",
-        "blurb": "For building credit and renting with proof.",
+        "blurb": "For renting with proof. Payments are tracked in Landed and not sent to credit bureaus yet.",
         "features": [
           "Everything in Free",
           "Credit builder tracker",

@@ -116,6 +116,21 @@ describe('/settings/privacy', () => {
     )
   })
 
+  it.each([
+    ['confirmed', /subscription is cancelled/],
+    ['pending', /couldn't confirm yet.*keep trying/],
+  ])('says so when the paid subscription is %s (#109)', async (subscription_cancellation, notice) => {
+    const user = userEvent.setup()
+    await registerAisha(true)
+    renderAppAt('/settings/privacy')
+    await user.click(await screen.findByRole('button', { name: 'Delete my account' }))
+    await user.type(await screen.findByRole('textbox'), 'DELETE')
+    const del = vi.spyOn(api, 'delete').mockResolvedValueOnce({ subscription_cancellation })
+    await user.click(screen.getByRole('button', { name: 'Delete forever' }))
+    expect(await screen.findByTestId('account-deleted-banner')).toHaveTextContent(notice)
+    del.mockRestore()
+  })
+
   it('cancels with Escape and surfaces API errors', async () => {
     const user = userEvent.setup()
     await registerAisha(true)

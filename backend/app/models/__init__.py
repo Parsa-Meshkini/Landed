@@ -1,6 +1,6 @@
-"""ORM models — importing this package registers all 15 tables on Base.metadata."""
+"""ORM models — importing this package registers all 16 tables on Base.metadata."""
 
-from app.models.billing import CampusCode, Referral, Subscription
+from app.models.billing import CampusCode, Referral, StripeCancellation, Subscription
 from app.models.content import ChecklistItem, Lesson, UserChecklistProgress, UserLessonProgress
 from app.models.credit import CreditAccount, CreditPayment, LandlordReport
 from app.models.finance import BudgetEntry
@@ -20,6 +20,7 @@ __all__ = [
     "PartnerClick",
     "PartnerOffer",
     "Referral",
+    "StripeCancellation",
     "Subscription",
     "User",
     "UserChecklistProgress",

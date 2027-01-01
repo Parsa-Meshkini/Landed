@@ -196,6 +196,8 @@ def test_journey_8_privacy_export_and_delete() -> None:
     assert s.patch("/privacy/consents", {"analytics_opt_in": True}).json()["analytics_opt_in"]
     export = s.get("/privacy/export")
     assert export.status_code == 200 and export.json()["profile"]["id"] == user["id"]
-    assert s.delete("/privacy/account").status_code == 204
+    deleted = s.delete("/privacy/account")
+    assert deleted.status_code == 200
+    assert deleted.json() == {"subscription_cancellation": "none"}
     assert s.get("/auth/me").status_code == 401
     assert s.post("/auth/refresh").status_code == 401

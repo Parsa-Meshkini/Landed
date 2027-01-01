@@ -49,7 +49,9 @@
         "deleting": "Deleting…",
         "error": "We could not delete your account. Nothing was changed. Try again."
       },
-      "notice": "Your account has been deleted."
+      "notice": "Your account has been deleted.",
+      "noticeCancelled": "Your account has been deleted and your Landed Plus subscription is cancelled.",
+      "noticePending": "Your account has been deleted. We couldn't confirm yet that your Landed Plus subscription is cancelled. We'll keep trying automatically until it is."
     },
     "transparency": {
       "title": "How we handle your data",

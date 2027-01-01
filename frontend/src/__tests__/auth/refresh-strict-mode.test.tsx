@@ -44,7 +44,16 @@ async function mountProvider() {
 }
 
 describe('session hint (#68)', () => {
-  it.each(['/', '/pricing', '/login', '/signup', '/verify/abc123'])(
+  it.each([
+    '/',
+    '/pricing',
+    '/login',
+    '/signup',
+    '/forgot-password',
+    '/reset-password',
+    '/confirm-email',
+    '/verify/abc123',
+  ])(
     'skips the refresh on %s for a visitor who never signed in here',
     async (path) => {
       window.history.pushState({}, '', path)
