@@ -122,15 +122,22 @@ async function toApiError(response: Response) {
 const REFRESH_LOCK = 'landed:auth-refresh'
 let refreshing: Promise<TokenResponse | null> | null = null
 
+/** The last refresh got no answer from the API, so it says nothing about the session itself. */
+let unreachable = false
+export const refreshUnreachable = () => unreachable
+
 async function postRefresh(): Promise<TokenResponse | null> {
+  unreachable = false
   try {
     if (USE_MOCKS) {
       const { mockRequest } = await import('./mock')
       return await mockRequest<TokenResponse>('/auth/refresh', { method: 'POST', auth: false })
     }
     const response = await send('/auth/refresh', { method: 'POST', auth: false })
+    unreachable = response.status >= 502 && response.status <= 504
     return response.ok ? ((await response.json()) as TokenResponse) : null
   } catch {
+    unreachable = true
     return null // network error or no session: the caller treats both as "not signed in"
   }
 }
@@ -193,7 +200,7 @@ async function perform<T>(path: string, options: RequestOptions): Promise<T> {
   ) {
     if (await refreshSession()) {
       response = await send(path, options)
-    } else {
+    } else if (!unreachable) {
       accessToken = null
       onSessionExpired?.()
     }

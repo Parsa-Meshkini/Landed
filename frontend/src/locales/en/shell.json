@@ -1,5 +1,9 @@
 {
   "shell": {
+    "offline": {
+      "banner": "You're offline. Lessons and your checklist still work, and anything you tick is saved here until you reconnect.",
+      "quiz": "Connect to the internet to submit. Your answers stay here."
+    },
     "skipToContent": "Skip to content",
     "nav": {
       "primary": "Main navigation",
