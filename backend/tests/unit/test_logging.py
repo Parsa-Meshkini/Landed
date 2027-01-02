@@ -39,3 +39,15 @@ def test_json_formatter_includes_request_id_and_extras() -> None:
     finally:
         request_id_var.reset(token)
     assert out["msg"] == "hi there" and out["request_id"] == "rid-1" and out["status"] == 200
+
+
+async def test_access_log_uses_route_without_parameter_values(client: AsyncClient, caplog) -> None:
+    marker = "synthetic-report-reference"
+    with caplog.at_level(logging.INFO, logger="landed.access"):
+        await client.get(f"/api/v1/reports/verify/{marker}")
+        await client.get(f"/missing/{marker}")
+    records = [record for record in caplog.records if record.name == "landed.access"]
+    assert [record.path for record in records] == ["/api/v1/reports/verify/{token}", "<unmatched>"]
+    for record in records:
+        assert marker not in record.getMessage()
+        assert marker not in JsonFormatter().format(record)
