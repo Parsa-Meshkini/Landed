@@ -1,6 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, hasSessionHint, refreshTokens, setAccessToken, setSessionExpiredHandler, setSessionHint } from '@/lib/api-client'
+import { startTransition, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  api, clearLogoutPending, hasSessionHint, LOGOUT_PENDING, refreshTokens, retryLogout, setAccessToken,
+  setSessionExpiredHandler, setSessionHint, signOut,
+} from '@/lib/api-client'
 import { useOfflineSync } from '@/hooks/useOfflineSync'
 import { clearOfflineCopy, openOfflineCopy, restoreOfflineUser } from '@/lib/offline'
 import { AuthContext, type AuthContextValue, type AuthStatus } from '@/lib/auth-context'
@@ -39,6 +42,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // the previous user's checklist, budget, credit or reports, even briefly.
     queryClient.clear()
   }, [queryClient])
+
+  useEffect(() => {
+    const retry = () => void retryLogout()
+    function onStorage(event: StorageEvent) {
+      if (event.key !== LOGOUT_PENDING) return
+      if (event.newValue === '1') endSession()
+      else clearLogoutPending()
+    }
+    retry()
+    window.addEventListener('online', retry)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.removeEventListener('online', retry)
+      window.removeEventListener('storage', onStorage)
+    }
+  }, [endSession])
 
   // Restore the session on first load: the refresh cookie survives reloads, the access token does not.
   // refreshTokens() is single-flight, so StrictMode's second effect run joins the same request
@@ -80,11 +99,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const logout = useCallback(async () => {
-    try {
-      await api.post('/auth/logout')
-    } finally {
-      endSession()
-    }
+    // Keep local sign-out in the same transition as any pending router navigation.
+    startTransition(endSession)
+    await signOut()
   }, [endSession])
 
   const updateProfile = useCallback(async (changes: ProfileUpdate) => {

@@ -394,3 +394,52 @@ describe('real client (VITE_USE_MOCKS=false)', () => {
     await expect(api.post('/auth/logout')).resolves.toBeUndefined()
   })
 })
+
+it('discards an in-flight restore on sign-out and allows an explicit login after an outage', async () => {
+  const { api, getAccessToken, logoutPending, refreshTokens, signOut } = await loadClient(false)
+  let finishRefresh!: (response: Response) => void
+  const response = new Promise<Response>((resolve) => { finishRefresh = resolve })
+  const fetchMock = vi.fn()
+    .mockReturnValueOnce(response)
+    .mockRejectedValueOnce(new TypeError('offline'))
+    .mockResolvedValueOnce(Response.json({ access_token: 'new-session' }))
+  vi.stubGlobal('fetch', fetchMock)
+
+  const restore = refreshTokens()
+  await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce())
+  const logout = signOut()
+  finishRefresh(Response.json({ access_token: 'old-session' }))
+  await expect(restore).resolves.toBeNull()
+  await logout
+  expect(getAccessToken()).toBeNull()
+  expect(logoutPending()).toBe(true)
+  await expect(refreshTokens()).resolves.toBeNull()
+  expect(fetchMock).toHaveBeenCalledTimes(2)
+
+  await api.post('/auth/login', {}, { auth: false })
+  expect(logoutPending()).toBe(false)
+})
+
+it('sends logout when storage reads work but writes fail, and survives reload', async () => {
+  const { signOut, logoutPending, LOGOUT_PENDING } = await loadClient(false)
+  document.cookie = LOGOUT_PENDING + '=; Path=/; Max-Age=0'
+  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('full', 'QuotaExceededError')
+  })
+  const fetchMock = vi.fn().mockRejectedValue(new TypeError('offline'))
+  vi.stubGlobal('fetch', fetchMock)
+  try {
+    await signOut()
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect(logoutPending()).toBe(true)
+    const reloaded = await loadClient(false)
+    expect(reloaded.logoutPending()).toBe(true)
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+    await reloaded.retryLogout()
+    expect(reloaded.logoutPending()).toBe(false)
+    expect(document.cookie).not.toContain(LOGOUT_PENDING)
+  } finally {
+    write.mockRestore()
+    document.cookie = LOGOUT_PENDING + '=; Path=/; Max-Age=0'
+  }
+})
